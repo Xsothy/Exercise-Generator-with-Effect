@@ -1,4 +1,4 @@
-import { Effect, Option } from 'effect'
+import { Effect } from 'effect'
 
 import {
   type Generator,
@@ -23,10 +23,7 @@ import {
 import * as Rational from '../rational'
 import type { Topic } from '../topic'
 
-const GROUP = 'Fractions'
-const OPERATIONS = Option.some('Operations')
-const CONVERTING = Option.some('Converting')
-const COMPARING = Option.some('Comparing')
+const FRACTIONS = 'Fractions'
 
 type Range = readonly [min: number, max: number]
 
@@ -123,8 +120,8 @@ const add = binary('+', Rational.add)
 
 export const addition: Topic = {
   id: 'fraction-add',
-  group: GROUP,
-  maybeSection: OPERATIONS,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Adding fractions',
   sample: [frac(2, 5), op('+'), frac(1, 3)],
   levels: [
@@ -155,8 +152,8 @@ const subtract = binary('−', Rational.subtract)
 
 export const subtraction: Topic = {
   id: 'fraction-subtract',
-  group: GROUP,
-  maybeSection: OPERATIONS,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Subtracting fractions',
   sample: [frac(7, 10), op('−'), frac(2, 5)],
   levels: [
@@ -198,8 +195,8 @@ const multiply = binary('×', Rational.multiply)
 
 export const multiplication: Topic = {
   id: 'fraction-multiply',
-  group: GROUP,
-  maybeSection: OPERATIONS,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Multiplying fractions',
   sample: [mixed(1, 1, 3), op('×'), mixed(2, 2, 5)],
   levels: [
@@ -228,8 +225,8 @@ const divide = binary('÷', Rational.divide)
 
 export const division: Topic = {
   id: 'fraction-divide',
-  group: GROUP,
-  maybeSection: OPERATIONS,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Dividing fractions',
   sample: [frac(3, 4), op('÷'), frac(2, 5)],
   levels: [
@@ -272,8 +269,8 @@ const NO_SCALING: Range = [1, 1]
 
 export const simplifying: Topic = {
   id: 'fraction-simplify',
-  group: GROUP,
-  maybeSection: CONVERTING,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Simplifying fractions',
   sample: [frac(12, 18)],
   levels: [
@@ -331,8 +328,8 @@ const toMixedLevel = (
 
 export const improperToMixed: Topic = {
   id: 'fraction-to-mixed',
-  group: GROUP,
-  maybeSection: CONVERTING,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Improper fraction to mixed number',
   sample: [frac(22, 7)],
   levels: [
@@ -382,8 +379,8 @@ const toImproperLevel = (
 
 export const mixedToImproper: Topic = {
   id: 'fraction-to-improper',
-  group: GROUP,
-  maybeSection: CONVERTING,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Mixed number to improper fraction',
   sample: [mixed(3, 1, 2)],
   levels: [
@@ -434,8 +431,8 @@ const anyProper: Generator<Operand> = Effect.gen(function* () {
 
 export const comparing: Topic = {
   id: 'fraction-compare',
-  group: GROUP,
-  maybeSection: COMPARING,
+  strand: 'Number',
+  subStrand: FRACTIONS,
   title: 'Comparing fractions',
   sample: [frac(3, 8), blank, frac(2, 5)],
   levels: [

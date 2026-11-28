@@ -7,7 +7,7 @@ import { Transition } from 'foldkit/route'
 import { modifyFields } from 'foldkit/struct'
 import { Url, toString as urlToString } from 'foldkit/url'
 
-import { Catalog, type Topic } from './core'
+import { Catalog, Strand, type Topic } from './core'
 import { Worksheet } from './page'
 import {
   AppRoute,
@@ -24,7 +24,7 @@ export { AppRoute } from './route'
 export const Model = Schema.Struct({
   route: AppRoute,
   searchText: Schema.String,
-  maybeGroup: Schema.Option(Schema.String),
+  maybeStrand: Schema.Option(Strand),
   worksheetPage: Worksheet.Model,
 })
 
@@ -38,7 +38,7 @@ export const Message = defineMessageUnion({
   ClickedLink: { request: UrlRequest },
   ChangedUrl: { url: Url },
   UpdatedSearchText: { value: Schema.String },
-  SelectedGroup: { maybeGroup: Schema.Option(Schema.String) },
+  SelectedStrand: { maybeStrand: Schema.Option(Strand) },
   GotWorksheetMessage: { message: Worksheet.Message },
 })
 
@@ -62,7 +62,7 @@ export const init: Runtime.RoutingApplicationInit<Model, Message> = (
     toParentModel: worksheetPage => ({
       route,
       searchText: '',
-      maybeGroup: Option.none(),
+      maybeStrand: Option.none(),
       worksheetPage,
     }),
     toParentMessage: message => Message.GotWorksheetMessage({ message }),
@@ -155,8 +155,8 @@ export const update = (model: Model, message: Message) =>
       model: modifyFields(model, { searchText: () => value }),
     }),
 
-    SelectedGroup: ({ maybeGroup }) => ({
-      model: modifyFields(model, { maybeGroup: () => maybeGroup }),
+    SelectedStrand: ({ maybeStrand }) => ({
+      model: modifyFields(model, { maybeStrand: () => maybeStrand }),
     }),
 
     GotWorksheetMessage: ({ message: worksheetMessage }) =>
@@ -306,68 +306,62 @@ const topicCardView = (topic: Topic, h: HtmlBuilder<Message>): Html =>
     ],
   )
 
-const sectionView = (
-  group: Catalog.Group,
-  section: Catalog.Section,
+const subStrandView = (
+  strand: Catalog.Strand,
+  subStrand: Catalog.SubStrand,
   h: HtmlBuilder<Message>,
 ): Html =>
   h.keyed('div')(
-    `${group.title}/${Option.getOrElse(section.maybeTitle, () => '')}`,
+    `${strand.title}/${subStrand.title}`,
     [h.Class('flex flex-col gap-3')],
     [
-      Option.match(section.maybeTitle, {
-        onNone: () => h.empty,
-        onSome: sectionTitle =>
-          h.h3(
-            [
-              h.Class(
-                'text-xs font-semibold tracking-widest text-muted uppercase',
-              ),
-            ],
-            [sectionTitle],
-          ),
-      }),
+      h.h3(
+        [h.Class('text-xs font-semibold tracking-widest text-muted uppercase')],
+        [subStrand.title],
+      ),
       h.ul(
         [h.Class('grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4')],
-        Array.map(section.topics, topic => topicCardView(topic, h)),
+        Array.map(subStrand.topics, topic => topicCardView(topic, h)),
       ),
     ],
   )
 
-const groupView = (group: Catalog.Group, h: HtmlBuilder<Message>): Html =>
+const strandView = (strand: Catalog.Strand, h: HtmlBuilder<Message>): Html =>
   h.keyed('section')(
-    group.title,
+    strand.title,
     [h.Class('flex flex-col gap-5')],
     [
       h.div(
         [h.Class('flex items-baseline gap-3 border-b-2 border-ink pb-2.5')],
         [
-          h.h2([h.Class('font-display text-[22px] font-bold')], [group.title]),
+          h.h2([h.Class('font-display text-[22px] font-bold')], [strand.title]),
           h.span(
             [h.Class('text-muted')],
             [
-              `${group.topicCount} ${group.topicCount === 1 ? 'topic' : 'topics'}`,
+              `${strand.topicCount} ${strand.topicCount === 1 ? 'topic' : 'topics'}`,
             ],
           ),
         ],
       ),
-      ...Array.map(group.sections, section => sectionView(group, section, h)),
+      ...Array.map(strand.subStrands, subStrand =>
+        subStrandView(strand, subStrand, h),
+      ),
     ],
   )
 
-const groupFilterView = (
+const strandFilterView = (
   label: string,
   count: number,
-  maybeGroup: Option.Option<string>,
+  maybeStrand: Option.Option<Strand>,
   isSelected: boolean,
   h: HtmlBuilder<Message>,
 ): Html =>
   h.keyed('button')(
-    Option.getOrElse(maybeGroup, () => 'all-topics'),
+    Option.getOrElse(maybeStrand, () => 'all-topics'),
     [
       h.Type('button'),
       h.AriaPressed(isSelected ? 'true' : 'false'),
-      h.OnClick(Message.SelectedGroup({ maybeGroup })),
+      h.OnClick(Message.SelectedStrand({ maybeStrand })),
       h.Class(
         `flex min-h-11 items-center justify-between gap-4 rounded-[10px] px-3 text-left cursor-pointer ${isSelected ? 'bg-accent font-semibold text-on-accent' : 'font-medium text-ink hover:bg-surface'}`,
       ),
@@ -393,21 +387,21 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
         ],
         ['Categories'],
       ),
-      groupFilterView(
+      strandFilterView(
         'All topics',
         Catalog.topics.length,
         Option.none(),
-        Option.isNone(model.maybeGroup),
+        Option.isNone(model.maybeStrand),
         h,
       ),
       ...pipe(
-        Catalog.groupTopics(Catalog.topics),
-        Array.map(group =>
-          groupFilterView(
-            group.title,
-            group.topicCount,
-            Option.some(group.title),
-            Option.contains(model.maybeGroup, group.title),
+        Catalog.arrangeTopics(Catalog.topics),
+        Array.map(strand =>
+          strandFilterView(
+            strand.title,
+            strand.topicCount,
+            Option.some(strand.title),
+            Option.contains(model.maybeStrand, strand.title),
             h,
           ),
         ),
@@ -415,16 +409,16 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
     ],
   )
 
-const visibleGroups = (model: Model): ReadonlyArray<Catalog.Group> =>
+const visibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
   pipe(
     Catalog.searchTopics(model.searchText),
     Array.filter(topic =>
-      Option.match(model.maybeGroup, {
+      Option.match(model.maybeStrand, {
         onNone: () => true,
-        onSome: group => topic.group === group,
+        onSome: strand => topic.strand === strand,
       }),
     ),
-    Catalog.groupTopics,
+    Catalog.arrangeTopics,
   )
 
 const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
@@ -454,15 +448,15 @@ const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
               ),
             ],
           ),
-          ...Array.match(visibleGroups(model), {
+          ...Array.match(visibleStrands(model), {
             onEmpty: () => [
               h.p(
                 [h.Class('text-muted'), h.AriaLive('polite')],
                 [`No topics match “${model.searchText.trim()}”.`],
               ),
             ],
-            onNonEmpty: groups =>
-              Array.map(groups, group => groupView(group, h)),
+            onNonEmpty: strands =>
+              Array.map(strands, strand => strandView(strand, h)),
           }),
         ],
       ),

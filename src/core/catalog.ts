@@ -4,7 +4,7 @@ import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
 import { generateSet } from './generator'
 import type { Problem } from './problem'
-import type { Level, Topic } from './topic'
+import type { Level, Topic, Strand as TopicStrand } from './topic'
 
 export const topics: ReadonlyArray<Topic> = [
   ...Arithmetic.topics,
@@ -59,45 +59,48 @@ export const generateWorksheet = (
     }),
   )
 
-export type Section = Readonly<{
-  maybeTitle: Option.Option<string>
+export type SubStrand = Readonly<{
+  title: string
   topics: Array.NonEmptyReadonlyArray<Topic>
 }>
 
-export type Group = Readonly<{
-  title: string
-  sections: ReadonlyArray<Section>
+export type Strand = Readonly<{
+  title: TopicStrand
+  subStrands: Array.NonEmptyReadonlyArray<SubStrand>
   topicCount: number
 }>
 
-const sectionKey = (topic: Topic): string =>
-  Option.getOrElse(topic.maybeSection, () => '')
+const toSubStrand = (
+  subStrandTopics: Array.NonEmptyReadonlyArray<Topic>,
+): SubStrand => ({
+  title: Array.headNonEmpty(subStrandTopics).subStrand,
+  topics: subStrandTopics,
+})
 
-/** Topics arranged the way the library shows them: by group, then by section,
- *  both in catalog order. */
-const toGroup = (groupTopics: Array.NonEmptyReadonlyArray<Topic>): Group => ({
-  title: Array.headNonEmpty(groupTopics).group,
-  topicCount: groupTopics.length,
-  sections: pipe(
-    groupTopics,
-    Array.groupWith((a, b) => sectionKey(a) === sectionKey(b)),
-    Array.map(sectionTopics => ({
-      maybeTitle: Array.headNonEmpty(sectionTopics).maybeSection,
-      topics: sectionTopics,
-    })),
+const toStrand = (
+  strandTopics: Array.NonEmptyReadonlyArray<Topic>,
+): Strand => ({
+  title: Array.headNonEmpty(strandTopics).strand,
+  topicCount: strandTopics.length,
+  subStrands: pipe(
+    strandTopics,
+    Array.groupWith((a, b) => a.subStrand === b.subStrand),
+    Array.map(toSubStrand),
   ),
 })
 
-/** Topics arranged the way the library shows them: by group, then by section,
- *  both in catalog order. */
-export const groupTopics = (from: ReadonlyArray<Topic>): ReadonlyArray<Group> =>
+/** Topics arranged the way the library shows them: by strand, then by
+ *  sub-strand, both in catalog order. */
+export const arrangeTopics = (
+  from: ReadonlyArray<Topic>,
+): ReadonlyArray<Strand> =>
   Array.match(from, {
     onEmpty: () => [],
     onNonEmpty: nonEmpty =>
       pipe(
         nonEmpty,
-        Array.groupWith((a, b) => a.group === b.group),
-        Array.map(toGroup),
+        Array.groupWith((a, b) => a.strand === b.strand),
+        Array.map(toStrand),
       ),
   })
 
@@ -109,7 +112,7 @@ export const searchTopics = (searchText: string): ReadonlyArray<Topic> => {
     return topics
   }
   return Array.filter(topics, topic =>
-    normalize(`${topic.title} ${topic.group} ${sectionKey(topic)}`).includes(
+    normalize(`${topic.title} ${topic.strand} ${topic.subStrand}`).includes(
       query,
     ),
   )
