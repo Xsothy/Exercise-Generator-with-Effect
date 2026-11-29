@@ -16,8 +16,16 @@ export const Token = defineTaggedUnion({
 })
 export type Token = typeof Token.Type
 
+/** The minus sign of a negative number. It is wider than a hyphen, so it
+ *  reads clearly on screen and in print. */
+export const MINUS = '−'
+
+/** Writes a number with `MINUS` in place of a leading hyphen. */
+export const signed = (value: number | string): string =>
+  `${value}`.replace(/^-/, MINUS)
+
 export const num = (value: number | string): Token =>
-  Token.Num({ text: `${value}` })
+  Token.Num({ text: signed(value) })
 
 export const frac = (n: number, d: number): Token =>
   Token.Frac({ maybeWhole: Option.none(), n, d })
@@ -36,7 +44,7 @@ export const tokenText = (token: Token): string =>
     Blank: () => '__',
     Frac: ({ maybeWhole, n, d }) =>
       Option.match(maybeWhole, {
-        onNone: () => `${n}/${d}`,
-        onSome: whole => `${whole} ${n}/${d}`,
+        onNone: () => `${signed(n)}/${d}`,
+        onSome: whole => `${signed(whole)} ${n}/${d}`,
       }),
   })

@@ -2,6 +2,7 @@ import { Array, Effect, Option, Random, Schema, pipe } from 'effect'
 
 import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
+import * as Signed from './exercises/signed'
 import { generateSet } from './generator'
 import type { Problem } from './problem'
 import type { Level, Topic, Strand as TopicStrand } from './topic'
@@ -9,6 +10,7 @@ import type { Level, Topic, Strand as TopicStrand } from './topic'
 export const topics: ReadonlyArray<Topic> = [
   ...Arithmetic.topics,
   ...Fraction.topics,
+  ...Signed.topics,
 ]
 
 export const findTopic = (id: string): Option.Option<Topic> =>

@@ -2,7 +2,7 @@ import { Array, Option, Schema, String, pipe } from 'effect'
 
 import { type AnswerKind, Slot, digitBox } from '../answer-kind'
 import * as Rational from '../rational'
-import { type Token, frac, mixed, num, op } from '../token'
+import { MINUS, type Token, frac, mixed, num, op } from '../token'
 import { Verdict } from '../verdict'
 
 /** How strictly the shape of a fraction answer is judged, on top of its value.
@@ -11,19 +11,34 @@ import { Verdict } from '../verdict'
 export const FractionForm = Schema.Literals(['simplest', 'mixed', 'improper'])
 export type FractionForm = typeof FractionForm.Type
 
+/** Whether a fraction answer can be negative. A `Signed` answer gets one sign
+ *  toggle in front of the whole fraction, so its value has only one signed
+ *  form; the boxes themselves only ever hold digits. */
+export const FractionSign = Schema.Literals(['Unsigned', 'Signed'])
+export type FractionSign = typeof FractionSign.Type
+
 /** A numerator box over a denominator box, with a whole-number box in front
  *  where a mixed number may be the answer. */
-export const fields = { n: Schema.Number, d: Schema.Number, form: FractionForm }
+export const fields = {
+  n: Schema.Number,
+  d: Schema.Number,
+  form: FractionForm,
+  sign: FractionSign,
+}
 type Fraction = Schema.Struct.Type<typeof fields>
 
+/** A fraction as entered: one sign for the whole thing, then digits only. */
 type ParsedFraction = Readonly<{
+  isNegative: boolean
   maybeWhole: Option.Option<number>
   n: number
   d: number
 }>
 
-export const parseFraction = (text: string): Option.Option<ParsedFraction> => {
-  const mixedMatch = /^(-?\d+) (\d+) ?\/ ?(\d+)$/.exec(text)
+const parseUnsigned = (
+  text: string,
+): Option.Option<Omit<ParsedFraction, 'isNegative'>> => {
+  const mixedMatch = /^(\d+) (\d+) ?\/ ?(\d+)$/.exec(text)
   if (mixedMatch !== null) {
     return Option.some({
       maybeWhole: Option.some(Number(mixedMatch[1])),
@@ -32,7 +47,7 @@ export const parseFraction = (text: string): Option.Option<ParsedFraction> => {
     })
   }
 
-  const fractionMatch = /^(-?\d+) ?\/ ?(\d+)$/.exec(text)
+  const fractionMatch = /^(\d+) ?\/ ?(\d+)$/.exec(text)
   if (fractionMatch !== null) {
     return Option.some({
       maybeWhole: Option.none(),
@@ -41,9 +56,17 @@ export const parseFraction = (text: string): Option.Option<ParsedFraction> => {
     })
   }
 
-  return /^-?\d+$/.test(text)
+  return /^\d+$/.test(text)
     ? Option.some({ maybeWhole: Option.none(), n: Number(text), d: 1 })
     : Option.none()
+}
+
+export const parseFraction = (text: string): Option.Option<ParsedFraction> => {
+  const isNegative = text.startsWith('-')
+  return Option.map(
+    parseUnsigned(isNegative ? text.slice(1).trimStart() : text),
+    parsed => ({ ...parsed, isNegative }),
+  )
 }
 
 const INCOMPLETE_FRACTION = 'Fill in both the numerator and the denominator'
@@ -51,15 +74,14 @@ const INCOMPLETE_FRACTION = 'Fill in both the numerator and the denominator'
 const checkParsed = (
   expected: Rational.Rational,
   form: FractionForm,
-  { maybeWhole, n, d }: ParsedFraction,
+  { isNegative, maybeWhole, n, d }: ParsedFraction,
 ): Verdict => {
   if (d === 0) {
     return Verdict.Invalid({ hint: INCOMPLETE_FRACTION })
   }
 
   const whole = Option.getOrElse(maybeWhole, () => 0)
-  const sign = whole < 0 ? -1 : 1
-  const value = Rational.make(whole * d + sign * n, d)
+  const value = Rational.make((isNegative ? -1 : 1) * (whole * d + n), d)
   if (!Rational.equals(value, expected)) {
     return Verdict.Incorrect()
   }
@@ -77,7 +99,7 @@ const checkParsed = (
       hint: 'The fraction part of a mixed number must be less than 1',
     })
   }
-  if (form === 'mixed' && !hasWhole && Math.abs(n) > d) {
+  if (form === 'mixed' && !hasWhole && n > d) {
     return Verdict.Almost({ hint: 'Right value. Write it as a mixed number.' })
   }
   if (form === 'improper' && hasWhole) {
@@ -109,35 +131,46 @@ const modelAnswer = ({ n, d, form }: Fraction): ReadonlyArray<Token> => {
   return [frac(value.n, value.d), op('='), mixedToken]
 }
 
-export const kind: AnswerKind<Fraction, 'whole' | 'numerator' | 'denominator'> =
-  {
-    boxes: {
-      whole: digitBox('whole number'),
-      numerator: digitBox('numerator'),
-      denominator: digitBox('denominator'),
+export const kind: AnswerKind<
+  Fraction,
+  'minus' | 'whole' | 'numerator' | 'denominator'
+> = {
+  boxes: {
+    minus: {
+      _tag: 'Choice',
+      label: 'sign of the fraction',
+      options: [{ value: MINUS, label: 'negative' }],
     },
-    // NOTE: converting to an improper fraction, or simplifying a single
-    // fraction, never calls for a whole part; the result of a calculation may.
-    layout: ({ form }, question) =>
+    whole: digitBox('whole number'),
+    numerator: digitBox('numerator'),
+    denominator: digitBox('denominator'),
+  },
+  // NOTE: converting to an improper fraction, or simplifying a single
+  // fraction, never calls for a whole part; the result of a calculation may.
+  layout: ({ form, sign }, question) => {
+    const fraction =
       form === 'mixed' || (form === 'simplest' && question.length > 1)
         ? [Slot.Box('whole'), Slot.Stacked('numerator', 'denominator')]
-        : [Slot.Stacked('numerator', 'denominator')],
-    compose: part => {
-      const n = part('numerator')
-      const d = part('denominator')
-      // NOTE: a whole number on its own is a complete answer; half a fraction is
-      // not, so it is kept as `3/` and reported as incomplete.
-      const fraction = n === '' && d === '' ? '' : `${n}/${d}`
-      return pipe(
-        [part('whole'), fraction],
-        Array.filter(String.isNonEmpty),
-        Array.join(' '),
-      )
-    },
-    check: ({ n, d, form }, input) =>
-      Option.match(parseFraction(input), {
-        onNone: () => Verdict.Invalid({ hint: INCOMPLETE_FRACTION }),
-        onSome: parsed => checkParsed(Rational.make(n, d), form, parsed),
-      }),
-    modelAnswer,
-  }
+        : [Slot.Stacked('numerator', 'denominator')]
+    return sign === 'Signed' ? [Slot.Box('minus'), ...fraction] : fraction
+  },
+  compose: part => {
+    const n = part('numerator')
+    const d = part('denominator')
+    // NOTE: a whole number on its own is a complete answer; half a fraction is
+    // not, so it is kept as `3/` and reported as incomplete.
+    const fraction = n === '' && d === '' ? '' : `${n}/${d}`
+    const unsigned = pipe(
+      [part('whole'), fraction],
+      Array.filter(String.isNonEmpty),
+      Array.join(' '),
+    )
+    return part('minus') === '' ? unsigned : `-${unsigned}`
+  },
+  check: ({ n, d, form }, input) =>
+    Option.match(parseFraction(input), {
+      onNone: () => Verdict.Invalid({ hint: INCOMPLETE_FRACTION }),
+      onSome: parsed => checkParsed(Rational.make(n, d), form, parsed),
+    }),
+  modelAnswer,
+}

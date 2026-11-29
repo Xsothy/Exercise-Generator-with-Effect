@@ -1,21 +1,22 @@
 import { Array, Option, Schema, pipe } from 'effect'
 
 import { Answer, kindOf } from './answer'
-import { FractionForm } from './answers/fraction'
+import type { FractionForm, FractionSign } from './answers/fraction'
 import type * as Rational from './rational'
 import { Token, tokenText } from './token'
 
-export { Token, blank, frac, mixed, num, op, tokenText } from './token'
+export { MINUS, Token, blank, frac, mixed, num, op, tokenText } from './token'
 export { Answer } from './answer'
 export { Comparison } from './answers/comparison'
-export { FractionForm } from './answers/fraction'
+export { FractionForm, FractionSign } from './answers/fraction'
 
 // ANSWER
 
 export const fractionAnswer = (
   value: Rational.Rational,
   form: FractionForm,
-): Answer => Answer.Fraction({ n: value.n, d: value.d, form })
+  sign: FractionSign = 'Unsigned',
+): Answer => Answer.Fraction({ n: value.n, d: value.d, form, sign })
 
 // PROBLEM
 

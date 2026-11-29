@@ -1,7 +1,7 @@
 import { Array, Option, Schema } from 'effect'
 
 import { type AnswerKind, Slot } from '../answer-kind'
-import { num } from '../token'
+import { MINUS, num } from '../token'
 import { Verdict } from '../verdict'
 
 /** A number, possibly with a decimal point, entered in one wide box. `value`
@@ -9,11 +9,14 @@ import { Verdict } from '../verdict'
 export const fields = { value: Schema.String }
 type Decimal = Schema.Struct.Type<typeof fields>
 
+/** Keeps one leading minus, typed as a hyphen or a minus sign, and shows it as
+ *  `MINUS`. A minus anywhere else is dropped. */
 const maskDecimal = (input: string): string => {
+  const sign = /^\s*[-−–]/.test(input) ? MINUS : ''
   const [whole = '', ...rest] = input.replace(/[^0-9.,]/g, '').split('.')
   return Array.isArrayEmpty(rest)
-    ? whole
-    : `${whole}.${rest.join('').replace(/,/g, '')}`
+    ? `${sign}${whole}`
+    : `${sign}${whole}.${rest.join('').replace(/,/g, '')}`
 }
 
 const normalizeDecimal = (input: string): Option.Option<string> => {

@@ -102,7 +102,7 @@ describe('Catalog', () => {
     ).toStrictEqual([
       {
         title: 'Number',
-        topicCount: 12,
+        topicCount: 14,
         subStrands: [
           ['Addition and subtraction', ['add', 'subtract']],
           ['Multiplication and division', ['multiply', 'divide']],
@@ -119,6 +119,10 @@ describe('Catalog', () => {
               'fraction-compare',
             ],
           ],
+          [
+            'Negative numbers',
+            ['integer-add-subtract', 'signed-fraction-add-subtract'],
+          ],
         ],
       },
     ])
@@ -129,7 +133,7 @@ describe('Catalog', () => {
       'fraction-to-mixed',
       'fraction-to-improper',
     ])
-    expect(Catalog.searchTopics('  NUMBER ')).toHaveLength(12)
+    expect(Catalog.searchTopics('  NUMBER ')).toHaveLength(14)
     expect(
       Catalog.searchTopics('multiplication').map(topic => topic.id),
     ).toStrictEqual(['multiply', 'divide'])
@@ -150,6 +154,15 @@ describe('Check', () => {
     expect(tag(answer, '1234.6')).toBe('Incorrect')
     expect(tag(answer, 'twelve')).toBe('Invalid')
     expect(tag(Problem.Answer.Decimal({ value: '0.5' }), '.5')).toBe('Correct')
+  })
+
+  test('marks negative numbers typed with either kind of minus', () => {
+    const answer = Problem.Answer.Decimal({ value: '-5' })
+
+    expect(tag(answer, '−5')).toBe('Correct')
+    expect(tag(answer, '-5')).toBe('Correct')
+    expect(tag(answer, '5')).toBe('Incorrect')
+    expect(tag(Problem.Answer.Decimal({ value: '0' }), '−0')).toBe('Correct')
   })
 
   test('marks quotients with remainders', () => {
@@ -188,6 +201,26 @@ describe('Check', () => {
     expect(tag(fraction(7, 4, 'improper'), '14/8')).toBe('Almost')
   })
 
+  test('marks a signed fraction by its value, with one sign for the whole fraction', () => {
+    const answer = Problem.fractionAnswer(
+      Rational.make(-5, 4),
+      'simplest',
+      'Signed',
+    )
+
+    expect(tag(answer, '−5/4')).toBe('Correct')
+    expect(tag(answer, '-1 1/4')).toBe('Correct')
+    expect(tag(answer, '-10/8')).toBe('Almost')
+    expect(tag(answer, '5/4')).toBe('Incorrect')
+    expect(tag(answer, '-')).toBe('Invalid')
+    expect(
+      tag(
+        Problem.fractionAnswer(Rational.make(-1, 4), 'simplest', 'Signed'),
+        '-0 1/4',
+      ),
+    ).toBe('Correct')
+  })
+
   test('marks comparisons', () => {
     const answer = Problem.Answer.Comparison({ value: '<' })
 
@@ -197,6 +230,17 @@ describe('Check', () => {
 })
 
 describe('Problem', () => {
+  test('writes negative numbers with a minus sign, not a hyphen', () => {
+    expect(Problem.tokenText(Problem.num(-8))).toBe('−8')
+    expect(
+      Problem.answerTokens(Problem.Answer.Decimal({ value: '-5' })).map(
+        Problem.tokenText,
+      ),
+    ).toStrictEqual(['−5'])
+    expect(Problem.tokenText(Problem.frac(-3, 4))).toBe('−3/4')
+    expect(Problem.tokenText(Problem.mixed(-1, 3, 4))).toBe('−1 3/4')
+  })
+
   test('formats decimals exactly', () => {
     expect(Problem.formatDecimal(123456, 4)).toBe('12.3456')
     expect(Problem.formatDecimal(1230, 2)).toBe('12.3')
@@ -211,6 +255,9 @@ describe('Problem', () => {
     expect(
       Problem.answerTokens(fraction(6, 3, 'mixed')).map(Problem.tokenText),
     ).toStrictEqual(['2'])
+    expect(
+      Problem.answerTokens(fraction(-10, 8, 'simplest')).map(Problem.tokenText),
+    ).toStrictEqual(['−5/4', '=', '−1 1/4'])
   })
 })
 
@@ -239,7 +286,10 @@ describe('Entry', () => {
   test('only lets valid characters into a box', () => {
     expect(Entry.mask('numerator', '1a2/ 3')).toBe('123')
     expect(Entry.mask('value', '1,234.5x.6')).toBe('1,234.56')
-    expect(Entry.mask('value', '-12')).toBe('12')
+    expect(Entry.mask('value', '-12')).toBe('−12')
+    expect(Entry.mask('value', '−12')).toBe('−12')
+    expect(Entry.mask('value', '--1-2')).toBe('−12')
+    expect(Entry.mask('value', '5-3')).toBe('53')
   })
 
   test('joins boxes into an answer', () => {
@@ -257,5 +307,12 @@ describe('Entry', () => {
     expect(Entry.compose(['quotient', 'remainder'], ['5', '4'])).toBe('5 R4')
     expect(Entry.compose(['quotient', 'remainder'], ['5', ''])).toBe('5')
     expect(Entry.compose(['value'], [' 42 '])).toBe('42')
+    expect(Entry.compose(['value'], ['−42'])).toBe('−42')
+
+    const signed: ReadonlyArray<Entry.Field> = ['minus', ...mixed]
+    expect(Entry.compose(signed, ['−', '1', '3', '4'])).toBe('-1 3/4')
+    expect(Entry.compose(signed, ['−', '', '3', '4'])).toBe('-3/4')
+    expect(Entry.compose(signed, ['', '', '3', '4'])).toBe('3/4')
+    expect(Entry.compose(signed, ['−', '', '', ''])).toBe('-')
   })
 })

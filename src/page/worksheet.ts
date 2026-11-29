@@ -261,35 +261,31 @@ const maskedValue = (
 const answerBoxId = (question: number, part: number): string =>
   `answer-${question}-${part}`
 
-/** The box Enter should move to: the next box of the same question, or the
- *  first box of the next question that has a text box at all. */
+const isTextField = (field: Entry.Field): boolean =>
+  Entry.box(field)._tag === 'Text'
+
+/** The box Enter should move to: the next text box of the same question, or
+ *  the first text box of the next question that has one at all. Choices, such
+ *  as the minus toggle in front of a signed fraction, are skipped. */
 const nextAnswerBox = (
   ready: ReadySheet,
   question: number,
   part: number,
-): Option.Option<string> => {
-  const hasNextPart = pipe(
-    Array.get(ready.responses, question),
-    Option.exists(parts => part + 1 < parts.length),
-  )
-  if (hasNextPart) {
-    return Option.some(answerBoxId(question, part + 1))
-  }
-
-  return pipe(
+): Option.Option<string> =>
+  pipe(
     ready.problems,
-    Array.findFirstIndex(
-      (problem, index) =>
-        index > question &&
-        pipe(
-          Entry.fields(problem),
-          Array.head,
-          Option.exists(field => Entry.box(field)._tag === 'Text'),
+    Array.drop(question),
+    Array.findFirst((problem, offset) => {
+      const from = offset === 0 ? part + 1 : 0
+      return pipe(
+        Entry.fields(problem),
+        Array.findFirstIndex(
+          (field, index) => index >= from && isTextField(field),
         ),
-    ),
-    Option.map(index => answerBoxId(index, 0)),
+        Option.map(index => answerBoxId(question + offset, index)),
+      )
+    }),
   )
-}
 
 const seedTarget = (
   sheet: Sheet,

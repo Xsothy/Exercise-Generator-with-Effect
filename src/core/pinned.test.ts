@@ -27,7 +27,10 @@ const answerForm = (answer: Problem.Answer): string =>
     Decimal: () => 'decimal',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
-    Fraction: ({ form }) => `fraction, ${form}`,
+    // NOTE: unsigned fractions were pinned before signs existed, so only a
+    // signed one says so.
+    Fraction: ({ form, sign }) =>
+      `fraction, ${form}${sign === 'Signed' ? ', signed' : ''}`,
   })
 
 /** A question and its model answer, including how strictly the answer's form

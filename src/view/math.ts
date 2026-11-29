@@ -20,21 +20,30 @@ export const stackedView = <Message>(
   )
 
 const fractionLabel = (
+  isNegative: boolean,
   maybeWhole: Option.Option<number>,
   n: number,
   d: number,
 ): string =>
-  Option.match(maybeWhole, {
+  `${isNegative ? 'negative ' : ''}${Option.match(maybeWhole, {
     onNone: () => `${n} over ${d}`,
     onSome: whole => `${whole} and ${n} over ${d}`,
-  })
+  })}`
+
+/** The minus of a negative number, in ink and set tight against the number,
+ *  so it can be told apart from a subtraction sign, which is muted and spaced. */
+const minusView = <Message>(h: HtmlBuilder<Message>): Html =>
+  h.span([h.Class('font-semibold')], [Problem.MINUS])
 
 export const tokenView = <Message>(
   token: Problem.Token,
   h: HtmlBuilder<Message>,
 ): Html =>
   Problem.Token.match<Html>(token, {
-    Num: ({ text }) => h.span([], [text]),
+    Num: ({ text }) =>
+      text.startsWith(Problem.MINUS)
+        ? h.span([], [minusView(h), text.slice(1)])
+        : h.span([], [text]),
     Op: ({ symbol }) => h.span([h.Class('text-muted')], [symbol]),
     Blank: () =>
       h.span([
@@ -42,21 +51,27 @@ export const tokenView = <Message>(
           'inline-block size-8 rounded-full border-2 border-accent bg-surface',
         ),
       ]),
-    Frac: ({ maybeWhole, n, d }) =>
-      h.span(
+    Frac: ({ maybeWhole, n, d }) => {
+      // NOTE: a negative fraction carries its sign on the whole part, or on
+      // the numerator when there is none; it is drawn once, in front.
+      const isNegative = n < 0 || Option.exists(maybeWhole, whole => whole < 0)
+      const absWhole = Option.map(maybeWhole, Math.abs)
+      return h.span(
         [
           h.Class('inline-flex items-center gap-1'),
           h.Role('img'),
-          h.AriaLabel(fractionLabel(maybeWhole, n, d)),
+          h.AriaLabel(fractionLabel(isNegative, absWhole, Math.abs(n), d)),
         ],
         [
-          Option.match(maybeWhole, {
+          isNegative ? minusView(h) : h.empty,
+          Option.match(absWhole, {
             onNone: () => h.empty,
             onSome: whole => h.span([], [`${whole}`]),
           }),
-          stackedView(`${n}`, `${d}`, h),
+          stackedView(`${Math.abs(n)}`, `${d}`, h),
         ],
-      ),
+      )
+    },
   })
 
 /** NOTE: tokens are not keyed. A question's tokens never reorder, and they have

@@ -75,6 +75,22 @@ describe('Answer layout', () => {
     )
   })
 
+  test('a signed fraction answer puts one sign toggle in front of the whole fraction', () => {
+    const signed = Problem.fractionAnswer(
+      Rational.make(-5, 4),
+      'simplest',
+      'Signed',
+    )
+
+    expect(layoutOf(sum, signed)).toBe(
+      '[minus] [whole] [numerator]/[denominator]',
+    )
+    const minus = Entry.box('minus')
+    expect(minus._tag === 'Choice' && minus.options.map(o => o.value)).toEqual([
+      '−',
+    ])
+  })
+
   test('a comparison answer is a choice of <, = or >', () => {
     expect(
       layoutOf(
