@@ -1,0 +1,92 @@
+import { describe, expect, test } from 'vitest'
+
+import { Entry, Problem, Rational } from '.'
+import * as Comparison from './answers/comparison'
+import * as Decimal from './answers/decimal'
+import * as Fraction from './answers/fraction'
+import * as Remainder from './answers/remainder'
+
+/** Writes a layout the way the glossary does: a box as `[field]`, a fixed
+ *  symbol as itself, and a fraction bar as `/`. */
+const sketch = (slots: ReadonlyArray<Entry.Slot>): string =>
+  slots
+    .map(slot =>
+      Entry.Slot.match(slot, {
+        Box: ({ field }) => `[${field}]`,
+        Symbol: ({ text }) => text,
+        Stacked: ({ over, under }) => `${sketch([over])}/${sketch([under])}`,
+      }),
+    )
+    .join(' ')
+
+const layoutOf = (
+  tokens: ReadonlyArray<Problem.Token>,
+  answer: Problem.Answer,
+): string => sketch(Entry.layout({ tokens, answer }))
+
+const sum = [Problem.frac(1, 2), Problem.op('+'), Problem.frac(3, 4)]
+
+describe('Answer layout', () => {
+  test('no two answer types share a box name', () => {
+    const names = [Decimal, Remainder, Fraction, Comparison].flatMap(answer =>
+      Object.keys(answer.kind.boxes),
+    )
+    expect(new Set(names).size).toBe(names.length)
+  })
+
+  test('a decimal answer is one wide box', () => {
+    expect(
+      layoutOf(
+        [Problem.num(2), Problem.op('+'), Problem.num(3)],
+        Problem.Answer.Decimal({ value: '5' }),
+      ),
+    ).toBe('[value]')
+    expect(Entry.box('value')).toMatchObject({
+      _tag: 'Text',
+      width: 'Wide',
+      inputMode: 'decimal',
+    })
+  })
+
+  test('a remainder answer is a quotient box, a fixed R and a remainder box', () => {
+    expect(
+      layoutOf(
+        [Problem.num(14), Problem.op('÷'), Problem.num(3)],
+        Problem.Answer.Remainder({ quotient: 4, remainder: 2 }),
+      ),
+    ).toBe('[quotient] R [remainder]')
+  })
+
+  test('a fraction answer is a numerator over a denominator, with a whole box where a mixed number may be the answer', () => {
+    const fraction = (form: Problem.FractionForm) =>
+      Problem.fractionAnswer(Rational.make(5, 4), form)
+
+    expect(layoutOf(sum, fraction('simplest'))).toBe(
+      '[whole] [numerator]/[denominator]',
+    )
+    expect(layoutOf([Problem.frac(5, 4)], fraction('mixed'))).toBe(
+      '[whole] [numerator]/[denominator]',
+    )
+    expect(layoutOf([Problem.frac(10, 8)], fraction('simplest'))).toBe(
+      '[numerator]/[denominator]',
+    )
+    expect(layoutOf(sum, fraction('improper'))).toBe(
+      '[numerator]/[denominator]',
+    )
+  })
+
+  test('a comparison answer is a choice of <, = or >', () => {
+    expect(
+      layoutOf(
+        [Problem.frac(1, 2), Problem.blank, Problem.frac(1, 3)],
+        Problem.Answer.Comparison({ value: '>' }),
+      ),
+    ).toBe('[sign]')
+    const sign = Entry.box('sign')
+    expect(sign._tag === 'Choice' && sign.options.map(o => o.value)).toEqual([
+      '<',
+      '=',
+      '>',
+    ])
+  })
+})

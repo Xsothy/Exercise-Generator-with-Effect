@@ -71,7 +71,11 @@ export const Message = defineMessageUnion({
     part: Schema.Number,
     value: Schema.String,
   },
-  SelectedSign: { question: Schema.Number, sign: Problem.Comparison },
+  SelectedChoice: {
+    question: Schema.Number,
+    part: Schema.Number,
+    value: Schema.String,
+  },
   PressedEnterInAnswer: { question: Schema.Number, part: Schema.Number },
   CompletedFocusAnswer: {},
   ClickedCheckAnswers: {},
@@ -276,7 +280,12 @@ const nextAnswerBox = (
     ready.problems,
     Array.findFirstIndex(
       (problem, index) =>
-        index > question && problem.answer._tag !== 'Comparison',
+        index > question &&
+        pipe(
+          Entry.fields(problem),
+          Array.head,
+          Option.exists(field => Entry.box(field)._tag === 'Text'),
+        ),
     ),
     Option.map(index => answerBoxId(index, 0)),
   )
@@ -361,14 +370,14 @@ export const update = (model: Model, message: Message) =>
       ),
     }),
 
-    SelectedSign: ({ question, sign }) => ({
+    SelectedChoice: ({ question, part, value }) => ({
       model: modifyReady(model, ready => {
         const isSelected = pipe(
           Array.get(ready.responses, question),
-          Option.flatMap(Array.head),
-          Option.exists(current => current === sign),
+          Option.flatMap(parts => Array.get(parts, part)),
+          Option.exists(current => current === value),
         )
-        return setPart(ready, question, 0, isSelected ? '' : sign)
+        return setPart(ready, question, part, isSelected ? '' : value)
       }),
     }),
 
@@ -437,16 +446,6 @@ export const informRouteChanged = (model: Model, route: WorksheetRoute) =>
 
 // VIEW
 
-const FIELD_LABELS: Readonly<Record<Entry.Field, string>> = {
-  value: 'answer',
-  whole: 'whole number',
-  numerator: 'numerator',
-  denominator: 'denominator',
-  quotient: 'quotient',
-  remainder: 'remainder',
-  sign: 'sign',
-}
-
 const SECONDARY_BUTTON =
   'inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-edge bg-surface px-4 font-medium text-ink hover:border-accent cursor-pointer'
 
@@ -469,21 +468,25 @@ const verdictOf = (ready: ReadySheet, question: number): Check.Verdict =>
     }),
   )
 
-const answerBoxView = (
+type TextBox = Extract<Entry.Box, { _tag: 'Text' }>
+type ChoiceBox = Extract<Entry.Box, { _tag: 'Choice' }>
+
+const textBoxView = (
   question: number,
   part: number,
-  field: Entry.Field,
+  box: TextBox,
+  isStacked: boolean,
   value: string,
   h: HtmlBuilder<Message>,
 ): Html =>
   h.input([
     h.Id(answerBoxId(question, part)),
     h.Type('text'),
-    h.InputMode(field === 'value' ? 'decimal' : 'numeric'),
-    h.Maxlength(field === 'value' ? 14 : 4),
+    h.InputMode(box.inputMode),
+    h.Maxlength(box.maxLength),
     h.Autocomplete('off'),
     h.Value(value),
-    h.AriaLabel(`Question ${question + 1}: ${FIELD_LABELS[field]}`),
+    h.AriaLabel(`Question ${question + 1}: ${box.label}`),
     h.OnInput(nextValue =>
       Message.UpdatedAnswer({ question, part, value: nextValue }),
     ),
@@ -493,12 +496,14 @@ const answerBoxView = (
         : Option.none(),
     ),
     h.Class(
-      `${field === 'value' ? 'w-32' : 'w-12 sm:w-13'} h-10 rounded-lg border-[1.5px] border-field bg-surface text-center font-display text-xl text-ink tabular-nums print:h-9 print:rounded-none print:border-0 print:bg-transparent ${field === 'numerator' || field === 'denominator' ? '' : 'print:border-b-[1.5px] print:border-ink'} ${field === 'value' ? 'print:w-36' : 'print:w-14'}`,
+      `${box.width === 'Wide' ? 'w-32' : 'w-12 sm:w-13'} h-10 rounded-lg border-[1.5px] border-field bg-surface text-center font-display text-xl text-ink tabular-nums print:h-9 print:rounded-none print:border-0 print:bg-transparent ${isStacked ? '' : 'print:border-b-[1.5px] print:border-ink'} ${box.width === 'Wide' ? 'print:w-36' : 'print:w-14'}`,
     ),
   ])
 
-const signPickerView = (
+const choiceView = (
   question: number,
+  part: number,
+  box: ChoiceBox,
   selected: string,
   h: HtmlBuilder<Message>,
 ): Html =>
@@ -506,7 +511,7 @@ const signPickerView = (
     [
       h.Class('inline-flex items-center gap-1'),
       h.Role('group'),
-      h.AriaLabel(`Question ${question + 1}: choose a sign`),
+      h.AriaLabel(`Question ${question + 1}: ${box.label}`),
     ],
     [
       h.span(
@@ -517,26 +522,27 @@ const signPickerView = (
         ],
         [selected],
       ),
-      ...Problem.Comparison.literals.map(sign =>
+      ...box.options.map(option =>
         h.keyed('button')(
-          sign,
+          option.value,
           [
             h.Type('button'),
-            h.AriaPressed(selected === sign ? 'true' : 'false'),
-            h.AriaLabel(
-              { '<': 'less than', '=': 'equal to', '>': 'greater than' }[sign],
+            h.AriaPressed(selected === option.value ? 'true' : 'false'),
+            h.AriaLabel(option.label),
+            h.OnClick(
+              Message.SelectedChoice({ question, part, value: option.value }),
             ),
-            h.OnClick(Message.SelectedSign({ question, sign })),
             h.Class(
-              `size-11 rounded-lg border text-xl cursor-pointer print:hidden ${selected === sign ? 'border-accent bg-accent font-semibold text-on-accent' : 'border-edge bg-surface text-ink hover:border-accent'}`,
+              `size-11 rounded-lg border text-xl cursor-pointer print:hidden ${selected === option.value ? 'border-accent bg-accent font-semibold text-on-accent' : 'border-edge bg-surface text-ink hover:border-accent'}`,
             ),
           ],
-          [sign],
+          [option.value],
         ),
       ),
     ],
   )
 
+/** Draws a problem's Answer layout, box by box. */
 const answerEntryView = (
   problem: Problem.Problem,
   question: number,
@@ -544,42 +550,36 @@ const answerEntryView = (
   h: HtmlBuilder<Message>,
 ): Html => {
   const fields = Entry.fields(problem)
-  const boxOf = (field: Entry.Field): Html =>
+  const boxView = (field: Entry.Field, isStacked: boolean): Html =>
     pipe(
       Array.findFirstIndex(fields, candidate => candidate === field),
       Option.match({
         onNone: () => h.empty,
-        onSome: part =>
-          answerBoxView(
-            question,
-            part,
-            field,
-            Option.getOrElse(Array.get(parts, part), () => ''),
-            h,
-          ),
+        onSome: part => {
+          const box = Entry.box(field)
+          const value = Option.getOrElse(Array.get(parts, part), () => '')
+          return box._tag === 'Text'
+            ? textBoxView(question, part, box, isStacked, value, h)
+            : choiceView(question, part, box, value, h)
+        },
       }),
     )
 
-  if (Array.contains(fields, 'numerator')) {
-    return h.span(
-      [h.Class('inline-flex items-center gap-1.5')],
-      [
-        boxOf('whole'),
-        stackedView(boxOf('numerator'), boxOf('denominator'), h),
-      ],
-    )
-  }
-  if (Array.contains(fields, 'quotient')) {
-    return h.span(
-      [h.Class('inline-flex items-center gap-1.5')],
-      [
-        boxOf('quotient'),
-        h.span([h.Class('text-muted')], ['R']),
-        boxOf('remainder'),
-      ],
-    )
-  }
-  return boxOf('value')
+  const slots = Entry.layout(problem)
+  const views = slots.map(slot =>
+    Entry.Slot.match<Entry.Field, Html>(slot, {
+      Box: ({ field }) => boxView(field, false),
+      Symbol: ({ text }) => h.span([h.Class('text-muted')], [text]),
+      Stacked: ({ over, under }) =>
+        stackedView(boxView(over.field, true), boxView(under.field, true), h),
+    }),
+  )
+
+  // NOTE: a lone box stands on its own; anything else is kept on one line.
+  const [only] = slots
+  return slots.length === 1 && only?._tag === 'Box'
+    ? Option.getOrElse(Array.head(views), () => h.empty)
+    : h.span([h.Class('inline-flex items-center gap-1.5')], views)
 }
 
 const modelAnswerView = (
@@ -657,21 +657,12 @@ const questionView = (
     (): ReadonlyArray<string> => [],
   )
   const verdict = verdictOf(ready, question)
-  const isComparison = problem.answer._tag === 'Comparison'
-
-  const selectedSign = Option.getOrElse(Array.head(parts), () => '')
-
-  const expression = isComparison
-    ? Array.map(problem.tokens, token =>
-        token._tag === 'Blank'
-          ? signPickerView(question, selectedSign, h)
-          : tokenView(token, h),
-      )
-    : [
-        ...tokensView(problem.tokens, h),
-        h.span([h.Class('text-muted')], ['=']),
-        answerEntryView(problem, question, parts, h),
-      ]
+  const expression = Problem.withAnswer(
+    problem.tokens,
+    token => tokenView(token, h),
+    h.span([h.Class('text-muted')], ['=']),
+    [answerEntryView(problem, question, parts, h)],
+  )
 
   return h.keyed('li')(
     Problem.questionText(problem),
@@ -1100,15 +1091,12 @@ const answerKeyView = (
                 [h.Class('w-7 font-sans text-sm text-muted')],
                 [`${question + 1}.`],
               ),
-              ...(problem.answer._tag === 'Comparison'
-                ? problem.tokens.flatMap(token =>
-                    token._tag === 'Blank' ? answer : [tokenView(token, h)],
-                  )
-                : [
-                    ...tokensView(problem.tokens, h),
-                    h.span([h.Class('text-muted')], ['=']),
-                    ...answer,
-                  ]),
+              ...Problem.withAnswer(
+                problem.tokens,
+                token => tokenView(token, h),
+                h.span([h.Class('text-muted')], ['=']),
+                answer,
+              ),
             ],
           )
         }),
