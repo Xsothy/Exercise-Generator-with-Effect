@@ -1,38 +1,63 @@
-import { Effect } from 'effect'
+import { Array, Effect, pipe } from 'effect'
 import { describe, expect, test } from 'vitest'
 
 import { Catalog, Problem } from '.'
-import pinned from './pinned-worksheets.json'
+import pinnedLevels from './pinned-levels.json'
 
-/** Every published level, as `topic/level`, mapped to the questions and model
- *  answers its worksheet gave for the seed below when the level shipped. A
- *  worksheet link holds the topic, the level and the seed, so these must never
- *  change: a level is never renumbered, redefined or removed, and the way a
- *  worksheet draws from its seed is part of the link format. New levels go
+type PinnedLevel = Readonly<{
+  topicId: string
+  level: number
+  questions: ReadonlyArray<string>
+}>
+
+/** Every published level, with the questions and model answers a part at
+ *  that level drew from `PIN_SEED` when the level shipped. A worksheet link
+ *  holds each part's topic, level and count plus the seed, so these must
+ *  never change: a level is never renumbered, redefined or removed, and the
+ *  way a part draws from the seed is part of the link format. New levels go
  *  after a topic's last level and are added here once they ship. */
-const PINNED: Readonly<Record<string, ReadonlyArray<string>>> = pinned
+const PINNED: ReadonlyArray<PinnedLevel> = pinnedLevels
 
 const PIN_SEED = 'pin'
-const PIN_COUNT = 10
 
-const worksheetLines = (topicId: string, level: number) =>
-  Effect.runSync(
+const answerForm = (answer: Problem.Answer): string =>
+  Problem.Answer.match<string>(answer, {
+    Decimal: () => 'decimal',
+    Remainder: () => 'remainder',
+    Comparison: () => 'comparison',
+    Fraction: ({ form }) => `fraction, ${form}`,
+  })
+
+/** A question and its model answer, including how strictly the answer's form
+ *  is judged, which changes the boxes and the marking but not the text. */
+const pinLine = (problem: Problem.Problem): string =>
+  pipe(
+    Problem.answerTokens(problem.answer),
+    Array.map(Problem.tokenText),
+    Array.join(' '),
+    answer =>
+      `${Problem.questionText(problem)} → ${answer} (${answerForm(problem.answer)})`,
+  )
+
+/** All the questions a part at this level can hold, so a change that only
+ *  shows after the first few draws is still caught. */
+const partQuestions = (topicId: string, level: number) =>
+  pipe(
     Catalog.generateWorksheet({
       topicId,
       level,
-      count: PIN_COUNT,
+      count: Catalog.MAX_QUESTIONS,
       seed: PIN_SEED,
     }),
-  ).map(problem => {
-    const answer = Problem.answerTokens(problem.answer)
-      .map(Problem.tokenText)
-      .join(' ')
-    return `${Problem.questionText(problem)} → ${answer}`
-  })
+    Effect.runSync,
+    Array.map(pinLine),
+  )
 
-describe('Pinned worksheets', () => {
-  test.each(Object.keys(PINNED))('%s still gives the same questions', key => {
-    const [topicId = '', level = ''] = key.split('/')
-    expect(worksheetLines(topicId, Number(level))).toStrictEqual(PINNED[key])
-  })
+describe('Pinned levels', () => {
+  test.each(PINNED)(
+    '$topicId level $level still draws the same questions from its seed',
+    ({ topicId, level, questions }) => {
+      expect(partQuestions(topicId, level)).toStrictEqual(questions)
+    },
+  )
 })
