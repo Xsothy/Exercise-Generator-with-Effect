@@ -24,13 +24,21 @@ One kind of exercise, such as Adding fractions or Division. It sits under exactl
 _Avoid_: Exercise type, category
 
 **Level**:
-A graded step of difficulty within a topic, numbered from 1.
+A graded step of difficulty within a topic, numbered from 1. A topic has 1 to 6 levels, and each
+level adds exactly one new demand over the one before it, such as bigger numbers, one more step, a
+harder answer form or a new case. All of a level's questions share one answer layout. Once
+published, a level's number and meaning never change; new levels only go after the last one.
 _Avoid_: Difficulty, stage
 
 **Answer layout**:
 The fixed arrangement of boxes, symbols and choices a question's answer is entered in, such as
 `( x + ☐ )( x + ☐ )` or `☐ : ☐`. An answer is never typed as free text.
 _Avoid_: Template, answer format, input
+
+**Diagram**:
+A picture inside a question, such as a number line, clock face or bar chart, drawn from the
+question's own numbers.
+_Avoid_: Image, figure (for the general idea)
 
 **Grade**:
 The school year a topic or level is usually taught in. It's a tag on the tree, never a branch of
