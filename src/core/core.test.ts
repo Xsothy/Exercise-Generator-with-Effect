@@ -87,25 +87,52 @@ describe('Catalog', () => {
     expect(Catalog.sanitizeSeed('ab<c>1 2!')).toBe('abc12')
   })
 
-  test('groups topics by group and then by section, in catalog order', () => {
-    const groups = Catalog.groupTopics(Catalog.topics)
+  test('arranges topics by strand and then by sub-strand, in catalog order', () => {
+    const strands = Catalog.arrangeTopics(Catalog.topics)
 
-    expect(groups.map(group => [group.title, group.topicCount])).toStrictEqual([
-      ['Arithmetic', 4],
-      ['Fractions', 8],
-    ])
-    expect(groups[1]?.sections.map(section => section.topics.length)).toEqual([
-      4, 3, 1,
+    expect(
+      strands.map(strand => ({
+        title: strand.title,
+        topicCount: strand.topicCount,
+        subStrands: strand.subStrands.map(subStrand => [
+          subStrand.title,
+          subStrand.topics.map(topic => topic.id),
+        ]),
+      })),
+    ).toStrictEqual([
+      {
+        title: 'Number',
+        topicCount: 12,
+        subStrands: [
+          ['Addition and subtraction', ['add', 'subtract']],
+          ['Multiplication and division', ['multiply', 'divide']],
+          [
+            'Fractions',
+            [
+              'fraction-add',
+              'fraction-subtract',
+              'fraction-multiply',
+              'fraction-divide',
+              'fraction-simplify',
+              'fraction-to-mixed',
+              'fraction-to-improper',
+              'fraction-compare',
+            ],
+          ],
+        ],
+      },
     ])
   })
 
-  test('searches titles, groups and sections', () => {
+  test('searches titles, strands and sub-strands', () => {
     expect(Catalog.searchTopics('mixed').map(topic => topic.id)).toStrictEqual([
       'fraction-to-mixed',
       'fraction-to-improper',
     ])
-    expect(Catalog.searchTopics('  ARITHMETIC ')).toHaveLength(4)
-    expect(Catalog.searchTopics('converting')).toHaveLength(3)
+    expect(Catalog.searchTopics('  NUMBER ')).toHaveLength(12)
+    expect(
+      Catalog.searchTopics('multiplication').map(topic => topic.id),
+    ).toStrictEqual(['multiply', 'divide'])
     expect(Catalog.searchTopics('zzz')).toHaveLength(0)
   })
 })

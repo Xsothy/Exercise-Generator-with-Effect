@@ -1,10 +1,11 @@
-import { Effect, Option } from 'effect'
+import { Effect } from 'effect'
 
 import { type Generator, int, skipWhen } from '../generator'
 import { Answer, type Problem, formatDecimal, num, op } from '../problem'
 import type { Topic } from '../topic'
 
-const GROUP = 'Arithmetic'
+const ADDITION_AND_SUBTRACTION = 'Addition and subtraction'
+const MULTIPLICATION_AND_DIVISION = 'Multiplication and division'
 
 type Range = readonly [min: number, max: number]
 
@@ -47,8 +48,8 @@ const additionLevel = ([min, max]: Range): Generator =>
 
 export const addition: Topic = {
   id: 'add',
-  group: GROUP,
-  maybeSection: Option.none(),
+  strand: 'Number',
+  subStrand: ADDITION_AND_SUBTRACTION,
   title: 'Addition',
   sample: [num(46), op('+'), num(37)],
   levels: [
@@ -93,8 +94,8 @@ const subtractionLevel = ([min, max]: Range): Generator =>
 
 export const subtraction: Topic = {
   id: 'subtract',
-  group: GROUP,
-  maybeSection: Option.none(),
+  strand: 'Number',
+  subStrand: ADDITION_AND_SUBTRACTION,
   title: 'Subtraction',
   sample: [num(83), op('−'), num(47)],
   levels: [
@@ -139,8 +140,8 @@ const multiplicationLevel = (first: Range, second: Range): Generator =>
 
 export const multiplication: Topic = {
   id: 'multiply',
-  group: GROUP,
-  maybeSection: Option.none(),
+  strand: 'Number',
+  subStrand: MULTIPLICATION_AND_DIVISION,
   title: 'Multiplication',
   sample: [num(34), op('×'), num(56)],
   levels: [
@@ -186,8 +187,8 @@ const withRemainder = (a: number, b: number): Problem => ({
 
 export const division: Topic = {
   id: 'divide',
-  group: GROUP,
-  maybeSection: Option.none(),
+  strand: 'Number',
+  subStrand: MULTIPLICATION_AND_DIVISION,
   title: 'Division',
   sample: [num(29), op('÷'), num(5)],
   levels: [
