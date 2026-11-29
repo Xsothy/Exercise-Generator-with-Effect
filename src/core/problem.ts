@@ -1,55 +1,16 @@
 import { Array, Option, Schema, pipe } from 'effect'
-import { defineTaggedUnion } from 'foldkit/schema'
 
-import * as Rational from './rational'
+import { Answer, kindOf } from './answer'
+import { FractionForm } from './answers/fraction'
+import type * as Rational from './rational'
+import { Token, tokenText } from './token'
 
-// TOKEN
-
-/** A piece of a question or answer that the view knows how to draw. `Blank` is
- *  the empty slot between the two sides of a comparison. */
-export const Token = defineTaggedUnion({
-  Num: { text: Schema.String },
-  Frac: {
-    maybeWhole: Schema.Option(Schema.Number),
-    n: Schema.Number,
-    d: Schema.Number,
-  },
-  Op: { symbol: Schema.String },
-  Blank: {},
-})
-export type Token = typeof Token.Type
-
-export const num = (value: number | string): Token =>
-  Token.Num({ text: `${value}` })
-
-export const frac = (n: number, d: number): Token =>
-  Token.Frac({ maybeWhole: Option.none(), n, d })
-
-export const mixed = (whole: number, n: number, d: number): Token =>
-  Token.Frac({ maybeWhole: Option.some(whole), n, d })
-
-export const op = (symbol: string): Token => Token.Op({ symbol })
-
-export const blank: Token = Token.Blank()
+export { Token, blank, frac, mixed, num, op, tokenText } from './token'
+export { Answer } from './answer'
+export { Comparison } from './answers/comparison'
+export { FractionForm } from './answers/fraction'
 
 // ANSWER
-
-/** How strictly the shape of a fraction answer is judged, on top of its value.
- *  `simplest` accepts a mixed number or an improper fraction in lowest terms;
- *  `mixed` and `improper` also insist on that form. */
-export const FractionForm = Schema.Literals(['simplest', 'mixed', 'improper'])
-export type FractionForm = typeof FractionForm.Type
-
-export const Comparison = Schema.Literals(['<', '=', '>'])
-export type Comparison = typeof Comparison.Type
-
-export const Answer = defineTaggedUnion({
-  Decimal: { value: Schema.String },
-  Remainder: { quotient: Schema.Number, remainder: Schema.Number },
-  Fraction: { n: Schema.Number, d: Schema.Number, form: FractionForm },
-  Comparison: { value: Comparison },
-})
-export type Answer = typeof Answer.Type
 
 export const fractionAnswer = (
   value: Rational.Rational,
@@ -73,57 +34,13 @@ export const formatDecimal = (value: number, scale: number): string => {
   return `${sign}${whole}${fraction === '' ? '' : `.${fraction}`}`
 }
 
-export const tokenText = (token: Token): string =>
-  Token.match<string>(token, {
-    Num: ({ text }) => text,
-    Op: ({ symbol }) => symbol,
-    Blank: () => '__',
-    Frac: ({ maybeWhole, n, d }) =>
-      Option.match(maybeWhole, {
-        onNone: () => `${n}/${d}`,
-        onSome: whole => `${whole} ${n}/${d}`,
-      }),
-  })
-
 /** Plain-text form of a question, also used to detect duplicates. */
 export const questionText = (problem: Problem): string =>
   pipe(problem.tokens, Array.map(tokenText), Array.join(' '))
 
-const fractionAnswerTokens = (
-  n: number,
-  d: number,
-  form: FractionForm,
-): ReadonlyArray<Token> => {
-  const value = Rational.reduce(Rational.make(n, d))
-  if (Rational.isInteger(value)) {
-    return [num(value.n / value.d)]
-  }
-
-  const asMixed = Rational.toMixed(value)
-  const isProper = asMixed.whole === 0
-  const mixedToken = isProper
-    ? frac(asMixed.n, asMixed.d)
-    : mixed(asMixed.whole, asMixed.n, asMixed.d)
-
-  if (form === 'mixed') {
-    return [mixedToken]
-  }
-  if (form === 'improper' || isProper) {
-    return [frac(value.n, value.d)]
-  }
-  return [frac(value.n, value.d), op('='), mixedToken]
-}
-
 /** The model answer, drawn the way we would like a student to write it. */
 export const answerTokens = (answer: Answer): ReadonlyArray<Token> =>
-  Answer.match<ReadonlyArray<Token>>(answer, {
-    Decimal: ({ value }) => [num(value)],
-    Remainder: ({ quotient, remainder }) => [
-      num(remainder === 0 ? quotient : `${quotient} R${remainder}`),
-    ],
-    Comparison: ({ value }) => [op(value)],
-    Fraction: ({ n, d, form }) => fractionAnswerTokens(n, d, form),
-  })
+  kindOf(answer).modelAnswer()
 
 /** The model answer as plain text; always accepted by `Check.check`. */
 export const answerText = (answer: Answer): string =>
@@ -132,3 +49,17 @@ export const answerText = (answer: Answer): string =>
     Array.head,
     Option.match({ onNone: () => '', onSome: tokenText }),
   )
+
+/** The question with its answer in place: the answer fills the question's
+ *  blank, or follows an `=` when the question has none. */
+export const withAnswer = <A>(
+  question: ReadonlyArray<Token>,
+  token: (token: Token) => A,
+  equals: A,
+  answer: ReadonlyArray<A>,
+): ReadonlyArray<A> =>
+  Array.some(question, Token.guards.Blank)
+    ? question.flatMap(part =>
+        Token.guards.Blank(part) ? answer : [token(part)],
+      )
+    : [...question.map(token), equals, ...answer]
