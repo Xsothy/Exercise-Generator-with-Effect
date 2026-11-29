@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { Array, Effect, pipe } from 'effect'
 import { describe, expect, test } from 'vitest'
 
@@ -15,7 +16,8 @@ type PinnedLevel = Readonly<{
  *  holds each part's topic, level and count plus the seed, so these must
  *  never change: a level is never renumbered, redefined or removed, and the
  *  way a part draws from the seed is part of the link format. New levels go
- *  after a topic's last level and are added here once they ship. */
+ *  after a topic's last level, and `pnpm pin:record` pins them once they
+ *  ship. It only ever adds levels that have no pin yet. */
 const PINNED: ReadonlyArray<PinnedLevel> = pinnedLevels
 
 const PIN_SEED = 'pin'
@@ -61,3 +63,37 @@ describe('Pinned levels', () => {
     },
   )
 })
+
+const unpinnedLevels = (): ReadonlyArray<PinnedLevel> =>
+  Catalog.topics.flatMap(topic =>
+    topic.levels.flatMap((_, index) =>
+      PINNED.some(pin => pin.topicId === topic.id && pin.level === index + 1)
+        ? []
+        : [
+            {
+              topicId: topic.id,
+              level: index + 1,
+              questions: partQuestions(topic.id, index + 1),
+            },
+          ],
+    ),
+  )
+
+test.runIf(import.meta.env.MODE === 'pin-record')(
+  'pins every level that has no pin yet',
+  async () => {
+    const added = unpinnedLevels()
+    console.log(
+      `Pinned ${added.length} new level(s)${added
+        .map(
+          ({ topicId, level }) => `
+  ${topicId} level ${level}`,
+        )
+        .join('')}`,
+    )
+    await expect(
+      `${JSON.stringify([...PINNED, ...added], null, 2)}
+`,
+    ).toMatchFileSnapshot('./pinned-levels.json')
+  },
+)
