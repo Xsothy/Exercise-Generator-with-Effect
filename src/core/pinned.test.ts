@@ -29,6 +29,7 @@ const answerForm = (answer: Problem.Answer): string =>
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
     Choice: () => 'choice',
+    Ratio: ({ form }) => `ratio, ${form}`,
     // NOTE: times were pinned before any other check rule existed, so only
     // an any-order layout says how it is marked.
     Boxes: ({ pieces, rule }) =>

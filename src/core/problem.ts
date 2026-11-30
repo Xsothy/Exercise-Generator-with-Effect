@@ -3,6 +3,7 @@ import { Array, Option, Schema, pipe } from 'effect'
 import { Answer, kindOf } from './answer'
 import * as Boxes from './answers/boxes'
 import type { FractionForm, FractionSign } from './answers/fraction'
+import type { RatioForm } from './answers/ratio'
 import type * as Rational from './rational'
 import { Token, tokenText, tokensText } from './token'
 
@@ -39,6 +40,7 @@ export type { NumberLine } from './diagram'
 export { CheckRule, Piece } from './answers/boxes'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
+export { RatioForm } from './answers/ratio'
 
 // ANSWER
 
@@ -56,6 +58,18 @@ export const timeAnswer = (hour: number, minute: number): Answer =>
  *  the factors of a number. The answer key lists them in ascending order. */
 export const numberSetAnswer = (values: ReadonlyArray<number>): Answer =>
   Answer.Boxes(Boxes.numberSet(values))
+
+/** A point on a grid, entered as `( ☐ , ☐ )`, each coordinate exact. */
+export const pointAnswer = (x: number, y: number): Answer =>
+  Answer.Boxes(Boxes.point(x, y))
+
+/** A ratio `left : right`, entered as `☐ : ☐`. Its form says whether it must
+ *  be in simplest form or any equivalent ratio will do. */
+export const ratioAnswer = (
+  left: number,
+  right: number,
+  form: RatioForm = 'simplest',
+): Answer => Answer.Ratio({ left, right, form })
 
 // PROBLEM
 

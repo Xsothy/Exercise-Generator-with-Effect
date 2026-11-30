@@ -523,3 +523,87 @@ describe('choice worksheet', () => {
     )
   })
 })
+
+describe('coordinate and ratio worksheets', () => {
+  const pointSpec: Catalog.WorksheetSpec = {
+    topicId: 'midpoint-segment',
+    level: 2,
+    count: 2,
+    seed: 'demo01',
+  }
+  const pointProblems = Effect.runSync(Catalog.generateWorksheet(pointSpec))
+  const [firstPoint] = pointProblems
+  if (firstPoint === undefined) {
+    throw new Error('Expected a midpoint question')
+  }
+  const [midX = '', midY = ''] = Problem.answerText(firstPoint.answer).match(
+    /−?\d+/g,
+  ) ?? ['', '']
+  const points = Model.make({
+    sheet: Sheet.Ready({
+      spec: pointSpec,
+      problems: pointProblems,
+      responses: pointProblems.map(() => ['', '']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('takes a point in an x box and a y box, either side of a comma', () => {
+    scene(
+      { update, view },
+      given(points),
+      expect(label('Question 1: x-coordinate')).toExist(),
+      expect(label('Question 1: y-coordinate')).toExist(),
+      type(label('Question 1: x-coordinate'), midX),
+      type(label('Question 1: y-coordinate'), midY),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+
+  const ratioSpec: Catalog.WorksheetSpec = {
+    topicId: 'ratio-simplify',
+    level: 1,
+    count: 2,
+    seed: 'demo01',
+  }
+  const ratioProblems = Effect.runSync(Catalog.generateWorksheet(ratioSpec))
+  const [firstRatio] = ratioProblems
+  if (firstRatio === undefined) {
+    throw new Error('Expected a ratio question')
+  }
+  const [simplestLeft = '', simplestRight = ''] = Problem.answerText(
+    firstRatio.answer,
+  ).split(' : ')
+  const ratios = Model.make({
+    sheet: Sheet.Ready({
+      spec: ratioSpec,
+      problems: ratioProblems,
+      responses: ratioProblems.map(() => ['', '']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('takes a ratio in two boxes, either side of a colon', () => {
+    scene(
+      { update, view },
+      given(ratios),
+      expect(label('Question 1: first part of the ratio')).toExist(),
+      expect(label('Question 1: second part of the ratio')).toExist(),
+      type(
+        label('Question 1: first part of the ratio'),
+        `${Number(simplestLeft) * 2}`,
+      ),
+      type(
+        label('Question 1: second part of the ratio'),
+        `${Number(simplestRight) * 2}`,
+      ),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Right ratio. Now simplify it.')).toExist(),
+    )
+  })
+})

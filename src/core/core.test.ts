@@ -150,7 +150,7 @@ describe('Catalog', () => {
       readyIds(
         subStrandOf('Algebra and functions', 'Coordinates and linear graphs'),
       ),
-    ).toStrictEqual(['function-table'])
+    ).toStrictEqual(['function-table', 'midpoint-segment'])
     expect(comingSoonTitles(Catalog.library)).not.toContain(
       'Tables of values for linear functions',
     )
@@ -197,10 +197,15 @@ describe('Catalog', () => {
       'squares-cubes-roots',
       'square-roots-rounded',
     ])
+    expect(
+      readyIds(subStrandOf('Number', 'Ratio, proportion and rates')),
+    ).toStrictEqual(['ratio-simplify'])
   })
 
   test('does not list a ready topic again as coming soon', () => {
     const soon = comingSoonTitles(Catalog.library)
+
+    Catalog.topics.forEach(topic => expect(soon).not.toContain(topic.title))
 
     expect(soon).not.toContain('Adding fractions')
     expect(soon).not.toContain('Adding and subtracting integers')
@@ -236,6 +241,48 @@ describe('Catalog', () => {
     ])
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
+
+  const numbersIn = (text: string): ReadonlyArray<number> =>
+    (text.match(/−?\d+/g) ?? []).map(found => Number(found.replace('−', '-')))
+
+  test('a midpoint is halfway between the two points its question names', () => {
+    worksheet('midpoint-segment', 1, 30, 'test').forEach(problem => {
+      const [x1 = NaN, y1 = NaN, x2 = NaN, y2 = NaN] = numbersIn(
+        Problem.questionText(problem),
+      )
+      expect(numbersIn(Problem.answerText(problem.answer))).toStrictEqual([
+        (x1 + x2) / 2,
+        (y1 + y2) / 2,
+      ])
+    })
+  })
+
+  test('the midpoint levels go from positive points to negative ones', () => {
+    const [positive = [], negative = []] = [1, 2].map(level =>
+      worksheet('midpoint-segment', level, 30, 'test').map(
+        Problem.questionText,
+      ),
+    )
+
+    expect(positive.some(text => text.includes('−'))).toBe(false)
+    expect(negative.some(text => text.includes('−'))).toBe(true)
+  })
+
+  test.each([1, 2])(
+    'ratio level %i gives the ratio in its question in simplest form',
+    level => {
+      worksheet('ratio-simplify', level, 30, 'test').forEach(problem => {
+        const [left = NaN, right = NaN] = numbersIn(
+          Problem.questionText(problem),
+        )
+        const simplest = Rational.reduce(Rational.make(left, right))
+        expect(numbersIn(Problem.answerText(problem.answer))).toStrictEqual([
+          simplest.n,
+          simplest.d,
+        ])
+      })
+    },
+  )
 })
 
 describe('Check', () => {
@@ -392,6 +439,43 @@ describe('Check', () => {
     expect(tag(answer, '(3, 4)(1, 2)')).toBe('Correct')
     expect(tag(answer, '(2, 1)(4, 3)')).toBe('Incorrect')
     expect(tag(answer, '(1, 2)(1, 2)')).toBe('Incorrect')
+  })
+
+  test('marks a coordinate pair box by box, with negative numbers', () => {
+    const answer = Problem.pointAnswer(-3, 4)
+
+    expect(tag(answer, '(−3, 4)')).toBe('Correct')
+    expect(tag(answer, '(-3,4)')).toBe('Correct')
+    expect(tag(answer, '(3, 4)')).toBe('Incorrect')
+    expect(tag(answer, '(−3, −4)')).toBe('Incorrect')
+    expect(tag(answer, '(−3, 4.5)')).toBe('Invalid')
+    expect(tag(answer, '(−3, four)')).toBe('Invalid')
+    expect(tag(answer, '(−3, )')).toBe('Invalid')
+  })
+
+  test('marks a ratio in simplest form, with an unsimplified ratio almost right', () => {
+    const answer = Problem.ratioAnswer(2, 3)
+
+    expect(tag(answer, '2:3')).toBe('Correct')
+    expect(tag(answer, '2 : 3')).toBe('Correct')
+    expect(tag(answer, '3:2')).toBe('Incorrect')
+    expect(tag(answer, '1:1')).toBe('Incorrect')
+    expect(tag(answer, '4:6')).toBe('Almost')
+    expect(Check.check(answer, '4:6')).toStrictEqual(
+      Check.Verdict.Almost({ hint: 'Right ratio. Now simplify it.' }),
+    )
+    expect(tag(answer, '2:')).toBe('Invalid')
+    expect(tag(answer, 'two : three')).toBe('Invalid')
+    expect(tag(answer, '2:0')).toBe('Invalid')
+  })
+
+  test('accepts any equivalent ratio when the level does not ask for simplest form', () => {
+    const answer = Problem.ratioAnswer(2, 3, 'equivalent')
+
+    expect(tag(answer, '2:3')).toBe('Correct')
+    expect(tag(answer, '4:6')).toBe('Correct')
+    expect(tag(answer, '3:2')).toBe('Incorrect')
+    expect(tag(answer, '4:5')).toBe('Incorrect')
   })
 
   test('marks comparisons', () => {
@@ -618,6 +702,11 @@ describe('Problem', () => {
     expect(Problem.tokenText(Problem.mixed(-1, 3, 4))).toBe('−1 3/4')
   })
 
+  test('writes coordinates with minus signs and ratios with a colon', () => {
+    expect(Problem.answerText(Problem.pointAnswer(5, -7))).toBe('(5, −7)')
+    expect(Problem.answerText(Problem.ratioAnswer(4, 6))).toBe('2 : 3')
+  })
+
   test('formats decimals exactly', () => {
     expect(Problem.formatDecimal(123456, 4)).toBe('12.3456')
     expect(Problem.formatDecimal(1230, 2)).toBe('12.3')
@@ -677,6 +766,15 @@ describe('Entry', () => {
     expect(fieldsOf('time-add-duration', 1)).toStrictEqual([
       ['hours', 'minutes'],
     ])
+    expect(fieldsOf('midpoint-segment', 1)).toStrictEqual([['x', 'y']])
+    expect(fieldsOf('ratio-simplify', 1)).toStrictEqual([
+      ['ratioLeft', 'ratioRight'],
+    ])
+  })
+
+  test('keeps one leading minus in a coordinate box, and only digits after it', () => {
+    expect(Entry.mask('x', '--3a')).toBe('−3')
+    expect(Entry.mask('y', '3-4')).toBe('34')
   })
 
   test('gives a set of numbers exactly one box per number', () => {
@@ -715,6 +813,8 @@ describe('Entry', () => {
     expect(Entry.mask('value', '−12')).toBe('−12')
     expect(Entry.mask('value', '--1-2')).toBe('−12')
     expect(Entry.mask('value', '5-3')).toBe('53')
+    expect(Entry.mask('x', '-3.5,')).toBe('−35')
+    expect(Entry.mask('y', '4-')).toBe('4')
     expect(Entry.mask('hours', '1a:2')).toBe('12')
     expect(Entry.mask('minutes', '-0 5')).toBe('05')
     expect(Entry.mask('number', '1,2 a')).toBe('12')
@@ -779,5 +879,13 @@ describe('Entry', () => {
     expect(
       Check.check(set.answer, Entry.compose(set, ['6', '', '3', '2'])),
     ).toStrictEqual(Check.Verdict.Invalid({ hint: 'Fill in every box' }))
+    const point = answering([Problem.num('(5, 7)')], Problem.pointAnswer(5, 7))
+    expect(Entry.compose(point, ['−3', '4'])).toBe('(−3, 4)')
+    expect(Entry.compose(point, ['−3', ''])).toBe('(−3, )')
+
+    const ratio = answering([Problem.num('4 : 6')], Problem.ratioAnswer(2, 3))
+    expect(Entry.compose(ratio, ['4', '6'])).toBe('4:6')
+    expect(Entry.compose(ratio, ['4', ''])).toBe('4:')
+    expect(Entry.compose(ratio, ['', ''])).toBe('')
   })
 })

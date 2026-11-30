@@ -8,14 +8,19 @@ import {
   digitBox,
   digitsOnly,
 } from '../answer-kind'
-import { num } from '../token'
+import { MINUS, num, signed } from '../token'
 import { Verdict } from '../verdict'
-
 // BOX TYPES
 
 /** The kinds of box a general layout can hold. Each one names a box, so the
  *  same kind can appear more than once in a layout. */
-export const BoxField = Schema.Literals(['hours', 'minutes', 'number'])
+export const BoxField = Schema.Literals([
+  'hours',
+  'minutes',
+  'number',
+  'x',
+  'y',
+])
 export type BoxField = typeof BoxField.Type
 
 /** How one kind of box takes input, and how what is entered in it is marked
@@ -89,10 +94,41 @@ const number: BoxType = {
   },
 }
 
+/** Keeps one leading minus, typed as a hyphen or a minus sign and shown as
+ *  `MINUS`, and the digits after it. */
+const maskSignedWhole = (input: string): string =>
+  `${/^\s*[-−–]/.test(input) ? MINUS : ''}${digitsOnly(input)}`
+
+const wholeNumber = (entered: string): Option.Option<number> =>
+  /^-?\d+$/.test(entered) ? Option.some(Number(entered)) : Option.none()
+
+/** A whole number that may be negative, such as one coordinate of a point.
+ *  The box keeps one leading minus, as a number box does. */
+const coordinate = (label: string): BoxType => ({
+  box: {
+    _tag: 'Text',
+    label,
+    width: 'Narrow',
+    inputMode: 'decimal',
+    // Room for a minus and a 4-digit coordinate.
+    maxLength: 5,
+    mask: maskSignedWhole,
+  },
+  check: (expected, entered) =>
+    Option.match(wholeNumber(entered), {
+      onNone: () =>
+        Verdict.Invalid({ hint: `Enter a whole number, such as ${MINUS}3` }),
+      onSome: value =>
+        value === Number(expected) ? Verdict.Correct() : Verdict.Incorrect(),
+    }),
+})
+
 const BOX_TYPES: Readonly<Record<BoxField, BoxType>> = {
   hours,
   minutes,
   number,
+  x: coordinate('x-coordinate'),
+  y: coordinate('y-coordinate'),
 }
 
 // LAYOUT
@@ -297,7 +333,7 @@ export const kind: AnswerKind<Boxes, BoxField> = {
     num(
       writeOut(
         pieces,
-        Array.map(boxesOf(pieces), box => box.value),
+        Array.map(boxesOf(pieces), box => signed(box.value)),
       ),
     ),
   ],
@@ -331,4 +367,17 @@ export const numberSet = (values: ReadonlyArray<number>): Boxes => ({
     Array.intersperse<Piece>(Piece.Symbol({ text: ', ' })),
   ),
   rule: CheckRule.AnyOrder({ groupSize: 1 }),
+})
+
+/** A point on a grid, entered as `( ☐ , ☐ )`. Each coordinate may be
+ *  negative. */
+export const point = (x: number, y: number): Boxes => ({
+  pieces: [
+    Piece.Symbol({ text: '(' }),
+    Piece.Box({ field: 'x', value: `${x}` }),
+    Piece.Symbol({ text: ', ' }),
+    Piece.Box({ field: 'y', value: `${y}` }),
+    Piece.Symbol({ text: ')' }),
+  ],
+  rule: CheckRule.InPlace(),
 })

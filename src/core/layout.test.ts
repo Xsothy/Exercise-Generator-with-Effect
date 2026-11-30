@@ -6,6 +6,7 @@ import * as Choice from './answers/choice'
 import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
+import * as Ratio from './answers/ratio'
 import * as Remainder from './answers/remainder'
 
 /** Writes a layout the way the glossary does: a box as `[field]`, a fixed
@@ -36,6 +37,7 @@ describe('Answer layout', () => {
       Fraction,
       Comparison,
       Choice,
+      Ratio,
       Boxes,
     ].flatMap(answer => Object.keys(answer.kind.boxes))
     expect(new Set(names).size).toBe(names.length)
@@ -168,5 +170,18 @@ describe('Answer layout', () => {
       inputMode: 'numeric',
       label: 'number',
     })
+  })
+
+  test('a point is an x box and a y box between brackets, with a comma', () => {
+    expect(layoutOf([Problem.blank], Problem.pointAnswer(5, 7))).toBe(
+      '( [x] , [y] )',
+    )
+    expect(Entry.box('x')).toMatchObject({ _tag: 'Text', inputMode: 'decimal' })
+  })
+
+  test('a ratio is a left box, a fixed colon and a right box', () => {
+    expect(layoutOf([Problem.num('4 : 6')], Problem.ratioAnswer(2, 3))).toBe(
+      '[ratioLeft] : [ratioRight]',
+    )
   })
 })

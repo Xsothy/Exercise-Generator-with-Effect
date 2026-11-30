@@ -7,6 +7,7 @@ import * as Choice from './answers/choice'
 import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
+import * as Ratio from './answers/ratio'
 import * as Remainder from './answers/remainder'
 import * as Rounded from './answers/rounded'
 import type { Token } from './token'
@@ -19,6 +20,7 @@ export const Answer = defineTaggedUnion({
   Rounded: Rounded.fields,
   Remainder: Remainder.fields,
   Fraction: Fraction.fields,
+  Ratio: Ratio.fields,
   Comparison: Comparison.fields,
   Choice: Choice.fields,
   Boxes: Boxes.fields,
@@ -31,6 +33,7 @@ export const BOXES = {
   ...Rounded.kind.boxes,
   ...Remainder.kind.boxes,
   ...Fraction.kind.boxes,
+  ...Ratio.kind.boxes,
   ...Comparison.kind.boxes,
   ...Choice.kind.boxes,
   ...Boxes.kind.boxes,
@@ -77,6 +80,7 @@ export const kindOf = (answer: Answer): BoundAnswer =>
     Rounded: rounded => bind(Rounded.kind, rounded),
     Remainder: remainder => bind(Remainder.kind, remainder),
     Fraction: fraction => bind(Fraction.kind, fraction),
+    Ratio: ratio => bind(Ratio.kind, ratio),
     Comparison: comparison => bind(Comparison.kind, comparison),
     Choice: choice => bind(Choice.kind, choice),
     Boxes: boxes => bind(Boxes.kind, boxes),

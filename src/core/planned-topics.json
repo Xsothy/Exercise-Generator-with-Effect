@@ -779,8 +779,8 @@
   {
     "strand": "Number",
     "subStrand": "Ratio, proportion and rates",
-    "title": "Simplifying ratios",
-    "description": "Write a ratio in simplest form, including with units and decimals.",
+    "title": "Simplifying ratios with units and decimals",
+    "description": "Write a ratio in simplest form when its parts have different units or are decimals.",
     "grades": "G6–G10"
   },
   {
@@ -1696,8 +1696,8 @@
   {
     "strand": "Algebra and functions",
     "subStrand": "Coordinates and linear graphs",
-    "title": "Midpoint of a segment",
-    "description": "Find the midpoint of a segment, or an endpoint given the midpoint.",
+    "title": "Endpoint of a segment from its midpoint",
+    "description": "Find an endpoint of a segment given the other endpoint and the midpoint.",
     "grades": "G9–G11"
   },
   {
