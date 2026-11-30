@@ -25,6 +25,7 @@ const PIN_SEED = 'pin'
 const answerForm = (answer: Problem.Answer): string =>
   Problem.Answer.match<string>(answer, {
     Decimal: () => 'decimal',
+    Rounded: () => 'rounded',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
     // NOTE: unsigned fractions were pinned before signs existed, so only a

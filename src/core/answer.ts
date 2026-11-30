@@ -6,6 +6,7 @@ import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
 import * as Remainder from './answers/remainder'
+import * as Rounded from './answers/rounded'
 import type { Token } from './token'
 import type { Verdict } from './verdict'
 
@@ -13,6 +14,7 @@ import type { Verdict } from './verdict'
  *  means adding a module there and listing it here and in `kindOf`. */
 export const Answer = defineTaggedUnion({
   Decimal: Decimal.fields,
+  Rounded: Rounded.fields,
   Remainder: Remainder.fields,
   Fraction: Fraction.fields,
   Comparison: Comparison.fields,
@@ -22,6 +24,7 @@ export type Answer = typeof Answer.Type
 /** Every box of every answer layout, by name. */
 export const BOXES = {
   ...Decimal.kind.boxes,
+  ...Rounded.kind.boxes,
   ...Remainder.kind.boxes,
   ...Fraction.kind.boxes,
   ...Comparison.kind.boxes,
@@ -40,6 +43,7 @@ const composerOf = <P, F extends Field>(
  *  known. */
 export const COMPOSERS: Readonly<Record<Field, Compose>> = {
   ...composerOf(Decimal.kind),
+  ...composerOf(Rounded.kind),
   ...composerOf(Remainder.kind),
   ...composerOf(Fraction.kind),
   ...composerOf(Comparison.kind),
@@ -66,6 +70,7 @@ const bind = <P, F extends Field>(
 export const kindOf = (answer: Answer): BoundAnswer =>
   Answer.match<BoundAnswer>(answer, {
     Decimal: decimal => bind(Decimal.kind, decimal),
+    Rounded: rounded => bind(Rounded.kind, rounded),
     Remainder: remainder => bind(Remainder.kind, remainder),
     Fraction: fraction => bind(Fraction.kind, fraction),
     Comparison: comparison => bind(Comparison.kind, comparison),

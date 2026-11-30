@@ -4,6 +4,7 @@ import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
 import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
+import * as RoundedRoots from './exercises/rounded-roots'
 import * as Signed from './exercises/signed'
 import * as WordProblems from './exercises/word-problems'
 import { generateSet } from './generator'
@@ -20,6 +21,7 @@ export const topics: ReadonlyArray<Topic> = [
   ...Fraction.topics,
   ...Signed.topics,
   ...Powers.topics,
+  ...RoundedRoots.topics,
 ]
 
 export const findTopic = (id: string): Option.Option<Topic> =>
