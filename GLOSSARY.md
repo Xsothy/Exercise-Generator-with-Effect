@@ -40,6 +40,12 @@ The fixed arrangement of boxes, symbols and choices a question's answer is enter
 `( x + ☐ )( x + ☐ )` or `☐ : ☐`. An answer is never typed as free text.
 _Avoid_: Template, answer format, input
 
+**Check rule**:
+How an answer layout's boxes are matched to the model answer: each box in its own place, as in a
+time, or groups of boxes in any order, as in a list of factors, where each group must match a
+different part of the answer.
+_Avoid_: Marking mode, validator
+
 **Diagram**:
 A picture inside a question, such as a number line, clock face or bar chart, drawn from the
 question's own numbers.

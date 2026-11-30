@@ -21,6 +21,20 @@ export const box = (field: Field): Box => BOXES[field]
 export const fields = (problem: Problem): ReadonlyArray<Field> =>
   slotFields(layout(problem))
 
+/** What each box is called for screen readers, in reading order. A kind of
+ *  box that appears more than once is numbered by its place among its kind,
+ *  such as `number 1` and `number 2`, so no two boxes share a name. */
+export const labels = (problem: Problem): ReadonlyArray<string> => {
+  const boxes = fields(problem)
+  const countOf = (field: Field, within: ReadonlyArray<Field>): number =>
+    Array.filter(within, other => other === field).length
+  return Array.map(boxes, (field, index) =>
+    countOf(field, boxes) > 1
+      ? `${box(field).label} ${countOf(field, Array.take(boxes, index + 1))}`
+      : box(field).label,
+  )
+}
+
 export const emptyResponse = (problem: Problem): ReadonlyArray<string> =>
   Array.map(fields(problem), () => '')
 

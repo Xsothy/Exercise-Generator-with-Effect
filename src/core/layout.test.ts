@@ -14,7 +14,7 @@ const sketch = (slots: ReadonlyArray<Entry.Slot>): string =>
     .map(slot =>
       Entry.Slot.match(slot, {
         Box: ({ field }) => `[${field}]`,
-        Symbol: ({ text }) => text,
+        Symbol: ({ text }) => text.trim(),
         Stacked: ({ over, under }) => `${sketch([over])}/${sketch([under])}`,
       }),
     )
@@ -132,8 +132,21 @@ describe('Answer layout', () => {
         Problem.Piece.Box({ field: 'hours', value: '4' }),
         Problem.Piece.Symbol({ text: ')' }),
       ],
+      rule: Problem.CheckRule.InPlace(),
     })
 
     expect(layoutOf([Problem.blank], answer)).toBe('( [hours] , [hours] )')
+  })
+
+  test('a set of numbers is one number box per number, with commas between', () => {
+    expect(
+      layoutOf([Problem.num(6)], Problem.numberSetAnswer([6, 1, 3, 2])),
+    ).toBe('[number] , [number] , [number] , [number]')
+    expect(Entry.box('number')).toMatchObject({
+      _tag: 'Text',
+      width: 'Narrow',
+      inputMode: 'numeric',
+      label: 'number',
+    })
   })
 })

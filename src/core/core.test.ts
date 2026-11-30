@@ -173,6 +173,11 @@ describe('Catalog', () => {
     expect(
       readyIds(subStrandOf('Geometry and measures', 'Measurement')),
     ).toStrictEqual(['time-add-duration'])
+    expect(
+      readyIds(
+        subStrandOf('Number', 'Factors, multiples, primes, powers, roots'),
+      ),
+    ).toStrictEqual(['factors', 'squares-cubes-roots', 'square-roots-rounded'])
   })
 
   test('does not list a ready topic again as coming soon', () => {
@@ -187,6 +192,8 @@ describe('Catalog', () => {
     expect(soon).not.toContain('Square numbers and cube numbers')
     expect(soon).not.toContain('Whole numbers on a number line')
     expect(soon).not.toContain('Elapsed time and durations')
+    expect(soon).not.toContain('Factors and factor pairs')
+    expect(soon).toContain('Factor pairs')
     expect(soon).toContain('Projectiles')
   })
 
@@ -320,12 +327,52 @@ describe('Check', () => {
         Problem.Piece.Box({ field: 'minutes', value: '40' }),
         Problem.Piece.Symbol({ text: ')' }),
       ],
+      rule: Problem.CheckRule.InPlace(),
     })
 
     expect(tag(answer, '(05, 40)')).toBe('Correct')
     expect(tag(answer, '(40, 05)')).toBe('Incorrect')
     expect(tag(answer, '(05, 41)')).toBe('Incorrect')
     expect(tag(answer, '(05, )')).toBe('Invalid')
+  })
+
+  test('marks a set of numbers entered in any order, each number once', () => {
+    const answer = Problem.numberSetAnswer([6, 1, 3, 2])
+
+    expect(tag(answer, '1, 2, 3, 6')).toBe('Correct')
+    expect(tag(answer, '6, 3, 2, 1')).toBe('Correct')
+    expect(tag(answer, '2,6 , 1,3')).toBe('Correct')
+    expect(tag(answer, '1, 2, 2, 6')).toBe('Incorrect')
+    expect(tag(answer, '6, 6, 6, 6')).toBe('Incorrect')
+    expect(tag(answer, '1, 2, 4, 6')).toBe('Incorrect')
+    expect(tag(answer, '1, 2, , 6')).toBe('Invalid')
+    expect(tag(answer, '1, 2, 6')).toBe('Invalid')
+    expect(Check.check(answer, '1, 2, , 6')).toStrictEqual(
+      Check.Verdict.Invalid({ hint: 'Fill in every box' }),
+    )
+  })
+
+  test('marks groups of boxes in any order, each group in its own order', () => {
+    const box = (value: string) => Problem.Piece.Box({ field: 'number', value })
+    const answer = Problem.Answer.Boxes({
+      pieces: [
+        Problem.Piece.Symbol({ text: '(' }),
+        box('1'),
+        Problem.Piece.Symbol({ text: ',' }),
+        box('2'),
+        Problem.Piece.Symbol({ text: ')(' }),
+        box('3'),
+        Problem.Piece.Symbol({ text: ',' }),
+        box('4'),
+        Problem.Piece.Symbol({ text: ')' }),
+      ],
+      rule: Problem.CheckRule.AnyOrder({ groupSize: 2 }),
+    })
+
+    expect(tag(answer, '(1, 2)(3, 4)')).toBe('Correct')
+    expect(tag(answer, '(3, 4)(1, 2)')).toBe('Correct')
+    expect(tag(answer, '(2, 1)(4, 3)')).toBe('Incorrect')
+    expect(tag(answer, '(1, 2)(1, 2)')).toBe('Incorrect')
   })
 
   test('marks comparisons', () => {
@@ -512,6 +559,14 @@ describe('Problem', () => {
     expect(Problem.formatDecimal(2000, 3)).toBe('2')
   })
 
+  test('lists a set of numbers in ascending order in the answer key', () => {
+    expect(
+      Problem.answerTokens(Problem.numberSetAnswer([6, 1, 3, 2])).map(
+        Problem.tokenText,
+      ),
+    ).toStrictEqual(['1, 2, 3, 6'])
+  })
+
   test('writes a time answer as its filled layout', () => {
     expect(
       Problem.answerTokens(Problem.timeAnswer(9, 5)).map(Problem.tokenText),
@@ -557,6 +612,35 @@ describe('Entry', () => {
     ])
   })
 
+  test('gives a set of numbers exactly one box per number', () => {
+    const factors = worksheet('factors', 1, 30, 'boxes')
+
+    expect(factors).toHaveLength(30)
+    factors.forEach(problem => {
+      const n = Number(Problem.questionText(problem).replace(/\D/g, ''))
+      const count = Array.range(1, n).filter(d => n % d === 0).length
+      expect(Entry.fields(problem)).toStrictEqual(
+        Array.replicate('number', count),
+      )
+    })
+  })
+
+  test('numbers the labels of boxes of the same kind by their place', () => {
+    const set = answering(
+      [Problem.num(6)],
+      Problem.numberSetAnswer([1, 2, 3, 6]),
+    )
+    const time = answering([Problem.num('09:05')], Problem.timeAnswer(12, 5))
+
+    expect(Entry.labels(set)).toStrictEqual([
+      'number 1',
+      'number 2',
+      'number 3',
+      'number 4',
+    ])
+    expect(Entry.labels(time)).toStrictEqual(['hours', 'minutes'])
+  })
+
   test('only lets valid characters into a box', () => {
     expect(Entry.mask('numerator', '1a2/ 3')).toBe('123')
     expect(Entry.mask('value', '1,234.5x.6')).toBe('1,234.56')
@@ -566,6 +650,7 @@ describe('Entry', () => {
     expect(Entry.mask('value', '5-3')).toBe('53')
     expect(Entry.mask('hours', '1a:2')).toBe('12')
     expect(Entry.mask('minutes', '-0 5')).toBe('05')
+    expect(Entry.mask('number', '1,2 a')).toBe('12')
   })
 
   const answering = (
@@ -615,5 +700,17 @@ describe('Entry', () => {
     expect(Entry.compose(time, [' 9 ', '5'])).toBe('9:5')
     expect(Entry.compose(time, ['12', ''])).toBe('12:')
     expect(Entry.compose(time, ['', ''])).toBe('')
+
+    const set = answering(
+      [Problem.num(6)],
+      Problem.numberSetAnswer([1, 2, 3, 6]),
+    )
+    expect(Entry.compose(set, ['6', '1', '3', '2'])).toBe('6, 1, 3, 2')
+    expect(
+      Check.check(set.answer, Entry.compose(set, ['6', '1', '3', '2'])),
+    ).toStrictEqual(Check.Verdict.Correct())
+    expect(
+      Check.check(set.answer, Entry.compose(set, ['6', '', '3', '2'])),
+    ).toStrictEqual(Check.Verdict.Invalid({ hint: 'Fill in every box' }))
   })
 })

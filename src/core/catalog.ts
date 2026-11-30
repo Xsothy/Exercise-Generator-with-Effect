@@ -1,6 +1,7 @@
 import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Arithmetic from './exercises/arithmetic'
+import * as Factors from './exercises/factors'
 import * as Fraction from './exercises/fraction'
 import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
@@ -21,6 +22,7 @@ export const topics: ReadonlyArray<Topic> = [
   ...WordProblems.topics,
   ...Fraction.topics,
   ...Signed.topics,
+  ...Factors.topics,
   ...Powers.topics,
   ...RoundedRoots.topics,
   ...Time.topics,

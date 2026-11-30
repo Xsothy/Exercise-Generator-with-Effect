@@ -342,3 +342,77 @@ describe('time worksheet', () => {
     )
   })
 })
+
+describe('factors worksheet', () => {
+  const factorSpec: Catalog.WorksheetSpec = {
+    topicId: 'factors',
+    level: 1,
+    count: 2,
+    seed: 'demo01',
+  }
+  const factorProblems = Effect.runSync(Catalog.generateWorksheet(factorSpec))
+  const factorsAt = (question: number): ReadonlyArray<string> => {
+    const answer = factorProblems[question]?.answer
+    if (answer?._tag !== 'Boxes') {
+      throw new Error(`Expected question ${question + 1} to list numbers`)
+    }
+    return answer.pieces.flatMap(piece =>
+      piece._tag === 'Box' ? [piece.value] : [],
+    )
+  }
+  const first = factorsAt(0)
+  const second = factorsAt(1)
+  const sheet = Model.make({
+    sheet: Sheet.Ready({
+      spec: factorSpec,
+      problems: factorProblems,
+      responses: [first.map(() => ''), second.map(() => '')],
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  const fillIn = (question: number, values: ReadonlyArray<string>) =>
+    values.map((value, index) =>
+      type(label(`Question ${question + 1}: number ${index + 1}`), value),
+    )
+
+  test('gives one box per factor, each labelled by its place', () => {
+    scene(
+      { update, view },
+      given(sheet),
+      expect(label('Question 1: number 1')).toExist(),
+      expect(label(`Question 1: number ${first.length}`)).toExist(),
+      expect(label(`Question 1: number ${first.length + 1}`)).toBeAbsent(),
+      expect(label('Question 1: number')).toBeAbsent(),
+    )
+  })
+
+  test('marks the factors in any order, but not a repeated one', () => {
+    const [smallest = '', ...rest] = second
+    scene(
+      { update, view },
+      given(sheet),
+      ...fillIn(0, [...first].reverse()),
+      ...fillIn(1, [smallest, smallest, ...rest.slice(1)]),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      expect(text('The answer is', { exact: false })).toExist(),
+    )
+  })
+
+  test('the answer key lists the factors in ascending order', () => {
+    scene(
+      { update, view },
+      given(sheet),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text(`Answer: ${first.join(', ')}`),
+        ),
+      ).toExist(),
+    )
+  })
+})

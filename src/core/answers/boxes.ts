@@ -1,7 +1,13 @@
-import { Array, Option, Record, Schema, String, pipe } from 'effect'
+import { Array, Option, Order, Record, Schema, String, pipe } from 'effect'
 import { defineTaggedUnion } from 'foldkit/schema'
 
-import { type AnswerKind, type Box, Slot, digitsOnly } from '../answer-kind'
+import {
+  type AnswerKind,
+  type Box,
+  Slot,
+  digitBox,
+  digitsOnly,
+} from '../answer-kind'
 import { num } from '../token'
 import { Verdict } from '../verdict'
 
@@ -9,7 +15,7 @@ import { Verdict } from '../verdict'
 
 /** The kinds of box a general layout can hold. Each one names a box, so the
  *  same kind can appear more than once in a layout. */
-export const BoxField = Schema.Literals(['hours', 'minutes'])
+export const BoxField = Schema.Literals(['hours', 'minutes', 'number'])
 export type BoxField = typeof BoxField.Type
 
 /** How one kind of box takes input, and how what is entered in it is marked
@@ -70,7 +76,24 @@ const minutes: BoxType = {
     }),
 }
 
-const BOX_TYPES: Readonly<Record<BoxField, BoxType>> = { hours, minutes }
+/** A whole number, such as one of the factors of a number. */
+const number: BoxType = {
+  box: digitBox('number'),
+  check: (expected, entered) => {
+    if (!/^\d+$/.test(entered)) {
+      return Verdict.Invalid({ hint: 'Enter a whole number' })
+    }
+    return Number(entered) === Number(expected)
+      ? Verdict.Correct()
+      : Verdict.Incorrect()
+  },
+}
+
+const BOX_TYPES: Readonly<Record<BoxField, BoxType>> = {
+  hours,
+  minutes,
+  number,
+}
 
 // LAYOUT
 
@@ -82,10 +105,28 @@ export const Piece = defineTaggedUnion({
 })
 export type Piece = typeof Piece.Type
 
+/** How the boxes of a general layout are marked against their values.
+ *
+ *  `InPlace`: each box against its own value, so `( 3 , 4 )` is not
+ *  `( 4 , 3 )`.
+ *
+ *  `AnyOrder`: the boxes, taken in reading order in groups of `groupSize`,
+ *  may be filled with the groups in any order, while the boxes inside a group
+ *  keep theirs. Each group entered must match a different group of the
+ *  answer, so nothing counts twice. The factors of a number are groups of
+ *  one, as are the brackets of `( x + ☐ )( x + ☐ )`; the brackets of
+ *  `( ☐x + ☐ )( ☐x + ☐ )` are groups of two. */
+export const CheckRule = defineTaggedUnion({
+  InPlace: {},
+  AnyOrder: { groupSize: Schema.Number },
+})
+export type CheckRule = typeof CheckRule.Type
+
 /** The general Answer layout: any sequence of boxes and fixed symbols, such
- *  as `☐ : ☐` for a time or `( ☐ , ☐ )` for a point. Each box is marked on
- *  its own, exactly, and the answer is right only when every box is. */
-export const fields = { pieces: Schema.Array(Piece) }
+ *  as `☐ : ☐` for a time or `( ☐ , ☐ )` for a point, marked by its check
+ *  rule. Each box is marked exactly by its own kind, and the answer is right
+ *  only when every box is. */
+export const fields = { pieces: Schema.Array(Piece), rule: CheckRule }
 type Boxes = Schema.Struct.Type<typeof fields>
 
 type BoxPiece = typeof Piece.Box.Type
@@ -153,18 +194,87 @@ const worstOf = (verdicts: ReadonlyArray<Verdict>): Verdict =>
     Option.getOrElse(() => Verdict.Correct()),
   )
 
+/** Marks what was entered box by box, each against the box it is in. */
+const checkInPlace = (
+  boxes: ReadonlyArray<BoxPiece>,
+  entered: ReadonlyArray<string>,
+): Verdict =>
+  worstOf(
+    Array.zipWith(boxes, entered, ({ field, value }, text) =>
+      BOX_TYPES[field].check(value, text),
+    ),
+  )
+
+/** Verdicts from the closest match to the furthest. */
+const CLOSENESS: ReadonlyArray<Verdict['_tag']> = [
+  'Correct',
+  'Almost',
+  'Incorrect',
+  'Invalid',
+]
+
+const byCloseness: Order.Order<Verdict> = Order.mapInput(
+  Order.Number,
+  verdict => CLOSENESS.indexOf(verdict._tag),
+)
+
+const isMatch = (verdict: Verdict): boolean =>
+  verdict._tag === 'Correct' || verdict._tag === 'Almost'
+
+type Groups = ReadonlyArray<ReadonlyArray<BoxPiece>>
+
+/** How an entered group compares with the group of the answer at `index`. */
+type Candidate = Readonly<{ index: number; verdict: Verdict }>
+
+const closestFirst: Order.Order<Candidate> = Order.mapInput(
+  byCloseness,
+  ({ verdict }: Candidate) => verdict,
+)
+
+/** Marks each entered group against the closest group of the answer that no
+ *  earlier group has matched, and takes that group out once it matches. */
+const checkAnyOrder = (
+  boxes: ReadonlyArray<BoxPiece>,
+  entered: ReadonlyArray<string>,
+  groupSize: number,
+): Verdict => {
+  const unmatchedAtFirst: Groups = Array.chunksOf(boxes, groupSize)
+  const [, verdicts] = Array.mapAccum(
+    Array.chunksOf(entered, groupSize),
+    unmatchedAtFirst,
+    (unmatched, group): readonly [Groups, Verdict] =>
+      pipe(
+        unmatched,
+        Array.map((expected, index): Candidate => ({
+          index,
+          verdict: checkInPlace(expected, group),
+        })),
+        Array.sort(closestFirst),
+        Array.head,
+        Option.match({
+          onNone: () => [unmatched, Verdict.Incorrect()],
+          onSome: ({ index, verdict }) => [
+            isMatch(verdict) ? Array.remove(unmatched, index) : unmatched,
+            verdict,
+          ],
+        }),
+      ),
+  )
+  return worstOf(verdicts)
+}
+
 const checkBoxes = (
-  pieces: ReadonlyArray<Piece>,
+  { pieces, rule }: Boxes,
   entered: ReadonlyArray<string>,
 ): Verdict => {
   if (Array.some(entered, String.isEmpty)) {
     return Verdict.Invalid({ hint: FILL_EVERY_BOX })
   }
-  return worstOf(
-    Array.zipWith(boxesOf(pieces), entered, ({ field, value }, text) =>
-      BOX_TYPES[field].check(value, text),
-    ),
-  )
+  return CheckRule.match(rule, {
+    InPlace: () => checkInPlace(boxesOf(pieces), entered),
+    AnyOrder: ({ groupSize }) =>
+      checkAnyOrder(boxesOf(pieces), entered, groupSize),
+  })
 }
 
 export const kind: AnswerKind<Boxes, BoxField> = {
@@ -178,10 +288,10 @@ export const kind: AnswerKind<Boxes, BoxField> = {
     ),
   compose: ({ inOrder }, { pieces }) =>
     Array.every(inOrder, String.isEmpty) ? '' : writeOut(pieces, inOrder),
-  check: ({ pieces }, input) =>
-    Option.match(readBoxes(pieces, input), {
+  check: (boxes, input) =>
+    Option.match(readBoxes(boxes.pieces, input), {
       onNone: () => Verdict.Invalid({ hint: FILL_EVERY_BOX }),
-      onSome: entered => checkBoxes(pieces, entered),
+      onSome: entered => checkBoxes(boxes, entered),
     }),
   modelAnswer: ({ pieces }) => [
     num(
@@ -204,4 +314,21 @@ export const time = (hour: number, minute: number): Boxes => ({
     Piece.Symbol({ text: ':' }),
     Piece.Box({ field: 'minutes', value: twoDigitText(minute) }),
   ],
+  rule: CheckRule.InPlace(),
+})
+
+// NUMBER SET
+
+/** A set of whole numbers, such as the factors of a number, entered one per
+ *  box in any order as `☐ , ☐ , ☐`. There is one box per number, and the
+ *  model answer lists them in ascending order. */
+export const numberSet = (values: ReadonlyArray<number>): Boxes => ({
+  pieces: pipe(
+    Array.sort(values, Order.Number),
+    Array.map((value): Piece =>
+      Piece.Box({ field: 'number', value: `${value}` }),
+    ),
+    Array.intersperse<Piece>(Piece.Symbol({ text: ', ' })),
+  ),
+  rule: CheckRule.AnyOrder({ groupSize: 1 }),
 })
