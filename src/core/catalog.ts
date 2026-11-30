@@ -1,11 +1,14 @@
-import { Array, Effect, Option, Random, Schema, pipe } from 'effect'
+import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
 import * as Signed from './exercises/signed'
 import { generateSet } from './generator'
+import { type PlannedTopic, planned } from './planned'
+
+export type { PlannedTopic } from './planned'
 import type { Problem } from './problem'
-import type { Level, Topic, Strand as TopicStrand } from './topic'
+import { type Level, type Topic, Strand as TopicStrand } from './topic'
 
 export const topics: ReadonlyArray<Topic> = [
   ...Arithmetic.topics,
@@ -61,59 +64,107 @@ export const generateWorksheet = (
     }),
   )
 
+// LIBRARY
+
+/** One topic as the library lists it: ready to make worksheets from, or in
+ *  the topic tree but coming soon. */
+export type LibraryItem =
+  | Readonly<{ _tag: 'Ready'; topic: Topic }>
+  | Readonly<{ _tag: 'ComingSoon'; topic: PlannedTopic }>
+
+/** Every topic of the topic tree, ready ones first. */
+export const library: ReadonlyArray<LibraryItem> = [
+  ...Array.map(topics, topic => ({ _tag: 'Ready' as const, topic })),
+  ...Array.map(planned, topic => ({ _tag: 'ComingSoon' as const, topic })),
+]
+
 export type SubStrand = Readonly<{
   title: string
-  topics: Array.NonEmptyReadonlyArray<Topic>
+  items: Array.NonEmptyReadonlyArray<LibraryItem>
 }>
 
 export type Strand = Readonly<{
   title: TopicStrand
   subStrands: Array.NonEmptyReadonlyArray<SubStrand>
-  topicCount: number
+  readyCount: number
+  comingSoonCount: number
 }>
 
-const toSubStrand = (
-  subStrandTopics: Array.NonEmptyReadonlyArray<Topic>,
-): SubStrand => ({
-  title: Array.headNonEmpty(subStrandTopics).subStrand,
-  topics: subStrandTopics,
-})
+/** Sub-strands in topic-tree order: the inventory's order, then any that only
+ *  ready topics use. */
+const SUB_STRAND_ORDER: ReadonlyArray<string> = Array.dedupe([
+  ...Array.map(planned, topic => topic.subStrand),
+  ...Array.map(topics, topic => topic.subStrand),
+])
 
-const toStrand = (
-  strandTopics: Array.NonEmptyReadonlyArray<Topic>,
-): Strand => ({
-  title: Array.headNonEmpty(strandTopics).strand,
-  topicCount: strandTopics.length,
-  subStrands: pipe(
-    strandTopics,
-    Array.groupWith((a, b) => a.subStrand === b.subStrand),
-    Array.map(toSubStrand),
+const indexIn = <A>(items: ReadonlyArray<A>, item: A): number =>
+  Option.getOrElse(
+    Array.findFirstIndex(items, candidate => candidate === item),
+    () => items.length,
+  )
+
+const byTreePosition: Order.Order<LibraryItem> = Order.combineAll([
+  Order.mapInput(Order.Number, ({ topic }: LibraryItem) =>
+    indexIn(TopicStrand.literals, topic.strand),
   ),
-})
+  Order.mapInput(Order.Number, ({ topic }: LibraryItem) =>
+    indexIn(SUB_STRAND_ORDER, topic.subStrand),
+  ),
+  Order.mapInput(Order.Number, ({ _tag }: LibraryItem) =>
+    _tag === 'Ready' ? 0 : 1,
+  ),
+])
+
+const isSameSubStrand = (a: LibraryItem, b: LibraryItem): boolean =>
+  a.topic.strand === b.topic.strand && a.topic.subStrand === b.topic.subStrand
+
+const toSubStrand = (
+  items: Array.NonEmptyReadonlyArray<LibraryItem>,
+): SubStrand => ({ title: Array.headNonEmpty(items).topic.subStrand, items })
+
+const toStrand = (items: Array.NonEmptyReadonlyArray<LibraryItem>): Strand => {
+  const readyCount = Array.filter(items, item => item._tag === 'Ready').length
+  return {
+    title: Array.headNonEmpty(items).topic.strand,
+    readyCount,
+    comingSoonCount: items.length - readyCount,
+    subStrands: pipe(
+      items,
+      Array.groupWith(isSameSubStrand),
+      Array.map(toSubStrand),
+    ),
+  }
+}
 
 /** Topics arranged the way the library shows them: by strand, then by
- *  sub-strand, both in catalog order. */
-export const arrangeTopics = (
-  from: ReadonlyArray<Topic>,
+ *  sub-strand, both in topic-tree order, with ready topics first in each
+ *  sub-strand. Within each group the given order is kept. */
+export const arrangeLibrary = (
+  from: ReadonlyArray<LibraryItem>,
 ): ReadonlyArray<Strand> =>
-  Array.match(from, {
-    onEmpty: () => [],
-    onNonEmpty: nonEmpty =>
-      pipe(
-        nonEmpty,
-        Array.groupWith((a, b) => a.strand === b.strand),
-        Array.map(toStrand),
-      ),
-  })
+  pipe(
+    Array.sort(from, byTreePosition),
+    Array.match({
+      onEmpty: () => [],
+      onNonEmpty: sorted =>
+        pipe(
+          sorted,
+          Array.groupWith((a, b) => a.topic.strand === b.topic.strand),
+          Array.map(toStrand),
+        ),
+    }),
+  )
 
 const normalize = (text: string): string => text.trim().toLowerCase()
 
-export const searchTopics = (searchText: string): ReadonlyArray<Topic> => {
+export const searchLibrary = (
+  searchText: string,
+): ReadonlyArray<LibraryItem> => {
   const query = normalize(searchText)
   if (query === '') {
-    return topics
+    return library
   }
-  return Array.filter(topics, topic =>
+  return Array.filter(library, ({ topic }) =>
     normalize(`${topic.title} ${topic.strand} ${topic.subStrand}`).includes(
       query,
     ),

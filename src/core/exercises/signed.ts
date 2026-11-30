@@ -19,7 +19,7 @@ import {
 import * as Rational from '../rational'
 import type { Topic } from '../topic'
 
-const NEGATIVE_NUMBERS = 'Negative numbers'
+const NEGATIVE_NUMBERS = 'Integers and negative numbers'
 
 type Range = readonly [min: number, max: number]
 

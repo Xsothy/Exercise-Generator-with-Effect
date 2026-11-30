@@ -87,57 +87,88 @@ describe('Catalog', () => {
     expect(Catalog.sanitizeSeed('ab<c>1 2!')).toBe('abc12')
   })
 
-  test('arranges topics by strand and then by sub-strand, in catalog order', () => {
-    const strands = Catalog.arrangeTopics(Catalog.topics)
+  const readyIds = (items: ReadonlyArray<Catalog.LibraryItem>) =>
+    items.flatMap(item => (item._tag === 'Ready' ? [item.topic.id] : []))
 
-    expect(
-      strands.map(strand => ({
-        title: strand.title,
-        topicCount: strand.topicCount,
-        subStrands: strand.subStrands.map(subStrand => [
-          subStrand.title,
-          subStrand.topics.map(topic => topic.id),
-        ]),
-      })),
-    ).toStrictEqual([
-      {
-        title: 'Number',
-        topicCount: 14,
-        subStrands: [
-          ['Addition and subtraction', ['add', 'subtract']],
-          ['Multiplication and division', ['multiply', 'divide']],
-          [
-            'Fractions',
-            [
-              'fraction-add',
-              'fraction-subtract',
-              'fraction-multiply',
-              'fraction-divide',
-              'fraction-simplify',
-              'fraction-to-mixed',
-              'fraction-to-improper',
-              'fraction-compare',
-            ],
-          ],
-          [
-            'Negative numbers',
-            ['integer-add-subtract', 'signed-fraction-add-subtract'],
-          ],
-        ],
-      },
+  const comingSoonTitles = (items: ReadonlyArray<Catalog.LibraryItem>) =>
+    items.flatMap(item =>
+      item._tag === 'ComingSoon' ? [item.topic.title] : [],
+    )
+
+  const subStrandOf = (strand: string, subStrand: string) =>
+    Catalog.arrangeLibrary(Catalog.library)
+      .find(candidate => candidate.title === strand)
+      ?.subStrands.find(candidate => candidate.title === subStrand)?.items ?? []
+
+  test('lays out the whole topic tree, strand by strand', () => {
+    const strands = Catalog.arrangeLibrary(Catalog.library)
+
+    expect(strands.map(strand => strand.title)).toStrictEqual([
+      'Number',
+      'Algebra and functions',
+      'Geometry and measures',
+      'Statistics and probability',
+      'Calculus',
+      'Mechanics',
     ])
+    expect(
+      strands[0]?.subStrands.slice(0, 3).map(subStrand => subStrand.title),
+    ).toStrictEqual([
+      'Counting, number names, place value',
+      'Addition and subtraction',
+      'Multiplication and division',
+    ])
+    expect(
+      strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
+    ).toStrictEqual(['Mechanics'])
+    expect(strands[0]).toMatchObject({ readyCount: 14 })
+    expect(strands[1]).toMatchObject({ readyCount: 0 })
   })
 
-  test('searches titles, strands and sub-strands', () => {
-    expect(Catalog.searchTopics('mixed').map(topic => topic.id)).toStrictEqual([
+  test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
+    const fractions = subStrandOf('Number', 'Fractions')
+
+    expect(readyIds(fractions.slice(0, 8))).toStrictEqual([
+      'fraction-add',
+      'fraction-subtract',
+      'fraction-multiply',
+      'fraction-divide',
+      'fraction-simplify',
+      'fraction-to-mixed',
+      'fraction-to-improper',
+      'fraction-compare',
+    ])
+    expect(comingSoonTitles(fractions)[0]).toBe(
+      'Fractions of shapes (halves, thirds, quarters, tenths)',
+    )
+    expect(
+      readyIds(subStrandOf('Number', 'Integers and negative numbers')),
+    ).toStrictEqual(['integer-add-subtract', 'signed-fraction-add-subtract'])
+  })
+
+  test('does not list a ready topic again as coming soon', () => {
+    const soon = comingSoonTitles(Catalog.library)
+
+    expect(soon).not.toContain('Adding fractions')
+    expect(soon).not.toContain('Adding and subtracting integers')
+    expect(soon).not.toContain('Long division')
+    expect(soon).toContain('Projectiles')
+  })
+
+  test('searches titles, strands and sub-strands of every topic', () => {
+    expect(readyIds(Catalog.searchLibrary('mixed'))).toStrictEqual([
       'fraction-to-mixed',
       'fraction-to-improper',
     ])
-    expect(Catalog.searchTopics('  NUMBER ')).toHaveLength(14)
+    expect(readyIds(Catalog.searchLibrary('multiplication'))).toStrictEqual([
+      'multiply',
+      'divide',
+    ])
     expect(
-      Catalog.searchTopics('multiplication').map(topic => topic.id),
-    ).toStrictEqual(['multiply', 'divide'])
-    expect(Catalog.searchTopics('zzz')).toHaveLength(0)
+      comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
+    ).toStrictEqual(['Projectiles'])
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(14)
+    expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
 

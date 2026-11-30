@@ -1,0 +1,3887 @@
+[
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Counting objects (how many?)",
+    "description": "Count a picture of objects or a dot pattern and give the total.",
+    "grades": "K–G1"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Whole numbers on a number line",
+    "description": "Read the number at a marked point, or place a number on a line marked in 1s, 10s or 100s.",
+    "grades": "K–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Estimating a quantity",
+    "description": "Estimate how many objects there are, or estimate a number as a range, then check.",
+    "grades": "K–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Ordinal numbers",
+    "description": "Use first to tenth (and beyond) to describe position in a line.",
+    "grades": "K–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Counting forwards and backwards; number before, after, between",
+    "description": "Continue or fill gaps in a counting sequence to 120, forwards or backwards.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Writing numbers in words",
+    "description": "Write a numeral in words (to 20, then 100, 1000, larger).",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Reading numbers given in words",
+    "description": "Write the numeral for a number given in words.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Khmer numerals and Hindu-Arabic numerals",
+    "description": "Convert between Khmer digits and Western (Hindu-Arabic) digits for 1–10, then two- and three-digit numbers.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Skip counting",
+    "description": "Count in steps of 2, 3, 4, 5, 10, then 6, 7, 8, 9, 25, 50, 100, 1000 and fill the missing terms.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "1, 10, 100, 1000 more or less",
+    "description": "Find the number that is 1, 10, 100 or 1000 more or less than a given number.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Two-digit place value (tens and ones)",
+    "description": "Tell how many tens and ones are in a two-digit number, or build the number from tens and ones.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Comparing whole numbers with <, = and >",
+    "description": "Compare two whole numbers using the symbols.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Ordering whole numbers",
+    "description": "Put a list of numbers in ascending or descending order.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Odd and even numbers",
+    "description": "Say whether a number is odd or even; reason about sums of odd and even numbers.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Sorting and classifying objects",
+    "description": "Sort objects by an attribute; find the one that does not belong; compare group sizes.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Three-digit place value and expanded form",
+    "description": "Value of a digit in a three-digit number; write a number from its expanded form.",
+    "grades": "G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Rounding whole numbers",
+    "description": "Round to the nearest 10, 100, 1000, 100,000 or any place.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Roman numerals",
+    "description": "Read and write Roman numerals I–XII, then to C and M.",
+    "grades": "G2–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Counting, number names, place value",
+    "title": "Multi-digit place value to millions",
+    "description": "Read and write numbers to 1,000,000 and 10,000,000 and beyond; value of a digit; each place is ten times the place to its right.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Number bonds and missing-number equations (+ and −)",
+    "description": "Find the missing part in an addition or subtraction equation, with the unknown in any position.",
+    "grades": "K–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "True or false equations (meaning of the equals sign)",
+    "description": "Decide whether an equation such as 6 = 6, 7 = 8 − 1 or 5 + 2 = 2 + 5 is true.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Properties of addition (commutative, associative)",
+    "description": "Use order and grouping of addends to fill a blank; know subtraction is not commutative.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Fact families and inverse of addition/subtraction",
+    "description": "Use the inverse to find unknown addends and to check answers.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Adding three or more numbers",
+    "description": "Add three one-digit numbers, then up to four two-digit numbers.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Mental addition and subtraction strategies",
+    "description": "Make ten, near doubles, add/subtract ones, tens or hundreds mentally.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "One-step addition and subtraction word problems",
+    "description": "Add to, take from, put together, compare problems with the unknown in any position.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Multi-step word problems with the four operations",
+    "description": "Problems needing two or more of the four operations with whole numbers; choosing the operations.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Addition and subtraction",
+    "title": "Estimating sums and differences to check",
+    "description": "Round the numbers first, then estimate the answer to judge reasonableness.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Equal groups, arrays and repeated addition",
+    "description": "Link groups and arrays to multiplication; write a repeated addition as a product.",
+    "grades": "K–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Doubling and halving",
+    "description": "Double numbers and halve even numbers.",
+    "grades": "K–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Repeating patterns of shapes and colours",
+    "description": "Continue a repeating pattern of shape, colour or size, or find the missing element.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Division as sharing and grouping",
+    "description": "Interpret a quotient as sharing equally or as how many equal groups; write × and ÷ statements for a situation.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Times tables 2, 5 and 10",
+    "description": "Recall and use multiplication facts for 2, 5, 10.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Properties of multiplication (commutative, associative, distributive)",
+    "description": "Use the laws of arithmetic to fill blanks or compute cleverly.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Number patterns with a rule",
+    "description": "Continue a number pattern or find a missing term from a given rule.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Times tables 3, 4, 6, 7, 8, 9",
+    "description": "Recall multiplication facts for 3, 4 and 8, then 6, 7 and 9.",
+    "grades": "G2–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Missing numbers in × and ÷ equations",
+    "description": "Find the unknown factor, product, dividend or divisor.",
+    "grades": "G2–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Multiply and divide by 10, 100, 1000 and multiples of 10",
+    "description": "Multiply and divide whole numbers by powers of ten and by multiples of ten.",
+    "grades": "G2–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Multiplicative comparison and scaling problems",
+    "description": "'Times as many' and scaling word problems.",
+    "grades": "G2–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Mixed multiplication facts to 10 × 10 / 12 × 12",
+    "description": "Fluent recall of all single-digit products (England to 12 × 12), including × 0 and × 1.",
+    "grades": "G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Interpreting remainders in context",
+    "description": "Decide whether to round the quotient up or down, or give the remainder as a fraction, from the story.",
+    "grades": "G4–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Remainder as a fraction (division to a mixed number)",
+    "description": "Write the answer of a division as a mixed number.",
+    "grades": "G4–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Order of operations with brackets",
+    "description": "Evaluate expressions with the four operations, brackets (two kinds), later powers and roots.",
+    "grades": "G4–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Writing numerical expressions from words",
+    "description": "Write a calculation for a description without evaluating it.",
+    "grades": "G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Multiplication and division",
+    "title": "Two related patterns as ordered pairs",
+    "description": "Generate two patterns from two rules and pair up their terms.",
+    "grades": "G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Factors and factor pairs",
+    "description": "List all factors of a number, or all factor pairs.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Multiples",
+    "description": "List multiples, or decide whether a number is a multiple of another.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Prime and composite numbers",
+    "description": "Classify numbers up to 100 as prime or composite; recall primes to 19, list primes below 100.",
+    "grades": "G4–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Square numbers and cube numbers",
+    "description": "Evaluate squares and cubes; recognise square and cube numbers.",
+    "grades": "G4–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Highest common factor (HCF/GCF)",
+    "description": "Find the HCF of two or three numbers, by listing or from prime factors.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Lowest common multiple (LCM)",
+    "description": "Find the LCM of two or three numbers.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Divisibility tests",
+    "description": "Use divisibility rules for 2, 3, 4, 5, 6, 9, 10.",
+    "grades": "G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Prime factorisation",
+    "description": "Write a number as a product of primes in index form.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "HCF and LCM word problems",
+    "description": "Use HCF or LCM in context (timetables, packing equal groups).",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Factoring a sum with the distributive property",
+    "description": "Rewrite a sum of two whole numbers as a common factor times a sum.",
+    "grades": "G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Powers of small numbers",
+    "description": "Evaluate and recognise powers of 2, 3, 4 and 5; estimate powers.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Square roots and cube roots of perfect powers",
+    "description": "Find √ of perfect squares and ∛ of perfect cubes.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Reciprocals",
+    "description": "Find the reciprocal of a whole number, fraction, mixed number or decimal.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Estimating square and cube roots",
+    "description": "Estimate a root between two integers or to one decimal place.",
+    "grades": "G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Evaluating powers with integer exponents (zero and negative)",
+    "description": "Evaluate a⁰ and a⁻ⁿ for numbers.",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Laws of indices with numbers",
+    "description": "Multiply, divide and raise powers of the same base; give the missing index.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Fractional (rational) exponents",
+    "description": "Evaluate a^(m/n) and convert between roots and fractional powers.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Factors, multiples, primes, powers, roots",
+    "title": "Euclidean algorithm and the division algorithm",
+    "description": "Find a GCD with the Euclidean algorithm; write a = bq + r.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Negative numbers in context",
+    "description": "Count through zero; temperature rises and falls; intervals across zero.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Comparing and ordering integers and rational numbers",
+    "description": "Compare signed numbers with < = >, or order a list of them.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Signed numbers on a number line",
+    "description": "Place or read integers and rational numbers on a number line; distance between two points.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Opposites and absolute value",
+    "description": "Find the opposite of a number and its absolute value; interpret |x| as distance from 0.",
+    "grades": "G6–G7"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Multiplying and dividing integers",
+    "description": "Multiply and divide signed whole numbers; sign rules.",
+    "grades": "G7–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Four operations on signed decimals",
+    "description": "All four operations with positive and negative decimals, including order of operations.",
+    "grades": "G7–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Four operations on signed fractions (rational numbers)",
+    "description": "Add, subtract, multiply and divide negative fractions and mixed numbers.",
+    "grades": "G7–G9"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Integers and negative numbers",
+    "title": "Word problems with rational numbers",
+    "description": "Real-world problems using all four operations on signed numbers.",
+    "grades": "G7"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Fractions of shapes (halves, thirds, quarters, tenths)",
+    "description": "Name the fraction of a shape that is shaded, or shade a fraction.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Unit fractions of a quantity or set",
+    "description": "Find 1/2, 1/3, 1/4, 1/b of a number or set.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Non-unit fractions of a quantity",
+    "description": "Find a/b of a number or measure.",
+    "grades": "G2–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Fractions on a number line",
+    "description": "Read or place fractions and mixed numbers on a number line.",
+    "grades": "G2–G3"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Counting in fractions and tenths",
+    "description": "Count up and down in steps of a unit fraction or tenths.",
+    "grades": "G2–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Equivalent fractions",
+    "description": "Find a missing numerator or denominator to make equal fractions.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Fraction as division",
+    "description": "Interpret a/b as a ÷ b; write a sharing problem's answer as a fraction.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Ordering fractions",
+    "description": "Put a list of fractions and mixed numbers in order.",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Adding tenths and hundredths",
+    "description": "Add a fraction in tenths to one in hundredths by converting.",
+    "grades": "G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Fraction word problems",
+    "description": "Context problems using the four operations with fractions and mixed numbers.",
+    "grades": "G4–G7"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Dividing unit fractions and whole numbers",
+    "description": "Divide a unit or proper fraction by a whole number, and a whole number by a unit fraction.",
+    "grades": "G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "One quantity as a fraction of another",
+    "description": "Write one amount as a fraction of another, including results above 1 and mixed units.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Fractions",
+    "title": "Fractions as operators in multi-step problems",
+    "description": "Use fractions (and percentages) as multipliers in ratio and sharing problems.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Decimal notation for tenths and hundredths",
+    "description": "Write tenths and hundredths, 1/4, 1/2, 3/4 as decimals.",
+    "grades": "G3–G4"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Comparing decimals",
+    "description": "Compare decimals to hundredths, then thousandths, with < = >.",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Ordering decimals",
+    "description": "Put a list of decimals in order.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Multiplying and dividing decimals by 10, 100 and 1000",
+    "description": "Shift digits for × and ÷ by powers of ten, including decimal results.",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Rounding decimals",
+    "description": "Round decimals to the nearest whole number, tenth, hundredth or any place.",
+    "grades": "G3–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Decimal place value",
+    "description": "Value of a digit in a decimal to thousandths; read and write decimals.",
+    "grades": "G4–G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Converting decimals to fractions",
+    "description": "Write a terminating decimal as a fraction in lowest terms.",
+    "grades": "G4–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Decimal word problems",
+    "description": "Context problems (measures, money) with the four operations on decimals.",
+    "grades": "G4–G7"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Dividing decimals",
+    "description": "Divide a decimal by a whole number, then by a decimal; divide to give a decimal answer.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Converting fractions to terminating decimals",
+    "description": "Write a fraction as a decimal by equivalence or long division.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Fractions to recurring decimals",
+    "description": "Write a fraction as a recurring decimal using dot or bar notation.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Effect of multiplying and dividing by numbers between 0 and 1",
+    "description": "Predict whether the result is bigger or smaller than the starting number.",
+    "grades": "G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Decimals",
+    "title": "Recurring decimals to fractions",
+    "description": "Convert a repeating decimal into a fraction by algebra.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Fraction, decimal and percentage conversions",
+    "description": "Convert between fractions, decimals and percentages; recall key equivalences.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Percentage of a quantity",
+    "description": "Find a percentage of an amount, by mental methods or a multiplier.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Comparing and ordering fractions, decimals and percentages",
+    "description": "Compare a fraction, decimal and percentage, or order a mixed list.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "One quantity as a percentage of another",
+    "description": "Write one amount as a percentage of another.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Finding the whole from a part (reverse percentage)",
+    "description": "Find the original amount given a part and its percentage, or a value after a percentage change.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Percentage increase and decrease",
+    "description": "Increase or decrease an amount by a percentage, including over 100%.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Percentage change and percent error",
+    "description": "Find the percentage change between two values, or the percent error of an estimate.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Discount, markup, profit and loss",
+    "description": "Sale prices, markups, cost and selling price, profit or loss and its percentage.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Tax, tips and commission",
+    "description": "Add tax or a tip to a price; find a commission on sales.",
+    "grades": "G7–G9"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Simple interest and loans",
+    "description": "Interest = principal × rate × time; total repaid on a loan.",
+    "grades": "G7–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Mixture and concentration problems",
+    "description": "Percent concentration of mixtures; mixing two solutions or two prices.",
+    "grades": "G8–G9"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Percentages",
+    "title": "Compound interest and depreciation",
+    "description": "Repeated percentage change: compound interest, depreciation, growth and decay by a multiplier.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Writing ratios",
+    "description": "Write the ratio of two or more quantities using a:b notation.",
+    "grades": "G4–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Direct proportion problems",
+    "description": "Solve proportion problems by the unitary method or a multiplier (recipes, prices).",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Map scales and scale drawings",
+    "description": "Convert between map or drawing lengths and real lengths using a scale (1:n or bar).",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Speed, distance and time",
+    "description": "Use speed = distance ÷ time to find any one quantity, and average speed.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Dividing a quantity in a given ratio",
+    "description": "Share an amount in a ratio; use part:part and part:whole.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Simplifying ratios",
+    "description": "Write a ratio in simplest form, including with units and decimals.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Equivalent ratios (missing term)",
+    "description": "Find a missing term so that two ratios are equal.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Tables of equivalent ratios",
+    "description": "Complete a ratio table and plot its pairs.",
+    "grades": "G6"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Ratio problems from one part",
+    "description": "Given a ratio and one part (or the difference), find another part or the total.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Ratios and fractions",
+    "description": "Turn a ratio into fractions of the whole, and back.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Unit rates and unit pricing (best buy)",
+    "description": "Find a unit rate or unit price; compare deals.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Inverse proportion problems",
+    "description": "Problems where one quantity goes up as the other goes down (workers and days).",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Density, pressure and other compound measures",
+    "description": "Use density = mass ÷ volume, pressure = force ÷ area, rates of pay and flow.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Unit rates with fractions (complex fractions)",
+    "description": "Compute unit rates from ratios of fractions.",
+    "grades": "G7"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Proportional relationships and the constant of proportionality",
+    "description": "Decide whether a table or graph is proportional; find k in y = kx; use it.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Converting rates and compound units",
+    "description": "Change units of a rate (km/h to m/s, $ per kg to riel per g).",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Ratio, proportion and rates",
+    "title": "Variation with powers and roots",
+    "description": "y ∝ x², y ∝ x³, y ∝ √x, y ∝ 1/x²: find the constant and new values.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Estimation, rounding, accuracy, bounds",
+    "title": "Estimating calculations by rounding",
+    "description": "Round each number to 1 significant figure and estimate the result.",
+    "grades": "G3–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Estimation, rounding, accuracy, bounds",
+    "title": "Rounding to significant figures",
+    "description": "Round numbers to 1, 2 or 3 significant figures.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Estimation, rounding, accuracy, bounds",
+    "title": "Error intervals",
+    "description": "Give the range of values a rounded or truncated number could have, as an inequality.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Estimation, rounding, accuracy, bounds",
+    "title": "Upper and lower bounds of calculations",
+    "description": "Find the largest or smallest possible result of a calculation with rounded values.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Comparing numbers in standard form",
+    "description": "Compare two numbers written in standard form.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Standard form to ordinary numbers",
+    "description": "Write a number given in standard form as an ordinary number.",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Writing numbers in standard form",
+    "description": "Write ordinary numbers in standard form (scientific notation).",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Calculating in standard form",
+    "description": "Multiply, divide, add and subtract numbers in standard form.",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Rational and irrational numbers; number sets",
+    "description": "Classify numbers as natural, integer, rational, irrational or real.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Rational approximations of irrational numbers",
+    "description": "Approximate irrationals to a given accuracy and place them on a number line.",
+    "grades": "G8"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Simplifying surds",
+    "description": "Write √n in the form a√b.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Arithmetic with surds",
+    "description": "Add, subtract, multiply surds and expand brackets containing surds.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Rationalising the denominator",
+    "description": "Remove surds from the denominator, including a + √b denominators.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Standard form, real numbers, surds",
+    "title": "Exact answers in terms of π and surds",
+    "description": "Give exact answers to calculations, leaving π or surds in.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Recognising coins and notes; totalling money",
+    "description": "Recognise coins and notes and find the total value of a set of them.",
+    "grades": "K–G2"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Giving change and money calculations",
+    "description": "Add and subtract amounts of money; find change; combinations that make an amount.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Money word problems with four operations",
+    "description": "Multi-step money problems including multiplication and division.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Currency conversion",
+    "description": "Convert between currencies with a given exchange rate.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Set notation and set operations",
+    "description": "List elements; find unions, intersections, complements and subsets.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Counting with Venn diagrams",
+    "description": "Use a two- (or three-) set Venn diagram to find the number in a region; n(A ∪ B) = n(A) + n(B) − n(A ∩ B).",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Set-builder notation and describing solution sets",
+    "description": "Read and write sets with set-builder notation, including solution sets of inequalities.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Sets, money",
+    "title": "Logic: propositions, connectives and truth tables",
+    "description": "Decide truth values of compound statements (and, or, not, if–then, iff); negation; truth tables.",
+    "grades": "G10"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Complex number arithmetic (add, subtract, multiply)",
+    "description": "Use i² = −1; add, subtract and multiply numbers of the form a + bi.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Powers of i",
+    "description": "Simplify iⁿ using the cycle i, −1, −i, 1.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Quadratics with complex solutions",
+    "description": "Solve real quadratics whose roots are complex conjugates.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Conjugate, modulus and division of complex numbers",
+    "description": "Find the conjugate and modulus; divide complex numbers.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Polynomial roots and conjugate pairs",
+    "description": "Given one complex root of a real polynomial, find the others; factorise over the complex numbers.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Argand diagram",
+    "description": "Plot complex numbers and their sums and differences in the complex plane; read a point.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Modulus-argument (polar) and exponential form",
+    "description": "Convert between a + bi, r(cos θ + i sin θ) and re^(iθ); multiply and divide in polar form.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "Square roots of a complex number",
+    "description": "Find both square roots of a + bi algebraically.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Complex numbers",
+    "title": "De Moivre's theorem: powers and nth roots",
+    "description": "Raise complex numbers to powers and find nth roots using De Moivre.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Matrix addition, subtraction and scalar multiplication",
+    "description": "Add, subtract and scale matrices of matching size.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Matrix multiplication",
+    "description": "Multiply conformable matrices; non-commutativity; identity and zero matrices.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Determinants",
+    "description": "Compute determinants of 2 × 2 and 3 × 3 matrices.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Inverse of a matrix",
+    "description": "Find the inverse of a 2 × 2 (or 3 × 3) matrix, or say it has none.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Solving linear systems with matrices",
+    "description": "Write a system as AX = B and solve with the inverse or Cramer's rule (determinants).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Number",
+    "subStrand": "Matrices",
+    "title": "Matrices as transformations (linear transformations)",
+    "description": "Apply a 2 × 2 matrix to points or vectors; find the matrix of a rotation, reflection or enlargement; compose transformations; area scale factor from the determinant.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Writing algebraic expressions from words",
+    "description": "Use letters for unknown numbers and turn a verbal description into an expression.",
+    "grades": "G5–G7"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Evaluating expressions by substitution",
+    "description": "Substitute given values for letters and evaluate the expression.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Substituting into formulae",
+    "description": "Use a given formula by substituting values (e.g. v = u + at, A = ½bh).",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Evaluating numerical expressions with whole-number exponents",
+    "description": "Evaluate expressions that contain powers, using order of operations.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Terms and coefficients",
+    "description": "Identify the terms, coefficients and constant of an expression.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Expression, equation, formula or identity",
+    "description": "Classify a given statement as an expression, equation, formula or identity.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Equivalent expressions using properties of operations",
+    "description": "Use the distributive, commutative and associative properties to produce or recognise equivalent expressions.",
+    "grades": "G6–G7"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Collecting like terms",
+    "description": "Simplify an expression by combining like terms.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Expanding a single bracket",
+    "description": "Multiply a term over a bracket, including expanding and simplifying sums of brackets.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Factorising by taking out a common factor",
+    "description": "Factorise an expression by taking out the highest common factor.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Expanding products of two binomials",
+    "description": "Expand (x + a)(x + b) and (ax + b)(cx + d), and simplify.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Laws of indices with algebraic terms",
+    "description": "Simplify products, quotients and powers of powers of algebraic terms.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Factorising by grouping",
+    "description": "Factorise four-term expressions by grouping pairs of terms.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Special products: (a ± b)² and (a + b)(a − b)",
+    "description": "Expand perfect squares and difference-of-squares products using identities.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Simplifying algebraic fractions",
+    "description": "Cancel common factors in rational expressions, factorising first where needed.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Adding and subtracting algebraic fractions",
+    "description": "Combine rational expressions over a common denominator.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Multiplying and dividing algebraic fractions",
+    "description": "Multiply and divide rational expressions and simplify.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Rearranging formulae (changing the subject)",
+    "description": "Make a given variable the subject of a formula, including cases where it appears twice or under a root.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Expanding products of three or more binomials",
+    "description": "Expand triple products such as (x + 1)(x − 2)(x + 3).",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Factorising quadratics x² + bx + c",
+    "description": "Factorise monic quadratic trinomials into two brackets.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Factorising the difference of two squares",
+    "description": "Factorise expressions of the form a² − b².",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Factorising quadratics ax² + bx + c",
+    "description": "Factorise non-monic quadratic trinomials.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Completing the square",
+    "description": "Write a quadratic in the form (x + p)² + q or a(x + p)² + q, and read off the vertex.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Expressions",
+    "title": "Interpreting parts of an expression in context",
+    "description": "Say what a term, factor or coefficient means in a real context.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving one-step linear equations",
+    "description": "Solve x + p = q, x − p = q, px = q and x/p = q.",
+    "grades": "G5–G7"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Whole-number pairs satisfying an equation in two unknowns",
+    "description": "Find or list pairs of whole numbers that satisfy an equation with two unknowns.",
+    "grades": "G5"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Simultaneous linear equations (graphical)",
+    "description": "Solve a pair of linear equations by drawing both lines and reading the intersection.",
+    "grades": "G6–G9"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving equations graphically (intersections of y = f(x) and y = g(x))",
+    "description": "Find approximate solutions of f(x) = g(x) from the intersections of two graphs.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Writing and representing inequalities on a number line",
+    "description": "Write x > c type inequalities from words or number lines and represent them.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving two-step linear equations",
+    "description": "Solve px + q = r and p(x + q) = r.",
+    "grades": "G7–G8"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Forming and solving equations from word problems",
+    "description": "Set up a linear equation from a situation and solve it.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving linear inequalities in one unknown",
+    "description": "Solve linear inequalities, including reversing the sign when multiplying by a negative.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving multi-step linear equations (unknown on both sides, brackets)",
+    "description": "Solve linear equations needing expansion and collecting terms on both sides.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Number of solutions of a linear equation",
+    "description": "Decide whether a linear equation has one solution, no solution or infinitely many.",
+    "grades": "G8"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Simultaneous linear equations (algebraic)",
+    "description": "Solve two linear equations in two unknowns by substitution or elimination.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Linear equations with fractions",
+    "description": "Solve linear equations with numerical or linear denominators.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Simultaneous linear and quadratic equations",
+    "description": "Solve one linear and one quadratic (or circle) equation simultaneously.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving quadratic equations by factorising",
+    "description": "Solve quadratics by factorising and using the zero-product rule.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving quadratic equations with the formula",
+    "description": "Use the quadratic formula, giving exact (surd) or rounded answers.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Solving quadratic equations by completing the square",
+    "description": "Solve a quadratic by rewriting it in completed-square form.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Rational equations and extraneous solutions",
+    "description": "Solve equations with the unknown in a denominator and reject extraneous roots.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Radical equations",
+    "description": "Solve equations with the unknown under a square root and check for extraneous roots.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Integer solutions of an inequality",
+    "description": "List the integers that satisfy an inequality or double inequality.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Linear inequalities in two variables and regions",
+    "description": "Represent linear inequalities as regions on a graph and identify the region satisfying several of them.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Quadratic inequalities",
+    "description": "Solve quadratic inequalities using roots and the sign of the graph.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Systems of equations of higher degree",
+    "description": "Solve non-linear systems of two equations (e.g. symmetric systems in x + y and xy).",
+    "grades": "G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Discriminant and nature of roots",
+    "description": "Use b² − 4ac to decide the number of real roots, or find a parameter giving equal or no roots.",
+    "grades": "G10–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Three linear equations in three unknowns",
+    "description": "Solve a 3×3 linear system, including cases with no or infinitely many solutions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Equations quadratic in a function of x",
+    "description": "Solve equations that are quadratic in eˣ, sin x, √x and so on, by substitution.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Modulus (absolute value) equations",
+    "description": "Solve equations involving |ax + b|.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Modulus inequalities",
+    "description": "Solve inequalities involving |ax + b|.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Equations and inequalities",
+    "title": "Inequalities g(x) ≥ f(x) solved analytically and graphically",
+    "description": "Solve general function inequalities using algebra or graphs.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Continuing sequences with a term-to-term rule",
+    "description": "Find the next terms of a sequence and describe the term-to-term rule.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Generating terms from a position-to-term rule",
+    "description": "Find given terms of a sequence from its nth-term formula.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "nth term of a linear (arithmetic) sequence",
+    "description": "Find the nth-term expression of a linear sequence, and decide whether a number is a term.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "nth term of a quadratic sequence",
+    "description": "Find the nth-term expression of a quadratic sequence using second differences.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Special sequences (square, cube, triangular, Fibonacci-type)",
+    "description": "Recognise and continue square, cube and triangular numbers and Fibonacci-type sequences.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Recurrence relations: generating terms",
+    "description": "Generate terms of a sequence defined recursively by xₙ₊₁ = f(xₙ).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Converting between recursive and explicit forms",
+    "description": "Write an explicit formula for a recursively defined sequence and the reverse.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Geometric sequences",
+    "description": "Find terms, the common ratio and the number of terms of a geometric sequence.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Finite geometric series sums",
+    "description": "Find the sum of the first n terms of a geometric series.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Factorials and nCr",
+    "description": "Evaluate n! and binomial coefficients, and use Pascal's triangle.",
+    "grades": "G10–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Behaviour of sequences (increasing, decreasing, periodic)",
+    "description": "Classify a sequence as increasing, decreasing, periodic or neither, and find the period.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Arithmetic sequences: nth term and unknowns",
+    "description": "Use uₙ = a + (n − 1)d to find terms, the first term, the common difference or the number of terms.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Arithmetic series sums",
+    "description": "Find the sum of an arithmetic series and solve for n given a sum.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Sigma notation",
+    "description": "Evaluate sums written in sigma notation, and write series in sigma notation.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Sums of other sequences (Σr, Σr², telescoping)",
+    "description": "Find sums of non-arithmetic, non-geometric sequences using standard results or telescoping.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Sum to infinity and convergence",
+    "description": "Find the sum to infinity of a convergent geometric series, and the condition |r| < 1.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Binomial expansion for positive integer n",
+    "description": "Expand (a + bx)ⁿ, or find a given term or coefficient.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Sequences in financial and growth models",
+    "description": "Apply arithmetic and geometric sequences to savings, loans, depreciation and population.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Sequences and series",
+    "title": "Binomial expansion for rational n and its validity",
+    "description": "Expand (1 + x)ⁿ for fractional or negative n, and state the range of validity.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Coordinates in the first quadrant",
+    "description": "Read and plot points with positive coordinates, and complete shapes on a grid.",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Distance–time graphs",
+    "description": "Interpret and draw distance–time graphs, and find speeds from gradients.",
+    "grades": "G3–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Conversion graphs",
+    "description": "Read values from straight-line conversion graphs (currency, units).",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Coordinates in four quadrants",
+    "description": "Read and plot points with positive and negative coordinates.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Tables of values for linear functions",
+    "description": "Complete a table of values for y = mx + c.",
+    "grades": "G6–G9"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Plotting straight-line graphs",
+    "description": "Draw the graph of a linear equation from a table or from its equation.",
+    "grades": "G6–G9"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Gradient of a line",
+    "description": "Find the gradient from a graph, from two points or with similar triangles.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Gradient and intercept from y = mx + c",
+    "description": "Identify m and c from an equation, rearranging to y = mx + c first if needed.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Equation of a line from two points or a point and gradient",
+    "description": "Find y = mx + c through given points or with a given gradient.",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Qualitative graphs of real situations",
+    "description": "Match or sketch graphs that describe a situation qualitatively (e.g. filling a vase).",
+    "grades": "G8"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Parallel lines",
+    "description": "Recognise parallel lines from gradients and find the equation of a parallel line.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Perpendicular lines",
+    "description": "Use m₁m₂ = −1 to find perpendicular gradients and equations, including perpendicular bisectors.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Midpoint of a segment",
+    "description": "Find the midpoint of a segment, or an endpoint given the midpoint.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Point dividing a segment in a given ratio",
+    "description": "Find the point that divides a segment in the ratio m:n.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Perimeter and area from coordinates",
+    "description": "Compute the perimeter or area of polygons with vertices given as coordinates.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Speed–time graphs",
+    "description": "Find acceleration from the gradient and distance from the area under a speed–time graph.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Coordinates and linear graphs",
+    "title": "Other forms of a line equation (y − y₁ = m(x − x₁), ax + by + c = 0)",
+    "description": "Write and convert lines in point-gradient and general form.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Function machines and input–output",
+    "description": "Find outputs, inputs or rules for one- and two-step function machines.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Quadratic graphs: tables and plotting",
+    "description": "Complete a table of values for a quadratic and plot the parabola.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Cubic and reciprocal graphs",
+    "description": "Plot, recognise and sketch cubic and reciprocal graphs.",
+    "grades": "G6–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Exponential graphs y = kˣ",
+    "description": "Plot and recognise exponential graphs, and read values in growth/decay contexts.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Recognising functions",
+    "description": "Decide whether a relation, mapping, table or graph is a function (one output per input).",
+    "grades": "G8–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Comparing functions in different representations",
+    "description": "Compare properties (rate of change, intercepts) of functions given as tables, graphs, equations or words.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Linear vs non-linear functions",
+    "description": "Identify linear functions from equations, tables and graphs; distinguish linear from exponential growth.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Evaluating functions in function notation",
+    "description": "Evaluate f(a), and solve f(x) = k for simple f.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Domain and range",
+    "description": "State the domain and range of a function from its formula or graph.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Key features of graphs",
+    "description": "Identify intercepts, turning points, intervals of increase/decrease, symmetry and end behaviour.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Average rate of change",
+    "description": "Compute the average rate of change of a function over an interval.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Roots, intercepts and turning point of a quadratic",
+    "description": "Find the roots, y-intercept, axis of symmetry and vertex of a parabola from its equation or graph.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Finding a quadratic from its vertex or intercepts",
+    "description": "Write a quadratic function given its vertex, roots or other points.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Evaluating piecewise, step and absolute-value functions",
+    "description": "Evaluate piecewise-defined, floor/step, absolute-value, square-root and cube-root functions.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Graphs of root, piecewise, step and modulus functions",
+    "description": "Sketch graphs of √x, ∛x, piecewise, step and y = |ax + b|.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Translations and reflections of graphs",
+    "description": "Apply f(x) + k, f(x + k), −f(x) and f(−x) to graphs and points.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Evaluating composite functions",
+    "description": "Evaluate fg(a) for given functions.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Composite function expressions",
+    "description": "Find and simplify the expression for fg(x).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Inverse functions",
+    "description": "Find f⁻¹(x), evaluate f⁻¹(a), and relate the graphs by reflection in y = x.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Building functions from context (modelling)",
+    "description": "Write a function that models a situation, or combine standard functions.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Asymptotes and rational functions (ax + b)/(cx + d)",
+    "description": "Find vertical and horizontal asymptotes and intercepts of simple rational functions, and sketch them.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Stretches and combined transformations of graphs",
+    "description": "Apply kf(x) and f(kx), alone and combined with translations.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "One-to-one functions and domain restriction",
+    "description": "Decide whether a function is one-to-one, and restrict its domain so that an inverse exists; self-inverse functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Odd and even functions",
+    "description": "Classify functions as odd, even or neither, algebraically or from graphs.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Functions and non-linear graphs",
+    "title": "Graphs of |f(x)|, f(|x|), 1/f(x) and [f(x)]²",
+    "description": "Sketch graphs derived from a given graph by these operations.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Adding, subtracting and multiplying polynomials",
+    "description": "Perform arithmetic on polynomials and simplify.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Remainder theorem",
+    "description": "Find the remainder when a polynomial is divided by (x − a) or (ax − b) without dividing.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Factor theorem and unknown coefficients",
+    "description": "Test whether (x − a) is a factor, and find unknown coefficients from factor or remainder conditions.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Polynomial division",
+    "description": "Divide a polynomial by a linear or quadratic divisor to find the quotient and remainder.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Factorising and solving cubics using the factor theorem",
+    "description": "Find one factor by trial, then factorise fully and solve the polynomial equation.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Sketching polynomials from their factors",
+    "description": "Use zeros, multiplicities and end behaviour to sketch a polynomial graph.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Sum and product of roots",
+    "description": "Use the coefficients to find sums and products of a polynomial's roots without solving it.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Rational functions with quadratic denominators",
+    "description": "Analyse and sketch functions such as (ax + b)/(cx² + dx + e): asymptotes, intercepts and turning points.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Polynomials and rational functions",
+    "title": "Partial fractions",
+    "description": "Split a rational expression into partial fractions (distinct linear, repeated linear and quadratic factors).",
+    "grades": "G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Exponential growth and decay models",
+    "description": "Use y = a·bᵗ and y = A·e^(kt) for growth, depreciation and decay.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Logarithms: definition and evaluation",
+    "description": "Convert between exponential and log form, and evaluate logs exactly (bases 2, 10, e and others).",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Solving aˣ = b",
+    "description": "Solve simple exponential equations using logarithms, or by matching bases.",
+    "grades": "G9–G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Laws of logarithms",
+    "description": "Use the product, quotient and power laws to simplify or evaluate log expressions.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Change of base",
+    "description": "Convert logarithms between bases and evaluate.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Exponential and logarithmic equations and inequalities",
+    "description": "Solve harder equations and inequalities involving exponentials and logs (several terms, domain checks).",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Graphs and properties of eˣ and ln x",
+    "description": "Sketch and use eˣ, ln x and their transformations, as inverse functions of each other.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Exponentials and logarithms",
+    "title": "Using log graphs to find parameters (y = axⁿ, y = kbˣ)",
+    "description": "Linearise power and exponential models with logs and find the constants from the straight-line graph.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Algebra and functions",
+    "subStrand": "Proof",
+    "title": "Disproof by counter-example",
+    "description": "Find a value that shows a general statement is false.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Naming 2-D and 3-D shapes",
+    "description": "Recognise and name common flat shapes and solids (cube, cuboid, cylinder, cone, sphere, pyramid, prism).",
+    "grades": "G1–G6"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Kinds of lines (straight, curved, zigzag)",
+    "description": "Tell straight, curved and zigzag lines apart.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Defining vs non-defining attributes of shapes",
+    "description": "Decide which attributes make a shape what it is (number of sides, closed) and which do not (colour, size, orientation).",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Counting sides, vertices, faces and edges",
+    "description": "State the number of sides and vertices of polygons and the faces, edges and vertices of solids.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "2-D faces of 3-D shapes; sorting shapes",
+    "description": "Identify the flat faces on solids (a cylinder has 2 circles) and sort or compare shapes by properties.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Classifying triangles",
+    "description": "Name triangles by sides (equilateral, isosceles, scalene) and by angles (acute, right, obtuse).",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Classifying quadrilaterals and the shape hierarchy",
+    "description": "Classify quadrilaterals by parallel and perpendicular sides and right angles, and use the hierarchy (every square is a rectangle).",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Naming polygons; regular vs irregular",
+    "description": "Name polygons by number of sides (pentagon to decagon) and say whether a polygon is regular.",
+    "grades": "G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Nets of 3-D shapes",
+    "description": "Match a solid to its net and pick which nets fold into a given solid.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Parts of a circle",
+    "description": "Name radius, diameter, circumference, chord, tangent, arc, sector and segment; use diameter = 2 × radius.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Using properties of special triangles and quadrilaterals",
+    "description": "Use known properties (isosceles base angles equal, opposite sides of a parallelogram equal) to find missing lengths or angles.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Cross-sections and solids of revolution",
+    "description": "Name the 2-D cross-section of a solid cut by a plane, and the solid made by rotating a 2-D shape.",
+    "grades": "G7–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Special lines and centres of a triangle",
+    "description": "Medians, altitudes, angle bisectors and perpendicular bisectors, where they meet (centroid, orthocentre, incentre, circumcentre) and the 2:1 median ratio.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Plans and elevations",
+    "description": "Draw or read the plan, front elevation and side elevation of a solid.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "2-D and 3-D shapes and their properties",
+    "title": "Lines and planes in space",
+    "description": "Relative positions of lines and planes in 3-D: parallel, perpendicular, intersecting, skew.",
+    "grades": "G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Turns and direction of turn",
+    "description": "Whole, half, quarter and three-quarter turns, clockwise and anticlockwise; right angles as quarter turns.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Right angles; comparing angles with a right angle",
+    "description": "Recognise right angles and say whether an angle is smaller than, equal to or larger than a right angle.",
+    "grades": "G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Points, lines, segments, rays; parallel and perpendicular lines",
+    "description": "Identify and name points, lines, segments and rays (with notation such as AB) and parallel and perpendicular lines.",
+    "grades": "G2–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Classifying angles (acute, right, obtuse, straight, reflex)",
+    "description": "Name an angle type from its size or a drawing.",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Measuring angles with a protractor",
+    "description": "Read the size of a drawn angle in degrees.",
+    "grades": "G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Angle measure is additive (missing part of an angle)",
+    "description": "An angle split into parts: find a missing part from the whole and the other part.",
+    "grades": "G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Angles at a point, on a line, vertically opposite; complementary and supplementary",
+    "description": "Find missing angles using sums of 360° and 180°, vertically opposite angles, and complements and supplements.",
+    "grades": "G4–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Angle sum of a triangle; exterior angle",
+    "description": "Find a missing angle of a triangle from the 180° sum, including isosceles cases and the exterior-angle property.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Angle sum of a quadrilateral",
+    "description": "Find a missing angle of a quadrilateral from the 360° sum.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Angles with parallel lines (alternate, corresponding, co-interior)",
+    "description": "Find angles formed by a transversal across parallel lines.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Interior and exterior angles of polygons",
+    "description": "Sum of interior angles (n − 2) × 180°, exterior angles sum to 360°, angles of regular polygons, sides from an angle.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Lines and angles",
+    "title": "Bearings",
+    "description": "Three-figure bearings: find a bearing, a back bearing, or a bearing from angle facts.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Symmetry",
+    "title": "Lines of symmetry",
+    "description": "Find or count the lines of symmetry of a shape.",
+    "grades": "G1–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Symmetry",
+    "title": "Completing a symmetric figure",
+    "description": "Complete a shape on a grid so that a given line is a line of symmetry.",
+    "grades": "G3"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Symmetry",
+    "title": "Rotational symmetry (order)",
+    "description": "State the order of rotational symmetry of a shape.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Symmetry",
+    "title": "Symmetry of 3-D solids",
+    "description": "Planes of symmetry and axes of rotational symmetry of solids.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Position and direction words",
+    "description": "Describe position and movement: inside/outside, next to, above/below, left/right, forward/backward.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Translations",
+    "description": "Translate a point or shape (left/right, up/down, or by a column vector) and give the image coordinates.",
+    "grades": "G3–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Reflections",
+    "description": "Reflect a point or shape in the axes or in lines such as x = a, y = b, y = x, y = −x.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Rotations",
+    "description": "Rotate a point or shape by 90°, 180° or 270° about the origin or another centre.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Enlargement (dilation) and scale factor",
+    "description": "Enlarge a shape about a centre by a scale factor, including fractional and negative factors, and find the scale factor.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Position, direction, transformations",
+    "title": "Describing and combining transformations",
+    "description": "Fully describe a single transformation that maps one shape to another, combine transformations, and find invariant points.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Congruence, similarity, constructions",
+    "title": "Congruent triangles: choosing the criterion",
+    "description": "Decide whether two triangles are congruent and by which criterion (SSS, SAS, ASA/AAS, RHS).",
+    "grades": "G7–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Congruence, similarity, constructions",
+    "title": "Similar shapes: missing lengths",
+    "description": "Use the scale factor between similar shapes (and the AA criterion for triangles) to find missing lengths.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Congruence, similarity, constructions",
+    "title": "Similar shapes: area and volume scale factors",
+    "description": "Use k, k² and k³ to find areas and volumes of similar shapes and solids.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Congruence, similarity, constructions",
+    "title": "Triangle proportionality (Thales' intercept theorem)",
+    "description": "A line parallel to one side divides the other two sides proportionally; find missing segment lengths.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Chords and tangents: lengths",
+    "description": "Use 'the perpendicular from the centre bisects a chord' and equal tangents from an external point to find lengths.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Circle theorems: finding angles",
+    "description": "Use angle in a semicircle, tangent ⟂ radius, angle at centre, same segment, cyclic quadrilateral and alternate segment theorems to find angles.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Relative position of a line and a circle, or two circles",
+    "description": "Decide whether a line is a secant, tangent or misses a circle, and whether two circles intersect, touch or are separate.",
+    "grades": "G9"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Equation of a circle",
+    "description": "Write the equation of a circle from its centre and radius; find the centre and radius by completing the square.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Tangent to a circle at a point",
+    "description": "Find the equation of the tangent to a circle at a given point.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Conic sections (parabola, ellipse, hyperbola)",
+    "description": "Equations of a parabola from focus and directrix, and of ellipses and hyperbolas; find foci, vertices, axes and asymptotes.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Parametric equations of curves",
+    "description": "Convert between parametric and Cartesian equations of curves and find points on a parametric curve.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Circles",
+    "title": "Polar coordinates",
+    "description": "Convert points and equations between polar and Cartesian coordinates.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Comparing and ordering lengths, masses and capacities",
+    "description": "Compare objects directly or indirectly (longer/shorter, heavier/lighter, holds more) and order three or more.",
+    "grades": "G1"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Measuring with non-standard units",
+    "description": "Measure length, mass or capacity by counting repeated non-standard units (cubes, paper clips, cups).",
+    "grades": "G1"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Reading scales (rulers, weighing scales, jugs, thermometers)",
+    "description": "Read a measurement from a ruler, scale, measuring jug or thermometer, including scales with unlabelled divisions.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Estimating measures and choosing units",
+    "description": "Choose a sensible unit or estimate for a length, mass, capacity or temperature.",
+    "grades": "G1–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Mass and capacity word problems",
+    "description": "Add, subtract, multiply and divide masses (g, kg) and liquid volumes (ml, L) in one- and two-step problems.",
+    "grades": "G1–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Temperature",
+    "description": "Temperatures in °C, including rises, falls and differences across zero.",
+    "grades": "G1–G6"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Telling time: o'clock and half past",
+    "description": "Read and show times to the hour and half hour on an analogue clock.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Telling time to five minutes; quarter past and to; a.m. and p.m.",
+    "description": "Read analogue clocks to five minutes and use a.m./p.m.",
+    "grades": "G1–G2"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Calendar: days, weeks, months, years",
+    "description": "Days of the week, months, days in each month, leap years, and reading a calendar.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Length word problems",
+    "description": "Add and subtract lengths in the same unit, and find length differences.",
+    "grades": "G2–G3"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Imperial units and metric equivalents",
+    "description": "Use inches, feet, pounds, ounces, pints and miles, and approximate conversions (5 miles ≈ 8 km).",
+    "grades": "G2–G9"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Telling time to the nearest minute",
+    "description": "Read analogue clocks to the minute.",
+    "grades": "G2–G3"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Elapsed time and durations",
+    "description": "Find the end time, start time or duration of an event.",
+    "grades": "G2–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "12-hour and 24-hour clock",
+    "description": "Convert between 12-hour (a.m./p.m.) and 24-hour times, and between analogue and digital.",
+    "grades": "G2–G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Converting metric units (length, mass, capacity)",
+    "description": "Convert between km, m, cm, mm; kg, g; L, ml, including decimals.",
+    "grades": "G3–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Calculating with mixed units",
+    "description": "Add, subtract, multiply and divide measures given in mixed units (2 m 35 cm, 3 kg 400 g, 1 h 45 min).",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Converting units of time",
+    "description": "Convert between seconds, minutes, hours, days, weeks, months and years.",
+    "grades": "G3–G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Reading timetables",
+    "description": "Read bus or train timetables to find times and journey lengths.",
+    "grades": "G4–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Converting area and volume units",
+    "description": "Convert between cm², m², ha and between cm³, m³, ml and L, using squared and cubed factors.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Measurement",
+    "title": "Time zones",
+    "description": "Convert a time between time zones.",
+    "grades": "G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Perimeter of polygons",
+    "description": "Find the perimeter of a polygon from its side lengths, or a missing side from the perimeter.",
+    "grades": "G2–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Perimeter of rectilinear and composite shapes",
+    "description": "Find the perimeter of L-shapes and other rectilinear shapes, working out missing sides.",
+    "grades": "G3–G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area by counting squares",
+    "description": "Find area by counting unit squares, including estimating irregular shapes from half squares.",
+    "grades": "G3–G4"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of rectangles and squares",
+    "description": "Use area = length × width, find a missing side from the area, and use cm², m².",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Same area, different perimeter",
+    "description": "Find rectangles with the same area but different perimeters (and the reverse).",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume by counting cubes",
+    "description": "Find volume by counting unit cubes in a solid made of cubes.",
+    "grades": "G4–G5"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of triangles",
+    "description": "Use area = ½ × base × height; find a missing base or height.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of parallelograms",
+    "description": "Use area = base × perpendicular height.",
+    "grades": "G5–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume of cubes and cuboids",
+    "description": "Use V = l × w × h (including fractional edges), find a missing edge, and add volumes of cuboid parts.",
+    "grades": "G5–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of trapeziums",
+    "description": "Use area = ½(a + b)h.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of rhombuses, kites and other polygons",
+    "description": "Area of rhombuses and kites from their diagonals, and of polygons by splitting into triangles and rectangles.",
+    "grades": "G6–G8"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Surface area of cubes and cuboids",
+    "description": "Find total surface area from a net or the dimensions.",
+    "grades": "G6–G7"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Circumference of a circle",
+    "description": "Use C = πd = 2πr, and find a radius or diameter from the circumference.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of a circle",
+    "description": "Use A = πr², and find a radius from the area.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Arc length and sector area (degrees)",
+    "description": "Find arc length, sector area and sector perimeter from the angle in degrees, and the reverse.",
+    "grades": "G7–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Area of composite shapes",
+    "description": "Find the area of shapes made from rectangles, triangles, circles and parts of circles, including shaded regions.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume of prisms",
+    "description": "Use V = area of cross-section × length.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume of cylinders",
+    "description": "Use V = πr²h, and find r or h from the volume.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Surface area of prisms and cylinders",
+    "description": "Total and lateral (curved) surface area of prisms and cylinders.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume of pyramids and cones",
+    "description": "Use V = ⅓ × base area × height.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume of spheres and hemispheres",
+    "description": "Use V = 4/3 πr³ for spheres and half of it for hemispheres.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Surface area of pyramids, cones and spheres",
+    "description": "Surface area of pyramids, cones (curved area πrl) and spheres (4πr²).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Volume and surface area of composite solids",
+    "description": "Solids made of two or more simple solids (cone on a cylinder, hemisphere on a cone).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Perimeter, area, volume, surface area",
+    "title": "Arc length and sector area (radians)",
+    "description": "Use s = rθ and A = ½r²θ, including segment areas.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Distance between two points",
+    "description": "Find the length of a segment from coordinates, in 2-D and 3-D, using Pythagoras.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Pythagoras' theorem: missing side",
+    "description": "Find the hypotenuse or a shorter side of a right triangle.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Converse of Pythagoras: is it right-angled?",
+    "description": "Use the converse to decide whether a triangle with given sides has a right angle.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Pythagoras in 3-D",
+    "description": "Find space diagonals and lengths in cuboids, pyramids and other solids.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Right-triangle trigonometry: missing side",
+    "description": "Use sine, cosine and tangent (SOH CAH TOA) to find a side.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Right-triangle trigonometry: missing angle",
+    "description": "Use inverse sine, cosine and tangent to find an angle.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Sine and cosine of complementary angles",
+    "description": "Use sin θ = cos(90° − θ).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Angles of elevation and depression",
+    "description": "Solve height and distance problems with angles of elevation and depression.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Exact trigonometric values",
+    "description": "Exact sin, cos and tan of 0°, 30°, 45°, 60°, 90° (and π/6, π/4, π/3).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Sine rule",
+    "description": "Use the sine rule to find a side or an angle, including the ambiguous case.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Cosine rule",
+    "description": "Use the cosine rule to find a side or an angle.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Area of a triangle: ½ab sin C",
+    "description": "Find the area of a triangle from two sides and the included angle, or the reverse.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Trigonometry in 3-D; angle between a line and a plane",
+    "description": "Find lengths and angles in 3-D shapes, including the angle between a line and a plane.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Trigonometric ratios of any angle (unit circle)",
+    "description": "Define sin, cos, tan on the unit circle; signs in each quadrant; related acute angles.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Trigonometric graphs: amplitude, period, midline",
+    "description": "Recognise sin, cos and tan graphs; read amplitude, period and midline from y = a sin(b(x + c)) + d and its graph; model periodic situations.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Sketching and transforming trigonometric graphs",
+    "description": "Sketch sin, cos and tan graphs and their transformations, or match a graph to its equation.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Solving trigonometric equations in an interval",
+    "description": "Find all solutions of equations like sin x = 0.5 or 2cos²x − cos x − 1 = 0 in a given interval.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Radian measure",
+    "description": "Convert between degrees and radians.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Symmetry and periodicity of trigonometric functions",
+    "description": "Use identities like sin(180° − x) = sin x and cos(−x) = cos x to simplify.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Trigonometric inequalities",
+    "description": "Solve inequalities such as sin x > ½ on an interval.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Inverse trigonometric functions",
+    "description": "Principal values of arcsin, arccos, arctan, their domains, ranges and graphs.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Basic identities: tan = sin/cos and sin² + cos² = 1",
+    "description": "Find one ratio from another and simplify expressions with these identities.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Compound and double angle formulae",
+    "description": "Use sin(A ± B), cos(A ± B), tan(A ± B) and double angle formulae to find exact values and simplify.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Reciprocal trig functions: sec, cosec, cot",
+    "description": "Evaluate sec, cosec and cot and use 1 + tan² = sec² and 1 + cot² = cosec².",
+    "grades": "G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Harmonic form: a cos θ + b sin θ = R cos(θ ± α)",
+    "description": "Write a cos θ + b sin θ in the form R cos(θ − α) and use it to find maxima or solve equations.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Pythagoras and trigonometry",
+    "title": "Small-angle approximations",
+    "description": "Use sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ for small θ in radians.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Column vectors for translations",
+    "description": "Write the column vector of a translation and translate using a vector.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Adding, subtracting and scaling vectors",
+    "description": "Add and subtract vectors and multiply by a scalar, in column form and on diagrams.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Vector paths in geometric figures",
+    "description": "Express vectors along paths in a figure in terms of given vectors a and b, including midpoints and ratios.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Magnitude and direction of a vector",
+    "description": "Find the magnitude and direction of a vector, or its components from magnitude and direction; unit vectors.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Vectors in 3-D",
+    "description": "Use i, j, k and column vectors in three dimensions: operations, magnitude, position vectors.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Scalar (dot) product and the angle between vectors",
+    "description": "Compute a · b, test perpendicularity and find the angle between two vectors.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Vector equation of a line; parallel, intersecting or skew lines",
+    "description": "Write the vector equation of a line and decide whether two lines are parallel, intersect (and where) or are skew.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Equations of planes; intersections of lines and planes",
+    "description": "Vector and Cartesian equations of planes, intersections of lines and planes, angles between them.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Geometry and measures",
+    "subStrand": "Vectors",
+    "title": "Vector (cross) product and its applications",
+    "description": "Compute a × b and use it for normal vectors, areas of triangles and parallelograms, and volumes.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Sorting and tally charts",
+    "description": "Sort objects into categories, count with tally marks and read tally charts.",
+    "grades": "G1–G4"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Reading pictograms",
+    "description": "Read pictograms with a key of 1, 2, 10 or 100 per symbol, including half symbols, and answer 'how many more' questions.",
+    "grades": "G1–G3"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Drawing charts and graphs from data",
+    "description": "Draw pictograms, bar charts, line graphs, pie charts, frequency polygons and histograms from data.",
+    "grades": "G1–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Reading bar charts",
+    "description": "Read single-unit and scaled bar charts, including comparison and two-step questions.",
+    "grades": "G2–G7"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Line plots (dot plots)",
+    "description": "Read and make line plots of measurement data, including fractions of a unit.",
+    "grades": "G2–G5"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Reading tables and two-way tables",
+    "description": "Read and complete tables and two-way tables, including missing entries from totals.",
+    "grades": "G3–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Line graphs and time graphs",
+    "description": "Read and interpret line graphs of continuous data (temperature through a day).",
+    "grades": "G3–G5"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Pie charts",
+    "description": "Work out sector angles from frequencies and frequencies from angles or percentages.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Frequency tables and grouped data",
+    "description": "Build frequency tables from raw data, with class intervals, and read them.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Histograms and frequency density",
+    "description": "Histograms with equal and unequal class widths: frequency density = frequency ÷ class width, and frequencies from bar areas.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Box plots (box-and-whisker)",
+    "description": "Read and draw box plots from the five-number summary, and compare them.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Stem-and-leaf diagrams",
+    "description": "Read stem-and-leaf diagrams (including back-to-back) and find averages and range from them.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Frequency polygons",
+    "description": "Draw and read frequency polygons using class midpoints.",
+    "grades": "G9"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Cumulative frequency and percentiles",
+    "description": "Build cumulative frequency tables and read medians, quartiles and percentiles from a cumulative frequency graph.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Collecting and representing data",
+    "title": "Relative frequency and percentage distributions",
+    "description": "Turn frequencies into relative frequencies and percentages of the total.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Mean",
+    "description": "Find the mean of a list, find a missing value from a given mean, and the mean from an ungrouped frequency table.",
+    "grades": "G5–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Statistical questions and the shape of a distribution",
+    "description": "Tell statistical questions apart from others, and describe centre, spread and shape (symmetric, skewed).",
+    "grades": "G6"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Median, mode and range",
+    "description": "Find the median, mode and range of a list or frequency table.",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Quartiles and interquartile range",
+    "description": "Find lower and upper quartiles and the IQR.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Mean absolute deviation",
+    "description": "Find the mean absolute deviation of a data set.",
+    "grades": "G6"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Outliers",
+    "description": "Identify outliers (for example with the 1.5 × IQR rule) and their effect on averages.",
+    "grades": "G6–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Estimated mean, modal class and median class from grouped data",
+    "description": "Estimate the mean using class midpoints, and identify the modal class and the class containing the median.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Normal model to estimate population percentages",
+    "description": "Use the normal shape (68–95–99.7 rule) to estimate the percentage of a population in a range.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Standard deviation and variance",
+    "description": "Find variance and standard deviation from raw data, frequency tables, or Σx and Σx².",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Summarising and interpreting data",
+    "title": "Effect of coding on mean and standard deviation",
+    "description": "Find the new mean and SD after adding a constant or multiplying every value; use coded totals.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Bivariate data",
+    "title": "Scatter graphs and types of correlation",
+    "description": "Plot or read scatter graphs and describe the association (positive, negative, none; strong, weak), spotting outliers and clusters.",
+    "grades": "G8–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Bivariate data",
+    "title": "Line of best fit and predictions",
+    "description": "Draw a line of best fit by eye and use it to interpolate and extrapolate, judging reliability.",
+    "grades": "G8–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Bivariate data",
+    "title": "Residuals and fitting models to data",
+    "description": "Fit a function to data (with technology), compute residuals and judge fit from a residual plot.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Bivariate data",
+    "title": "Covariance and Pearson's correlation coefficient",
+    "description": "Compute covariance and Pearson's r from data or summary statistics, and interpret r.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Bivariate data",
+    "title": "Regression line (y on x, x on y)",
+    "description": "Find the least-squares regression line and use it to predict.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Sampling and inference",
+    "title": "Estimating a population from a sample",
+    "description": "Use a random sample to estimate a population count or proportion.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Sampling and inference",
+    "title": "Populations, samples and sampling methods",
+    "description": "Population vs sample, bias, and sampling methods (simple random, systematic, stratified, quota, opportunity), including stratified sample sizes.",
+    "grades": "G7–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Sampling and inference",
+    "title": "Distribution of the sample mean (Central Limit Theorem)",
+    "description": "Use X̄ ~ N(μ, σ²/n) to find probabilities about a sample mean.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Sampling and inference",
+    "title": "Unbiased estimates and confidence intervals",
+    "description": "Find unbiased estimates of population mean and variance, and confidence intervals for a mean or proportion.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Language of chance and the probability scale",
+    "description": "Describe events as impossible, unlikely, even chance, likely or certain, and place them on a 0–1 scale.",
+    "grades": "G3–G8"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Probability of a single event; complement",
+    "description": "P(event) = favourable ÷ total for equally likely outcomes, and P(not A) = 1 − P(A).",
+    "grades": "G6–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Experimental probability and relative frequency",
+    "description": "Estimate probability from experiment results and compare it with theoretical probability.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Sample spaces for combined events",
+    "description": "List outcomes systematically or use a sample-space table (two dice, coin and spinner) to find probabilities.",
+    "grades": "G7–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Tree diagrams: independent events",
+    "description": "Use tree diagrams and the multiplication rule for independent events.",
+    "grades": "G7–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Expected frequency",
+    "description": "Expected number of outcomes = probability × number of trials.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Dependent events (without replacement)",
+    "description": "Find probabilities of combined events when the first outcome changes the second.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Venn diagrams and set notation in probability",
+    "description": "Use Venn diagrams with union, intersection and complement to find probabilities.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Frequency trees",
+    "description": "Complete and use frequency trees to find counts and probabilities.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Addition rule and mutually exclusive events",
+    "description": "Use P(A ∪ B) = P(A) + P(B) − P(A ∩ B), and the simpler rule for mutually exclusive events.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Conditional probability",
+    "description": "Find P(A | B) from two-way tables, tree diagrams or the formula P(A ∩ B)/P(B).",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Testing whether events are independent",
+    "description": "Decide whether two events are independent using P(A ∩ B) = P(A)P(B) or conditional probability.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Counting principle (product rule)",
+    "description": "Count outcomes by multiplying choices, with systematic listing.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Permutations",
+    "description": "Count arrangements with n!, nPr, repeated items and restrictions.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Combinations",
+    "description": "Count selections with nCr, including restrictions.",
+    "grades": "G10–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Probability using permutations and combinations",
+    "description": "Compute probabilities by counting arrangements or selections.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Probability",
+    "title": "Bayes' theorem",
+    "description": "Reverse conditional probabilities with Bayes' theorem.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Expected value in decisions; fair games",
+    "description": "Use expected value to judge a game or decision and to decide whether a game is fair.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Discrete probability distributions",
+    "description": "Complete a probability distribution table (find an unknown k) and find probabilities from it.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Expectation and variance of a discrete random variable",
+    "description": "Compute E(X) and Var(X) from a distribution table.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Binomial distribution",
+    "description": "Find binomial probabilities P(X = r), P(X ≤ r), and the mean np and variance np(1 − p).",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Geometric distribution",
+    "description": "Find probabilities and the mean of a geometric distribution.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Normal distribution probabilities",
+    "description": "Standardise and use tables or technology to find normal probabilities.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Inverse normal; finding μ or σ",
+    "description": "Find x for a given probability, or an unknown mean or standard deviation.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Normal approximation to the binomial",
+    "description": "Approximate a binomial with a normal distribution, using a continuity correction.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Choosing an appropriate distribution",
+    "description": "Decide which distribution (binomial, normal, Poisson) models a situation and state its assumptions.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Poisson distribution",
+    "description": "Find Poisson probabilities and use Poisson to approximate the binomial.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Linear combinations of random variables",
+    "description": "Find E and Var of aX + b and of sums and differences of independent random variables.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Random variables and distributions",
+    "title": "Continuous random variables (pdf)",
+    "description": "Use a probability density function to find k, probabilities, the mean, the median and the variance.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Hypothesis testing",
+    "title": "Hypothesis test for a proportion (binomial or Poisson)",
+    "description": "State hypotheses, find the critical region or p-value, and conclude a binomial (or Poisson) test.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Hypothesis testing",
+    "title": "Hypothesis test for a normal mean",
+    "description": "Test a population mean with known variance using the distribution of the sample mean.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Hypothesis testing",
+    "title": "Hypothesis test for correlation",
+    "description": "Test whether a population correlation is zero using a critical value of r.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Statistics and probability",
+    "subStrand": "Hypothesis testing",
+    "title": "Type I and Type II errors",
+    "description": "Define Type I and II errors and compute their probabilities.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Estimating the gradient of a curve with a tangent",
+    "description": "Draw a tangent to a curve and estimate the gradient as an instantaneous rate of change.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Differentiating powers and polynomials",
+    "description": "Differentiate axⁿ (n integer, then rational) and sums of such terms.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Gradient of a curve at a point",
+    "description": "Evaluate dy/dx at a given x, or find x where the gradient takes a given value.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Stationary points and their nature",
+    "description": "Find stationary points and classify them as maxima, minima or points of inflection.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Evaluating limits of functions",
+    "description": "Find limits by substitution, factorising (0/0 forms) or rationalising.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Equations of tangents and normals",
+    "description": "Find the equation of the tangent or normal to a curve at a point.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Increasing and decreasing functions",
+    "description": "Use the sign of f′(x) to find the intervals where f is increasing or decreasing.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Second derivative, concavity and points of inflection",
+    "description": "Use f″(x) to find concavity and points of inflection.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Variation tables and curve sketching",
+    "description": "Build a full sign/variation table (domain, limits, f′ sign, extrema, asymptotes) and sketch the curve, for polynomial, rational, irrational, exponential and log functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Optimisation problems",
+    "description": "Use derivatives to maximise or minimise a quantity in context.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Rates of change and connected (related) rates",
+    "description": "Use the chain rule to link rates of change of related quantities.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Derivatives of eˣ, ln x, sin x, cos x and tan x",
+    "description": "Differentiate the standard exponential, logarithmic and trigonometric functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Chain rule",
+    "description": "Differentiate composite functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Product rule",
+    "description": "Differentiate products of functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Quotient rule",
+    "description": "Differentiate quotients of functions.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Counting real roots with the derivative",
+    "description": "Use monotonicity and extrema to find how many real solutions an equation has.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Limits at infinity and infinite limits",
+    "description": "Find limits as x → ±∞, and one-sided infinite limits; relate them to asymptotes.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Continuity and differentiability",
+    "description": "Decide whether a function is continuous or differentiable at a point, and find a parameter that makes it continuous.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Derivatives of aˣ, logₐ x, reciprocal and inverse trig functions",
+    "description": "Differentiate aˣ, logₐ x, sec, cosec, cot, arcsin, arccos and arctan.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Implicit differentiation",
+    "description": "Find dy/dx for curves defined implicitly.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Parametric differentiation",
+    "description": "Find dy/dx for curves given parametrically.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Limits by l'Hôpital's rule or Maclaurin series",
+    "description": "Evaluate indeterminate limits using l'Hôpital's rule or series expansions.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Maclaurin series",
+    "description": "Find Maclaurin series of functions and use them for approximation.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Limits and differentiation",
+    "title": "Limits of sequences",
+    "description": "Find the limit of a sequence, or show that it diverges; convergence of monotone bounded sequences.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Estimating area under a graph",
+    "description": "Estimate the area under a curve or speed–time graph by counting squares or splitting into strips.",
+    "grades": "G9–G10"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Indefinite integration of powers and polynomials",
+    "description": "Integrate xⁿ (n ≠ −1) and sums of such terms, including the constant of integration.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integrating (ax + b)ⁿ",
+    "description": "Integrate powers of linear expressions.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Finding a function from its derivative and a point",
+    "description": "Use integration and a known point to find the particular function or curve.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Evaluating definite integrals",
+    "description": "Evaluate definite integrals using the Fundamental Theorem of Calculus.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Simple improper integrals",
+    "description": "Evaluate integrals with an infinite limit or an integrable singularity.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Area under a curve",
+    "description": "Find the area between a curve and the x-axis (or y-axis), handling regions below the axis.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Area between curves",
+    "description": "Find the area enclosed between two curves or a curve and a line.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Volumes of revolution",
+    "description": "Find volumes of solids formed by rotating a region about the x- or y-axis.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integration using trigonometric identities",
+    "description": "Integrate sin²x, cos²x, tan²x and similar by rewriting them with identities.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Arc length",
+    "description": "Find the length of a curve between two points by integration.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integration as the limit of a sum (Riemann sums)",
+    "description": "Approximate an area with rectangles and understand the definite integral as their limit.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integrating eᵏˣ, 1/x, sin, cos and sec²",
+    "description": "Integrate the standard exponential, reciprocal and trigonometric functions.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integration by substitution (incl. reverse chain rule)",
+    "description": "Integrate by a change of variable, or by recognising a reverse chain rule.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integration by parts",
+    "description": "Integrate products using integration by parts, including repeated use.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integration using partial fractions",
+    "description": "Integrate rational functions by splitting them into partial fractions.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Integration",
+    "title": "Integrals of the form f′(x)/f(x)",
+    "description": "Recognise and integrate f′(x)/f(x) as ln|f(x)|.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "Forming differential equations from context",
+    "description": "Write a differential equation from a description of a rate of change.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "Separable first-order differential equations",
+    "description": "Solve separable differential equations for general and particular solutions.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "Euler's method",
+    "description": "Approximate the solution of a differential equation step by step.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "Homogeneous differential equations (y = vx)",
+    "description": "Solve homogeneous first-order equations by the substitution y = vx.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "First-order linear differential equations (integrating factor)",
+    "description": "Solve y′ + P(x)y = Q(x) with an integrating factor.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Differential equations",
+    "title": "Second-order linear differential equations",
+    "description": "Solve ay″ + by′ + cy = 0 (and simple non-homogeneous cases) using the auxiliary equation.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Kinematics with calculus",
+    "title": "Kinematics using differentiation and integration",
+    "description": "Move between displacement, velocity and acceleration as functions of time by differentiating and integrating.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Numerical methods",
+    "title": "Fixed-point iteration",
+    "description": "Use xₙ₊₁ = g(xₙ) to approximate a root to a given accuracy.",
+    "grades": "G9–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Numerical methods",
+    "title": "Locating roots by change of sign",
+    "description": "Show a root lies in an interval by a sign change, and find the integer or decimal interval.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Numerical methods",
+    "title": "Trapezium rule",
+    "description": "Estimate a definite integral with the trapezium rule, and say whether it over- or under-estimates.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Numerical methods",
+    "title": "Cobweb and staircase diagrams",
+    "description": "Illustrate convergence or divergence of an iteration on a graph.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Calculus",
+    "subStrand": "Numerical methods",
+    "title": "Newton–Raphson method",
+    "description": "Use Newton–Raphson iterations to approximate roots.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "SI units and converting mechanics quantities",
+    "description": "Use SI units for velocity, acceleration, force, weight and moment, and convert (km/h to m/s).",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Displacement–time and velocity–time graphs",
+    "description": "Use gradients and areas of travel graphs to find velocity, acceleration and distance.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Constant acceleration formulae (suvat) in one dimension",
+    "description": "Use v = u + at, s = ut + ½at², v² = u² + 2as and related formulae, including vertical motion under gravity.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Newton's laws: F = ma",
+    "description": "Use Newton's second law with weight, tension, thrust and resistance.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Connected particles and pulleys",
+    "description": "Find acceleration and tension for particles connected by strings, over pulleys, and in towing.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Resolving forces and resultants",
+    "description": "Resolve forces into components and find the magnitude and direction of a resultant.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Equilibrium of a particle",
+    "description": "Find unknown forces or angles when a particle is in equilibrium.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Friction and inclined planes",
+    "description": "Use F ≤ μR, limiting friction and motion on rough and smooth slopes.",
+    "grades": "G11–G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Momentum and impulse",
+    "description": "Use conservation of momentum and impulse = change in momentum for direct collisions.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Work, energy and power",
+    "description": "Use work done, kinetic and potential energy, the work–energy principle and power = force × velocity.",
+    "grades": "G11"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Constant acceleration with vectors (2-D)",
+    "description": "Use suvat in vector form for motion in a plane.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Projectiles",
+    "description": "Find time of flight, range, maximum height and velocity of a projectile.",
+    "grades": "G12"
+  },
+  {
+    "strand": "Mechanics",
+    "subStrand": "Mechanics",
+    "title": "Moments",
+    "description": "Take moments to solve problems with beams, rods and ladders in equilibrium.",
+    "grades": "G12"
+  }
+]

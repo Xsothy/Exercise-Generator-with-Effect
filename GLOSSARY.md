@@ -23,6 +23,11 @@ _Avoid_: Section, cluster, subtopic
 One kind of exercise, such as Adding fractions or Division. It sits under exactly one sub-strand.
 _Avoid_: Exercise type, category
 
+**Planned topic**:
+A topic in the topic tree that has no levels yet. The library lists it as coming soon, and it
+can't be opened. It stops being planned once it is built.
+_Avoid_: Stub, placeholder topic
+
 **Level**:
 A graded step of difficulty within a topic, numbered from 1. A topic has 1 to 6 levels, and each
 level adds exactly one new demand over the one before it, such as bigger numbers, one more step, a

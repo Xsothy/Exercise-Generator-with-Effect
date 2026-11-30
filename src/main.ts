@@ -306,6 +306,56 @@ const topicCardView = (topic: Topic, h: HtmlBuilder<Message>): Html =>
     ],
   )
 
+/** A topic that is in the topic tree but has no levels yet. It is not a link:
+ *  there is no worksheet to open, so it only says what is coming. */
+const comingSoonCardView = (
+  topic: Catalog.PlannedTopic,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.keyed('li')(
+    `soon/${topic.title}`,
+    [h.Class('flex')],
+    [
+      h.div(
+        [
+          h.Class(
+            'flex flex-1 cursor-not-allowed flex-col gap-2 rounded-[14px] border border-dashed border-edge bg-ground px-4 pt-3.5 pb-4 text-muted',
+          ),
+        ],
+        [
+          h.span([h.Class('font-semibold text-ink/70')], [topic.title]),
+          h.span([h.Class('line-clamp-2 text-[13px]')], [topic.description]),
+          h.span(
+            [
+              h.Class(
+                'mt-auto flex items-center justify-between gap-2 pt-1 text-[13px]',
+              ),
+            ],
+            [
+              topic.grades,
+              h.span(
+                [
+                  h.Class(
+                    'rounded-full border border-edge px-2 py-0.5 text-xs font-medium',
+                  ),
+                ],
+                ['Coming soon'],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  )
+
+const libraryItemView = (
+  item: Catalog.LibraryItem,
+  h: HtmlBuilder<Message>,
+): Html =>
+  item._tag === 'Ready'
+    ? topicCardView(item.topic, h)
+    : comingSoonCardView(item.topic, h)
+
 const subStrandView = (
   strand: Catalog.Strand,
   subStrand: Catalog.SubStrand,
@@ -321,7 +371,7 @@ const subStrandView = (
       ),
       h.ul(
         [h.Class('grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4')],
-        Array.map(subStrand.topics, topic => topicCardView(topic, h)),
+        Array.map(subStrand.items, item => libraryItemView(item, h)),
       ),
     ],
   )
@@ -338,7 +388,7 @@ const strandView = (strand: Catalog.Strand, h: HtmlBuilder<Message>): Html =>
           h.span(
             [h.Class('text-muted')],
             [
-              `${strand.topicCount} ${strand.topicCount === 1 ? 'topic' : 'topics'}`,
+              `${strand.readyCount} ready · ${strand.comingSoonCount} coming soon`,
             ],
           ),
         ],
@@ -389,17 +439,17 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
       ),
       strandFilterView(
         'All topics',
-        Catalog.topics.length,
+        Catalog.library.length,
         Option.none(),
         Option.isNone(model.maybeStrand),
         h,
       ),
       ...pipe(
-        Catalog.arrangeTopics(Catalog.topics),
+        Catalog.arrangeLibrary(Catalog.library),
         Array.map(strand =>
           strandFilterView(
             strand.title,
-            strand.topicCount,
+            strand.readyCount + strand.comingSoonCount,
             Option.some(strand.title),
             Option.contains(model.maybeStrand, strand.title),
             h,
@@ -411,14 +461,14 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
 
 const visibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
   pipe(
-    Catalog.searchTopics(model.searchText),
-    Array.filter(topic =>
+    Catalog.searchLibrary(model.searchText),
+    Array.filter(({ topic }) =>
       Option.match(model.maybeStrand, {
         onNone: () => true,
         onSome: strand => topic.strand === strand,
       }),
     ),
-    Catalog.arrangeTopics,
+    Catalog.arrangeLibrary,
   )
 
 const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
@@ -443,7 +493,7 @@ const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
               h.p(
                 [h.Class('max-w-[620px] text-base text-muted')],
                 [
-                  'Every topic has levels from first steps to stretch. Choose one to print a worksheet or to answer on screen and have it marked.',
+                  'Every topic has levels from first steps to stretch. Choose one to print a worksheet or to answer on screen and have it marked. Topics marked coming soon are on the way.',
                 ],
               ),
             ],
