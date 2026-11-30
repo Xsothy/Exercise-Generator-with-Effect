@@ -36,7 +36,7 @@ export {
 export { Answer } from './answer'
 export { Diagram, diagramText } from './diagram'
 export type { NumberLine } from './diagram'
-export { Piece } from './answers/boxes'
+export { CheckRule, Piece } from './answers/boxes'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
 
@@ -51,6 +51,11 @@ export const fractionAnswer = (
 /** A time on the 24-hour clock, entered as `☐ : ☐`. */
 export const timeAnswer = (hour: number, minute: number): Answer =>
   Answer.Boxes(Boxes.time(hour, minute))
+
+/** A set of whole numbers entered in any order, one box per number, such as
+ *  the factors of a number. The answer key lists them in ascending order. */
+export const numberSetAnswer = (values: ReadonlyArray<number>): Answer =>
+  Answer.Boxes(Boxes.numberSet(values))
 
 // PROBLEM
 

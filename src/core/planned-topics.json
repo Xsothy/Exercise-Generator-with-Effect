@@ -310,8 +310,8 @@
   {
     "strand": "Number",
     "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "Factors and factor pairs",
-    "description": "List all factors of a number, or all factor pairs.",
+    "title": "Factor pairs",
+    "description": "List all factor pairs of a number.",
     "grades": "G3–G6"
   },
   {

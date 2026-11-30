@@ -476,6 +476,7 @@ const textBoxView = (
   question: number,
   part: number,
   box: TextBox,
+  label: string,
   isStacked: boolean,
   value: string,
   h: HtmlBuilder<Message>,
@@ -487,7 +488,7 @@ const textBoxView = (
     h.Maxlength(box.maxLength),
     h.Autocomplete('off'),
     h.Value(value),
-    h.AriaLabel(`Question ${question + 1}: ${box.label}`),
+    h.AriaLabel(`Question ${question + 1}: ${label}`),
     h.OnInput(nextValue =>
       Message.UpdatedAnswer({ question, part, value: nextValue }),
     ),
@@ -505,6 +506,7 @@ const choiceView = (
   question: number,
   part: number,
   box: ChoiceBox,
+  label: string,
   selected: string,
   h: HtmlBuilder<Message>,
 ): Html =>
@@ -512,7 +514,7 @@ const choiceView = (
     [
       h.Class('inline-flex items-center gap-1'),
       h.Role('group'),
-      h.AriaLabel(`Question ${question + 1}: ${box.label}`),
+      h.AriaLabel(`Question ${question + 1}: ${label}`),
     ],
     [
       h.span(
@@ -544,23 +546,25 @@ const choiceView = (
   )
 
 /** Draws a problem's Answer layout, box by box. Boxes are numbered in reading
- *  order, so two boxes of the same kind stay apart. */
+ *  order, so two boxes of the same kind stay apart, and so do their labels. */
 const answerEntryView = (
   problem: Problem.Problem,
   question: number,
   parts: ReadonlyArray<string>,
   h: HtmlBuilder<Message>,
 ): Html => {
+  const labels = Entry.labels(problem)
   const boxView = (
     field: Entry.Field,
     part: number,
     isStacked: boolean,
   ): Html => {
     const box = Entry.box(field)
+    const label = Option.getOrElse(Array.get(labels, part), () => box.label)
     const value = Option.getOrElse(Array.get(parts, part), () => '')
     return box._tag === 'Text'
-      ? textBoxView(question, part, box, isStacked, value, h)
-      : choiceView(question, part, box, value, h)
+      ? textBoxView(question, part, box, label, isStacked, value, h)
+      : choiceView(question, part, box, label, value, h)
   }
 
   const slots = Entry.layout(problem)
@@ -579,11 +583,12 @@ const answerEntryView = (
     }),
   )
 
-  // NOTE: a lone box stands on its own; anything else is kept on one line.
+  // NOTE: a lone box stands on its own; anything else is kept together, and
+  // only a row too long for the page, such as a list of factors, wraps.
   const [only] = slots
   return slots.length === 1 && only?._tag === 'Box'
     ? Option.getOrElse(Array.head(views), () => h.empty)
-    : h.span([h.Class('inline-flex items-center gap-1.5')], views)
+    : h.span([h.Class('inline-flex flex-wrap items-center gap-1.5')], views)
 }
 
 const modelAnswerView = (

@@ -28,10 +28,12 @@ const answerForm = (answer: Problem.Answer): string =>
     Rounded: () => 'rounded',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
-    Boxes: ({ pieces }) =>
+    // NOTE: times were pinned before any other check rule existed, so only
+    // an any-order layout says how it is marked.
+    Boxes: ({ pieces, rule }) =>
       `boxes ${pieces
         .map(piece => (piece._tag === 'Box' ? `[${piece.field}]` : piece.text))
-        .join(' ')}`,
+        .join(' ')}${rule._tag === 'AnyOrder' ? ', any order' : ''}`,
     // NOTE: unsigned fractions were pinned before signs existed, so only a
     // signed one says so.
     Fraction: ({ form, sign }) =>
