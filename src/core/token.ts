@@ -4,9 +4,17 @@ import { defineTaggedUnion } from 'foldkit/schema'
 /** A piece of a question or answer that the view knows how to draw. `Blank` is
  *  the empty slot in a question that the answer is entered into, such as the
  *  gap between the two sides of a comparison. `Text` is prose, such as the
- *  words of a word problem around its numbers. */
+ *  words of a word problem around its numbers.
+ *
+ *  `Power`, `Subscript`, `Root` and `Var` are inline notation. Their parts are
+ *  short text, such as `10` or `n`, where letters are variables and are drawn
+ *  in italics. `Root` with index 2 is a square root. */
 export const Token = defineTaggedUnion({
   Text: { text: Schema.String },
+  Var: { name: Schema.String },
+  Power: { base: Schema.String, exponent: Schema.String },
+  Subscript: { base: Schema.String, subscript: Schema.String },
+  Root: { index: Schema.Number, radicand: Schema.String },
   Num: { text: Schema.String },
   Frac: {
     maybeWhole: Schema.Option(Schema.Number),
@@ -38,6 +46,48 @@ export const mixed = (whole: number, n: number, d: number): Token =>
 export const op = (symbol: string): Token => Token.Op({ symbol })
 
 export const text = (words: string): Token => Token.Text({ text: words })
+
+/** A variable, such as `x`, drawn in italics. */
+export const variable = (name: string): Token => Token.Var({ name })
+
+export const power = (base: string, exponent: string): Token =>
+  Token.Power({ base, exponent })
+
+export const subscript = (base: string, sub: string): Token =>
+  Token.Subscript({ base, subscript: sub })
+
+/** The `index`th root of `radicand`: 2 for √, 3 for ∛. */
+export const root = (index: number, radicand: string): Token =>
+  Token.Root({ index, radicand })
+
+/** π is a number, written upright like one. */
+export const pi: Token = Token.Num({ text: 'π' })
+
+/** A raised or lowered part longer than one character is bracketed in plain
+ *  text, so `2^(12)` cannot be read as `2^1` followed by `2`. */
+const attached = (mark: string, part: string): string =>
+  part.length === 1 ? `${mark}${part}` : `${mark}(${part})`
+
+/** A single number or name, or something already in brackets, which a raised
+ *  part or a root sign can sit on without more brackets. */
+const isAtomic = (part: string): boolean =>
+  /^[\w.π]+$/.test(part) || /^\([^()]*\)$/.test(part)
+
+const bracketed = (part: string): string =>
+  isAtomic(part) ? part : `(${part})`
+
+/** The root signs that carry their own index. Any other root is written
+ *  with its index raised in front of `√`. */
+export const ROOT_SIGNS: Readonly<Record<number, string>> = {
+  2: '√',
+  3: '∛',
+  4: '∜',
+}
+
+const rootText = (index: number, radicand: string): string => {
+  const sign = ROOT_SIGNS[index] ?? `${index}√`
+  return `${sign}${bracketed(radicand)}`
+}
 
 /** A question written as a sentence, with its numbers and fractions dropped
  *  in where they are read: `` prose`Mia has ${7} marbles.` ``. A plain number
@@ -84,6 +134,12 @@ export const blank: Token = Token.Blank()
 export const tokenText = (token: Token): string =>
   Token.match<string>(token, {
     Text: ({ text: words }) => words,
+    Var: ({ name }) => name,
+    Power: ({ base, exponent }) =>
+      `${bracketed(base)}${attached('^', exponent)}`,
+    Subscript: ({ base, subscript: sub }) =>
+      `${bracketed(base)}${attached('_', sub)}`,
+    Root: ({ index, radicand }) => rootText(index, radicand),
     Num: ({ text }) => text,
     Op: ({ symbol }) => symbol,
     Blank: () => '__',

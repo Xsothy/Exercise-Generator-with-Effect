@@ -338,13 +338,6 @@
   {
     "strand": "Number",
     "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "Square numbers and cube numbers",
-    "description": "Evaluate squares and cubes; recognise square and cube numbers.",
-    "grades": "G4–G6"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Factors, multiples, primes, powers, roots",
     "title": "Highest common factor (HCF/GCF)",
     "description": "Find the HCF of two or three numbers, by listing or from prime factors.",
     "grades": "G5–G10"
@@ -390,13 +383,6 @@
     "title": "Powers of small numbers",
     "description": "Evaluate and recognise powers of 2, 3, 4 and 5; estimate powers.",
     "grades": "G6–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "Square roots and cube roots of perfect powers",
-    "description": "Find √ of perfect squares and ∛ of perfect cubes.",
-    "grades": "G6–G8"
   },
   {
     "strand": "Number",

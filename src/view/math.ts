@@ -1,4 +1,4 @@
-import { Array, Option } from 'effect'
+import { Array, Option, String, pipe } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
 import { Problem } from '../core'
@@ -35,12 +35,111 @@ const fractionLabel = (
 const minusView = <Message>(h: HtmlBuilder<Message>): Html =>
   h.span([h.Class('font-semibold')], [Problem.MINUS])
 
+/** Short notation text with its letters, which are variables, in italics.
+ *  Digits, signs and Greek constants such as π stay upright. */
+const notationView = <Message>(
+  text: string,
+  h: HtmlBuilder<Message>,
+): ReadonlyArray<Html | string> =>
+  pipe(
+    text.split(new RegExp(`([A-Za-z]+|${Problem.MINUS})`)),
+    Array.filter(String.isNonEmpty),
+    Array.map(part => {
+      if (part === Problem.MINUS) {
+        return minusView(h)
+      }
+      return /^[A-Za-z]+$/.test(part) ? h.var([], [part]) : part
+    }),
+  )
+
+const ROOT_NAMES: Readonly<Record<number, string>> = {
+  2: 'square root',
+  3: 'cube root',
+  4: 'fourth root',
+}
+
+const rootLabel = (index: number, radicand: string): string =>
+  `${ROOT_NAMES[index] ?? `root ${index}`} of ${radicand}`
+
+/** A root sign with a bar over everything under it, and its index raised in
+ *  front where the sign does not already show it. */
+const rootView = <Message>(
+  index: number,
+  radicand: string,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.span(
+    [
+      h.Class('inline-flex items-baseline whitespace-nowrap'),
+      h.Role('img'),
+      h.AriaLabel(rootLabel(index, radicand)),
+    ],
+    [
+      Problem.ROOT_SIGNS[index] === undefined
+        ? h.sup([h.Class('mr-[-0.35em] text-[0.55em]')], [`${index}`])
+        : h.empty,
+      h.span([], [Problem.ROOT_SIGNS[index] ?? '√']),
+      h.span(
+        [h.Class('border-t-[1.5px] border-current px-0.5')],
+        notationView(radicand, h),
+      ),
+    ],
+  )
+
+const attachedView = <Message>(
+  base: string,
+  part: Html,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.span([h.Class('whitespace-nowrap')], [...notationView(base, h), part])
+
+const POWER_NAMES: Readonly<Record<string, string>> = {
+  '2': 'squared',
+  '3': 'cubed',
+}
+
+const powerView = <Message>(
+  base: string,
+  exponent: string,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.span(
+    [
+      h.Role('img'),
+      h.AriaLabel(
+        `${base} ${POWER_NAMES[exponent] ?? `to the power ${exponent}`}`,
+      ),
+    ],
+    [
+      attachedView(
+        base,
+        h.sup([h.Class('text-[0.6em]')], notationView(exponent, h)),
+        h,
+      ),
+    ],
+  )
+
+const subscriptView = <Message>(
+  base: string,
+  subscript: string,
+  h: HtmlBuilder<Message>,
+): Html =>
+  attachedView(
+    base,
+    h.sub([h.Class('text-[0.6em]')], notationView(subscript, h)),
+    h,
+  )
+
 export const tokenView = <Message>(
   token: Problem.Token,
   h: HtmlBuilder<Message>,
 ): Html =>
   Problem.Token.match<Html>(token, {
     Text: ({ text }) => h.span([], [text]),
+    Var: ({ name }) => h.var([], [name]),
+    Power: ({ base, exponent }) => powerView(base, exponent, h),
+    Subscript: ({ base, subscript }) => subscriptView(base, subscript, h),
+    Root: ({ index, radicand }) => rootView(index, radicand, h),
     Num: ({ text }) =>
       text.startsWith(Problem.MINUS)
         ? h.span([], [minusView(h), text.slice(1)])
@@ -89,6 +188,10 @@ export const proseView = <Message>(
       Num: ({ text }) =>
         text.startsWith(Problem.MINUS) ? tokenView(token, h) : text,
       Op: ({ symbol }) => symbol,
+      Var: () => tokenView(token, h),
+      Power: () => tokenView(token, h),
+      Subscript: () => tokenView(token, h),
+      Root: () => tokenView(token, h),
       Frac: () => tokenView(token, h),
       Blank: () => tokenView(token, h),
     }),

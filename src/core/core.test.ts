@@ -121,7 +121,7 @@ describe('Catalog', () => {
     expect(
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
-    expect(strands[0]).toMatchObject({ readyCount: 15 })
+    expect(strands[0]).toMatchObject({ readyCount: 16 })
     expect(strands[1]).toMatchObject({ readyCount: 0 })
   })
 
@@ -158,6 +158,7 @@ describe('Catalog', () => {
     expect(soon).not.toContain(
       'One-step addition and subtraction word problems',
     )
+    expect(soon).not.toContain('Square numbers and cube numbers')
     expect(soon).toContain('Projectiles')
   })
 
@@ -173,7 +174,7 @@ describe('Catalog', () => {
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
     ).toStrictEqual(['Projectiles'])
-    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(15)
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(16)
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
@@ -267,6 +268,23 @@ describe('Check', () => {
 })
 
 describe('Problem', () => {
+  test('writes powers, roots, subscripts and variables so none reads as another', () => {
+    const text = Problem.tokenText
+
+    expect(text(Problem.power('2', '3'))).toBe('2^3')
+    expect(text(Problem.power('2', '3'))).not.toBe(text(Problem.num(23)))
+    expect(text(Problem.power('10', 'n'))).toBe('10^n')
+    expect(text(Problem.power('(−4)', '12'))).toBe('(−4)^(12)')
+    expect(text(Problem.power('x+1', '2'))).toBe('(x+1)^2')
+    expect(text(Problem.root(2, 'x+1'))).toBe('√(x+1)')
+    expect(text(Problem.root(2, '144'))).toBe('√144')
+    expect(text(Problem.root(3, '125'))).toBe('∛125')
+    expect(text(Problem.root(5, '32'))).toBe('5√32')
+    expect(text(Problem.subscript('x', '1'))).toBe('x_1')
+    expect(text(Problem.variable('x'))).toBe('x')
+    expect(text(Problem.pi)).toBe('π')
+  })
+
   test('mixes prose with number tokens, read back as one sentence', () => {
     const tokens = Problem.prose`A recipe uses ${Problem.frac(3, 4)} cup of flour per cake, and Mia bakes ${3}. How much flour is that?`
 

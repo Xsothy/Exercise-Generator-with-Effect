@@ -7,6 +7,7 @@ import { Token, tokenText, tokensText } from './token'
 
 export {
   MINUS,
+  ROOT_SIGNS,
   Token,
   blank,
   frac,
@@ -15,10 +16,15 @@ export {
   mixed,
   num,
   op,
+  pi,
+  power,
   prose,
+  root,
+  subscript,
   text,
   tokenText,
   tokensText,
+  variable,
 } from './token'
 export { Answer } from './answer'
 export { Comparison } from './answers/comparison'

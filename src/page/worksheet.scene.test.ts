@@ -6,6 +6,7 @@ import {
   label,
   role,
   scene,
+  selector,
   text,
   type,
   within,
@@ -142,6 +143,66 @@ describe('word problem worksheet', () => {
         within(role('region', { name: 'Answer key' }), text(sentence)),
       ).toExist(),
       expect(text(`Answer: ${answer}`)).toExist(),
+    )
+  })
+})
+
+describe('inline notation', () => {
+  const sheetOf = (level: number) => {
+    const notationSpec: Catalog.WorksheetSpec = {
+      topicId: 'squares-cubes-roots',
+      level,
+      count: 1,
+      seed: 'demo01',
+    }
+    const notationProblems = Effect.runSync(
+      Catalog.generateWorksheet(notationSpec),
+    )
+    const [problem] = notationProblems
+    if (problem === undefined) {
+      throw new Error('Expected a question')
+    }
+    return {
+      problem,
+      model: Model.make({
+        sheet: Sheet.Ready({
+          spec: notationSpec,
+          problems: notationProblems,
+          responses: notationProblems.map(() => ['']),
+          marking: 'Unmarked',
+        }),
+        answerKey: 'Hidden',
+        printedKey: 'Included',
+      }),
+    }
+  }
+
+  test('raises a power above its base', () => {
+    const { problem, model } = sheetOf(1)
+    const [token] = problem.tokens
+    if (token?._tag !== 'Power') {
+      throw new Error('Expected a power')
+    }
+    const base = token.base
+    scene(
+      { update, view },
+      given(model),
+      expect(role('img', { name: `${base} squared` })).toExist(),
+      expect(selector('sup')).toHaveText('2'),
+    )
+  })
+
+  test('names a root for screen readers', () => {
+    const { problem, model } = sheetOf(2)
+    const [token] = problem.tokens
+    if (token?._tag !== 'Root') {
+      throw new Error('Expected a root')
+    }
+    const radicand = token.radicand
+    scene(
+      { update, view },
+      given(model),
+      expect(role('img', { name: `square root of ${radicand}` })).toExist(),
     )
   })
 })
