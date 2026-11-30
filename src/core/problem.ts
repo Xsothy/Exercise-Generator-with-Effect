@@ -3,9 +3,23 @@ import { Array, Option, Schema, pipe } from 'effect'
 import { Answer, kindOf } from './answer'
 import type { FractionForm, FractionSign } from './answers/fraction'
 import type * as Rational from './rational'
-import { Token, tokenText } from './token'
+import { Token, tokenText, tokensText } from './token'
 
-export { MINUS, Token, blank, frac, mixed, num, op, tokenText } from './token'
+export {
+  MINUS,
+  Token,
+  blank,
+  frac,
+  isProse,
+  isSpacedFromPrevious,
+  mixed,
+  num,
+  op,
+  prose,
+  text,
+  tokenText,
+  tokensText,
+} from './token'
 export { Answer } from './answer'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
@@ -37,7 +51,7 @@ export const formatDecimal = (value: number, scale: number): string => {
 
 /** Plain-text form of a question, also used to detect duplicates. */
 export const questionText = (problem: Problem): string =>
-  pipe(problem.tokens, Array.map(tokenText), Array.join(' '))
+  tokensText(problem.tokens)
 
 /** The model answer, drawn the way we would like a student to write it. */
 export const answerTokens = (answer: Answer): ReadonlyArray<Token> =>

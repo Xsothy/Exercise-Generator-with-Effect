@@ -121,7 +121,7 @@ describe('Catalog', () => {
     expect(
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
-    expect(strands[0]).toMatchObject({ readyCount: 14 })
+    expect(strands[0]).toMatchObject({ readyCount: 15 })
     expect(strands[1]).toMatchObject({ readyCount: 0 })
   })
 
@@ -142,6 +142,9 @@ describe('Catalog', () => {
       'Fractions of shapes (halves, thirds, quarters, tenths)',
     )
     expect(
+      readyIds(subStrandOf('Number', 'Addition and subtraction')),
+    ).toStrictEqual(['add', 'subtract', 'add-subtract-word-problems'])
+    expect(
       readyIds(subStrandOf('Number', 'Integers and negative numbers')),
     ).toStrictEqual(['integer-add-subtract', 'signed-fraction-add-subtract'])
   })
@@ -152,6 +155,9 @@ describe('Catalog', () => {
     expect(soon).not.toContain('Adding fractions')
     expect(soon).not.toContain('Adding and subtracting integers')
     expect(soon).not.toContain('Long division')
+    expect(soon).not.toContain(
+      'One-step addition and subtraction word problems',
+    )
     expect(soon).toContain('Projectiles')
   })
 
@@ -167,7 +173,7 @@ describe('Catalog', () => {
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
     ).toStrictEqual(['Projectiles'])
-    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(14)
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(15)
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
@@ -261,6 +267,26 @@ describe('Check', () => {
 })
 
 describe('Problem', () => {
+  test('mixes prose with number tokens, read back as one sentence', () => {
+    const tokens = Problem.prose`A recipe uses ${Problem.frac(3, 4)} cup of flour per cake, and Mia bakes ${3}. How much flour is that?`
+
+    expect(tokens.map(token => token._tag)).toStrictEqual([
+      'Text',
+      'Frac',
+      'Text',
+      'Num',
+      'Text',
+    ])
+    expect(
+      Problem.questionText({
+        tokens,
+        answer: Problem.Answer.Decimal({ value: '1' }),
+      }),
+    ).toBe(
+      'A recipe uses 3/4 cup of flour per cake, and Mia bakes 3. How much flour is that?',
+    )
+  })
+
   test('writes negative numbers with a minus sign, not a hyphen', () => {
     expect(Problem.tokenText(Problem.num(-8))).toBe('−8')
     expect(

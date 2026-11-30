@@ -40,6 +40,7 @@ export const tokenView = <Message>(
   h: HtmlBuilder<Message>,
 ): Html =>
   Problem.Token.match<Html>(token, {
+    Text: ({ text }) => h.span([], [text]),
     Num: ({ text }) =>
       text.startsWith(Problem.MINUS)
         ? h.span([], [minusView(h), text.slice(1)])
@@ -58,7 +59,7 @@ export const tokenView = <Message>(
       const absWhole = Option.map(maybeWhole, Math.abs)
       return h.span(
         [
-          h.Class('inline-flex items-center gap-1'),
+          h.Class('inline-flex items-center gap-1 align-middle'),
           h.Role('img'),
           h.AriaLabel(fractionLabel(isNegative, absWhole, Math.abs(n), d)),
         ],
@@ -73,6 +74,25 @@ export const tokenView = <Message>(
       )
     },
   })
+
+/** Prose tokens set as running text, to go inside a paragraph so they wrap
+ *  like a sentence. Words, plain numbers and signs are bare text; only what
+ *  needs drawing, such as a fraction, is an element. */
+export const proseView = <Message>(
+  tokens: ReadonlyArray<Problem.Token>,
+  h: HtmlBuilder<Message>,
+): ReadonlyArray<Html | string> =>
+  tokens.flatMap((token, index) => [
+    ...(index > 0 && Problem.isSpacedFromPrevious(token) ? [' '] : []),
+    Problem.Token.match<Html | string>(token, {
+      Text: ({ text }) => text,
+      Num: ({ text }) =>
+        text.startsWith(Problem.MINUS) ? tokenView(token, h) : text,
+      Op: ({ symbol }) => symbol,
+      Frac: () => tokenView(token, h),
+      Blank: () => tokenView(token, h),
+    }),
+  ])
 
 /** NOTE: tokens are not keyed. A question's tokens never reorder, and they have
  *  no identity beyond their position. */

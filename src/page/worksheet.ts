@@ -13,7 +13,13 @@ import {
   libraryRouter,
   worksheetRouter,
 } from '../route'
-import { iconView, stackedView, tokenView, tokensView } from '../view/math'
+import {
+  iconView,
+  proseView,
+  stackedView,
+  tokenView,
+  tokensView,
+} from '../view/math'
 
 // MODEL
 
@@ -653,12 +659,54 @@ const questionView = (
     (): ReadonlyArray<string> => [],
   )
   const verdict = verdictOf(ready, question)
-  const expression = Problem.withAnswer(
-    problem.tokens,
-    token => tokenView(token, h),
-    h.span([h.Class('text-muted')], ['=']),
-    [answerEntryView(problem, question, parts, h)],
+  const number = h.span(
+    [h.Class('w-6 shrink-0 font-sans text-sm font-medium text-muted')],
+    [`${question + 1}.`],
   )
+  const entry = answerEntryView(problem, question, parts, h)
+
+  // NOTE: a word problem reads as a paragraph that wraps, with its answer on
+  // a line of its own; anything else is one line of tokens.
+  const body = Problem.isProse(problem.tokens)
+    ? h.div(
+        [h.Class('flex flex-col gap-3')],
+        [
+          h.div(
+            [h.Class('flex items-baseline gap-3 print:gap-2')],
+            [
+              number,
+              h.p(
+                [
+                  h.Class(
+                    'text-lg leading-relaxed text-ink text-pretty print:text-base',
+                  ),
+                ],
+                proseView(problem.tokens, h),
+              ),
+            ],
+          ),
+          h.div(
+            [h.Class('ml-9 font-display text-2xl print:ml-8 print:text-xl')],
+            [entry],
+          ),
+        ],
+      )
+    : h.div(
+        [
+          h.Class(
+            'flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-2xl font-medium print:gap-x-2 print:text-xl',
+          ),
+        ],
+        [
+          number,
+          ...Problem.withAnswer(
+            problem.tokens,
+            token => tokenView(token, h),
+            h.span([h.Class('text-muted')], ['=']),
+            [entry],
+          ),
+        ],
+      )
 
   return h.keyed('li')(
     Problem.questionText(problem),
@@ -668,20 +716,7 @@ const questionView = (
       ),
     ],
     [
-      h.div(
-        [
-          h.Class(
-            'flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-2xl font-medium print:gap-x-2 print:text-xl',
-          ),
-        ],
-        [
-          h.span(
-            [h.Class('w-6 font-sans text-sm font-medium text-muted')],
-            [`${question + 1}.`],
-          ),
-          ...expression,
-        ],
-      ),
+      body,
       ready.marking === 'Marked'
         ? feedbackView(verdict, problem.answer, h)
         : h.empty,
@@ -1074,7 +1109,34 @@ const answerKeyView = (
           ),
         ],
         ready.problems.map((problem, question) => {
-          const answer = tokensView(Problem.answerTokens(problem.answer), h)
+          const answerTokens = Problem.answerTokens(problem.answer)
+          const number = h.span(
+            [h.Class('w-7 shrink-0 font-sans text-sm text-muted')],
+            [`${question + 1}.`],
+          )
+          if (Problem.isProse(problem.tokens)) {
+            return h.keyed('li')(
+              Problem.questionText(problem),
+              [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
+              [
+                number,
+                h.div(
+                  [h.Class('flex flex-col gap-1')],
+                  [
+                    h.p(
+                      [h.Class('text-sm leading-snug text-muted')],
+                      proseView(problem.tokens, h),
+                    ),
+                    h.p(
+                      [h.Class('font-display text-lg font-medium')],
+                      proseView([Problem.text('Answer:'), ...answerTokens], h),
+                    ),
+                  ],
+                ),
+              ],
+            )
+          }
+          const answer = tokensView(answerTokens, h)
           return h.keyed('li')(
             Problem.questionText(problem),
             [
@@ -1083,10 +1145,7 @@ const answerKeyView = (
               ),
             ],
             [
-              h.span(
-                [h.Class('w-7 font-sans text-sm text-muted')],
-                [`${question + 1}.`],
-              ),
+              number,
               ...Problem.withAnswer(
                 problem.tokens,
                 token => tokenView(token, h),

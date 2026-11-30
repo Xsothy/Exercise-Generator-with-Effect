@@ -177,9 +177,9 @@
   {
     "strand": "Number",
     "subStrand": "Addition and subtraction",
-    "title": "One-step addition and subtraction word problems",
-    "description": "Add to, take from, put together, compare problems with the unknown in any position.",
-    "grades": "G1–G2"
+    "title": "Word problems with the start or change unknown",
+    "description": "Add and subtract word problems where the missing number is the start or the change, not the result.",
+    "grades": "G1–G3"
   },
   {
     "strand": "Number",

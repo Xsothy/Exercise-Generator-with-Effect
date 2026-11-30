@@ -7,7 +7,7 @@ import { Transition } from 'foldkit/route'
 import { modifyFields } from 'foldkit/struct'
 import { Url, toString as urlToString } from 'foldkit/url'
 
-import { Catalog, Strand, type Topic } from './core'
+import { Catalog, Problem, Strand, type Topic } from './core'
 import { Worksheet } from './page'
 import {
   AppRoute,
@@ -15,7 +15,7 @@ import {
   urlToAppRoute,
   worksheetRouter,
 } from './route'
-import { iconView, tokensView } from './view/math'
+import { iconView, proseView, tokensView } from './view/math'
 
 export { AppRoute } from './route'
 
@@ -239,6 +239,23 @@ const firstLevelUrl = (topic: Topic): string =>
   })
 
 const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
+  if (Problem.isProse(topic.sample)) {
+    return h.div(
+      [
+        h.AriaHidden(true),
+        h.Class(
+          'graph-paper flex h-[104px] items-center border-b border-line px-4',
+        ),
+      ],
+      [
+        h.p(
+          [h.Class('line-clamp-3 text-[15px] leading-snug text-ink')],
+          proseView(topic.sample, h),
+        ),
+      ],
+    )
+  }
+
   const isSingleValue = topic.sample.length === 1
 
   return h.div(

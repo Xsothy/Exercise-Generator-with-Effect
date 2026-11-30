@@ -8,10 +8,11 @@ import {
   scene,
   text,
   type,
+  within,
 } from 'foldkit/scene'
 import { describe, test } from 'vitest'
 
-import { Catalog, Rational } from '../core'
+import { Catalog, Problem, Rational } from '../core'
 import { Model, Sheet, update, view } from './worksheet'
 
 const spec: Catalog.WorksheetSpec = {
@@ -94,6 +95,53 @@ describe('worksheet', () => {
       given(ready),
       click(role('button', { name: 'Show answer key' })),
       expect(role('button', { name: 'Hide answer key' })).toExist(),
+    )
+  })
+})
+
+describe('word problem worksheet', () => {
+  const wordSpec: Catalog.WorksheetSpec = {
+    topicId: 'add-subtract-word-problems',
+    level: 1,
+    count: 2,
+    seed: 'demo01',
+  }
+  const wordProblems = Effect.runSync(Catalog.generateWorksheet(wordSpec))
+  const [firstProblem] = wordProblems
+  if (firstProblem === undefined) {
+    throw new Error('Expected a word problem')
+  }
+  const sentence = Problem.questionText(firstProblem)
+  const words = Model.make({
+    sheet: Sheet.Ready({
+      spec: wordSpec,
+      problems: wordProblems,
+      responses: wordProblems.map(() => ['']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('reads each question as one sentence, with its answer box below', () => {
+    scene(
+      { update, view },
+      given(words),
+      expect(text(sentence)).toExist(),
+      expect(label('Question 1: answer')).toExist(),
+    )
+  })
+
+  test('the answer key repeats the sentence with its answer', () => {
+    const answer = Problem.answerText(firstProblem.answer)
+    scene(
+      { update, view },
+      given(words),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(role('region', { name: 'Answer key' }), text(sentence)),
+      ).toExist(),
+      expect(text(`Answer: ${answer}`)).toExist(),
     )
   })
 })
