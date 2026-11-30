@@ -193,7 +193,7 @@ export const tokenView = <Message>(
 ): Html =>
   Problem.Token.match<Html>(token, {
     Text: ({ text }) => h.span([], [text]),
-    Var: ({ name }) => h.var([], [name]),
+    Var: ({ name }) => h.span([], notationView(name, h)),
     Power: ({ base, exponent }) => powerView(base, exponent, h),
     Subscript: ({ base, subscript }) => subscriptView(base, subscript, h),
     Root: ({ index, radicand }) => rootView(index, radicand, h),
