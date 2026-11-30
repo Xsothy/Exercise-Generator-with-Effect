@@ -28,6 +28,7 @@ const answerForm = (answer: Problem.Answer): string =>
     Rounded: () => 'rounded',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
+    Choice: () => 'choice',
     Boxes: ({ pieces }) =>
       `boxes ${pieces
         .map(piece => (piece._tag === 'Box' ? `[${piece.field}]` : piece.text))

@@ -334,6 +334,37 @@ describe('Check', () => {
     expect(tag(answer, '<')).toBe('Correct')
     expect(tag(answer, '>')).toBe('Incorrect')
   })
+
+  test('marks a choice by its one ticked option, and nothing ticked as unanswered', () => {
+    const answer = Problem.Answer.Choice({ value: 'Yes' })
+
+    expect(tag(answer, 'Yes')).toBe('Correct')
+    expect(tag(answer, 'No')).toBe('Incorrect')
+    expect(tag(answer, '')).toBe('Empty')
+  })
+})
+
+describe('Is it prime?', () => {
+  const isPrime = (n: number): boolean =>
+    n >= 2 &&
+    Array.every(
+      Array.makeBy(n - 2, index => index + 2),
+      divisor => n % divisor !== 0,
+    )
+
+  test('answers Yes only for primes, and uses both options across the level', () => {
+    const problems = worksheet('is-it-prime', 1, 30, 'test')
+
+    problems.forEach(problem => {
+      const number = Number(/\d+/.exec(Problem.questionText(problem))?.[0])
+      expect(Problem.answerText(problem.answer)).toBe(
+        isPrime(number) ? 'Yes' : 'No',
+      )
+    })
+    expect(
+      new Set(problems.map(problem => Problem.answerText(problem.answer))),
+    ).toStrictEqual(new Set(['Yes', 'No']))
+  })
 })
 
 describe('Rounded answers', () => {
@@ -552,6 +583,7 @@ describe('Entry', () => {
       ['numerator', 'denominator'],
     ])
     expect(fieldsOf('fraction-compare', 1)).toStrictEqual([['sign']])
+    expect(fieldsOf('is-it-prime', 1)).toStrictEqual([['yesNo']])
     expect(fieldsOf('time-add-duration', 1)).toStrictEqual([
       ['hours', 'minutes'],
     ])

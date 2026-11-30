@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import { Entry, Problem, Rational } from '.'
 import * as Boxes from './answers/boxes'
+import * as Choice from './answers/choice'
 import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
@@ -29,9 +30,14 @@ const sum = [Problem.frac(1, 2), Problem.op('+'), Problem.frac(3, 4)]
 
 describe('Answer layout', () => {
   test('no two answer types share a box name', () => {
-    const names = [Decimal, Remainder, Fraction, Comparison, Boxes].flatMap(
-      answer => Object.keys(answer.kind.boxes),
-    )
+    const names = [
+      Decimal,
+      Remainder,
+      Fraction,
+      Comparison,
+      Choice,
+      Boxes,
+    ].flatMap(answer => Object.keys(answer.kind.boxes))
     expect(new Set(names).size).toBe(names.length)
   })
 
@@ -104,6 +110,20 @@ describe('Answer layout', () => {
       '<',
       '=',
       '>',
+    ])
+  })
+
+  test('a choice answer is one row of tick boxes, one for each option of its list', () => {
+    expect(
+      layoutOf(
+        [Problem.text('Is'), Problem.num(37), Problem.text('prime?')],
+        Problem.Answer.Choice({ value: 'Yes' }),
+      ),
+    ).toBe('[yesNo]')
+    const yesNo = Entry.box('yesNo')
+    expect(yesNo._tag === 'Tick' && yesNo.options.map(o => o.value)).toEqual([
+      'Yes',
+      'No',
     ])
   })
 

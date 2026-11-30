@@ -7,7 +7,8 @@ import type { Verdict } from './verdict'
 
 /** How one box of an answer layout takes input. A `Text` box is typed into,
  *  and only keeps what `mask` lets through. A `Choice` is a set of buttons, one
- *  per option, such as `<`, `=` and `>`. */
+ *  per option, such as `<`, `=` and `>`. A `Tick` is a tick box beside each
+ *  option's words, of which exactly one can be ticked. */
 export type Box =
   | Readonly<{
       _tag: 'Text'
@@ -19,6 +20,11 @@ export type Box =
     }>
   | Readonly<{
       _tag: 'Choice'
+      label: string
+      options: ReadonlyArray<Readonly<{ value: string; label: string }>>
+    }>
+  | Readonly<{
+      _tag: 'Tick'
       label: string
       options: ReadonlyArray<Readonly<{ value: string; label: string }>>
     }>

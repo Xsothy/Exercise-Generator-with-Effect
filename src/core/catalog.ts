@@ -4,6 +4,7 @@ import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
 import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
+import * as Prime from './exercises/prime'
 import * as RoundedRoots from './exercises/rounded-roots'
 import * as Signed from './exercises/signed'
 import * as Time from './exercises/time'
@@ -21,6 +22,7 @@ export const topics: ReadonlyArray<Topic> = [
   ...WordProblems.topics,
   ...Fraction.topics,
   ...Signed.topics,
+  ...Prime.topics,
   ...Powers.topics,
   ...RoundedRoots.topics,
   ...Time.topics,

@@ -342,3 +342,83 @@ describe('time worksheet', () => {
     )
   })
 })
+
+const primeSpec: Catalog.WorksheetSpec = {
+  topicId: 'is-it-prime',
+  level: 1,
+  count: 3,
+  seed: 'demo01',
+}
+
+const primeProblems = Effect.runSync(Catalog.generateWorksheet(primeSpec))
+
+const primeReady = Model.make({
+  sheet: Sheet.Ready({
+    spec: primeSpec,
+    problems: primeProblems,
+    responses: primeProblems.map(() => ['']),
+    marking: 'Unmarked',
+  }),
+  answerKey: 'Hidden',
+  printedKey: 'Included',
+})
+
+const rightOption = (question: number): string => {
+  const answer = primeProblems[question]?.answer
+  if (answer?._tag !== 'Choice') {
+    throw new Error(`Expected question ${question + 1} to be a choice`)
+  }
+  return answer.value
+}
+
+const wrongOption = (question: number): string =>
+  rightOption(question) === 'Yes' ? 'No' : 'Yes'
+
+const tickOf = (question: number, option: string) =>
+  within(
+    label(`Question ${question + 1}: tick one answer`),
+    role('checkbox', { name: option }),
+  )
+
+describe('choice worksheet', () => {
+  test('ticks one option at a time, and ticking another moves the tick', () => {
+    scene(
+      { update, view },
+      given(primeReady),
+      click(tickOf(0, 'Yes')),
+      expect(tickOf(0, 'Yes')).toBeChecked(),
+      click(tickOf(0, 'No')),
+      expect(tickOf(0, 'Yes')).not.toBeChecked(),
+      expect(tickOf(0, 'No')).toBeChecked(),
+      click(tickOf(0, 'No')),
+      expect(tickOf(0, 'No')).not.toBeChecked(),
+    )
+  })
+
+  test('marks the ticked options, and a question with nothing ticked as not answered', () => {
+    scene(
+      { update, view },
+      given(primeReady),
+      click(tickOf(0, rightOption(0))),
+      click(tickOf(1, wrongOption(1))),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      expect(text('The answer is', { exact: false })).toExist(),
+      expect(text('Not answered.', { exact: false })).toExist(),
+    )
+  })
+
+  test('the answer key marks the correct option', () => {
+    scene(
+      { update, view },
+      given(primeReady),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text(rightOption(0), { exact: false }),
+        ),
+      ).toExist(),
+    )
+  })
+})
