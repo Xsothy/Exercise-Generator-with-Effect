@@ -31,7 +31,7 @@ export const kind: AnswerKind<ComparisonAnswer, 'sign'> = {
     },
   },
   layout: () => [Slot.Box('sign')],
-  compose: part => part('sign'),
+  compose: ({ part }) => part('sign'),
   check: ({ value }, input) => {
     if (!isComparison(input)) {
       return Verdict.Invalid({ hint: 'Choose <, = or >' })

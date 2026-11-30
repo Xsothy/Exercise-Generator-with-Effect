@@ -85,6 +85,14 @@ export const slotFields = <F extends string>(
 
 // ANSWER KIND
 
+/** What a student entered, box by box, trimmed. `part` finds a box by name;
+ *  `inOrder` lists every box in reading order, which keeps two boxes of the
+ *  same kind apart. */
+export type Entered<F extends string> = Readonly<{
+  part: (field: F) => string
+  inOrder: ReadonlyArray<string>
+}>
+
 /** Everything about one type of answer, in one place: the boxes it is entered
  *  in and how they are laid out, how the boxes are joined into text, how that
  *  text is marked, and how the model answer is written.
@@ -96,7 +104,7 @@ export type AnswerKind<P, F extends string> = Readonly<{
    *  whether a fraction answer needs a whole-number box. */
   layout: (answer: P, question: ReadonlyArray<Token>) => ReadonlyArray<Slot<F>>
   /** Joins the boxes into the text form `check` reads. */
-  compose: (part: (field: F) => string) => string
+  compose: (entered: Entered<F>, answer: P) => string
   /** Marks non-empty, `clean`ed input. */
   check: (answer: P, input: string) => Verdict
   /** The model answer, drawn the way we would like a student to write it. */

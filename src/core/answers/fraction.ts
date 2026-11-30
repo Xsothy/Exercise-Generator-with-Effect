@@ -154,7 +154,7 @@ export const kind: AnswerKind<
         : [Slot.Stacked('numerator', 'denominator')]
     return sign === 'Signed' ? [Slot.Box('minus'), ...fraction] : fraction
   },
-  compose: part => {
+  compose: ({ part }) => {
     const n = part('numerator')
     const d = part('denominator')
     // NOTE: a whole number on its own is a complete answer; half a fraction is

@@ -1,8 +1,10 @@
 import { Effect } from 'effect'
 import {
+  Command,
   click,
   expect,
   given,
+  keydown,
   label,
   role,
   scene,
@@ -14,7 +16,7 @@ import {
 import { describe, test } from 'vitest'
 
 import { Catalog, Problem, Rational } from '../core'
-import { Model, Sheet, update, view } from './worksheet'
+import { FocusAnswer, Message, Model, Sheet, update, view } from './worksheet'
 
 const spec: Catalog.WorksheetSpec = {
   topicId: 'fraction-add',
@@ -203,6 +205,79 @@ describe('inline notation', () => {
       { update, view },
       given(model),
       expect(role('img', { name: `square root of ${radicand}` })).toExist(),
+    )
+  })
+})
+
+describe('time worksheet', () => {
+  const timeSpec: Catalog.WorksheetSpec = {
+    topicId: 'time-add-duration',
+    level: 4,
+    count: 2,
+    seed: 'demo01',
+  }
+  const timeProblems = Effect.runSync(Catalog.generateWorksheet(timeSpec))
+  const [firstTime] = timeProblems
+  if (firstTime === undefined) {
+    throw new Error('Expected a time question')
+  }
+  const answer = Problem.answerText(firstTime.answer)
+  const [hours = '', minutes = ''] = answer.split(':')
+  const times = Model.make({
+    sheet: Sheet.Ready({
+      spec: timeSpec,
+      problems: timeProblems,
+      responses: timeProblems.map(() => ['', '']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('takes a time in an hours box and a minutes box, either side of a colon', () => {
+    scene(
+      { update, view },
+      given(times),
+      expect(label('Question 1: hours')).toExist(),
+      expect(label('Question 1: minutes')).toExist(),
+      expect(text(':')).toExist(),
+      type(label('Question 1: hours'), `${Number(hours)}`),
+      type(label('Question 1: minutes'), minutes),
+      type(label('Question 2: hours'), '12'),
+      type(label('Question 2: minutes'), '75'),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      expect(text('Minutes go up to 59')).toExist(),
+    )
+  })
+
+  test('Enter moves from the hours box to the minutes box, then to the next question', () => {
+    scene(
+      { update, view },
+      given(times),
+      keydown(label('Question 1: hours'), 'Enter'),
+      Command.expectHas(FocusAnswer({ selector: '#answer-0-1' })),
+      Command.resolve(
+        FocusAnswer({ selector: '#answer-0-1' }),
+        Message.CompletedFocusAnswer(),
+      ),
+      keydown(label('Question 1: minutes'), 'Enter'),
+      Command.expectHas(FocusAnswer({ selector: '#answer-1-0' })),
+      Command.resolve(
+        FocusAnswer({ selector: '#answer-1-0' }),
+        Message.CompletedFocusAnswer(),
+      ),
+    )
+  })
+
+  test('the answer key shows the filled time', () => {
+    scene(
+      { update, view },
+      given(times),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(role('region', { name: 'Answer key' }), text(answer)),
+      ).toExist(),
     )
   })
 })

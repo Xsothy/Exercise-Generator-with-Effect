@@ -15,6 +15,7 @@ subtree_prompted: false
 - A worksheet is fully described by its `WorksheetSpec` (topic, level, count, seed), which lives in the URL. Generation is seeded with `Random.withSeed`, so the same link always gives the same questions. Never generate questions from an unseeded source.
 - A question may include prose. Write it with the `prose` tagged template (`` prose`Mia has ${7} marbles.` ``), which keeps numbers and fractions as their own tokens. A question with prose is drawn as a wrapping paragraph with the answer below it.
 - Answers are entered in separate boxes (`src/core/entry.ts`), never as free text. A fraction is a numerator box over a denominator box. A signed fraction gets one minus toggle in front of the whole fraction; the boxes themselves only hold digits, and the number box takes one leading minus.
+- Any answer that is a row of boxes and fixed symbols, such as a time `☐ : ☐`, uses the general Answer layout in `src/core/answers/boxes.ts`. Each box there has a kind with its own masking and its own exact check, a box is known by its position so a kind can repeat, and a question is right only when every box is. A new layout of this sort needs only a constructor there, plus any new box kind.
 - The site is a client-rendered SPA with path routing, so the host must serve `index.html` for unknown paths.
 
 ## Agent skills

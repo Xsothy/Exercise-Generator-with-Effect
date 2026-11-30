@@ -51,7 +51,7 @@ export const kind: AnswerKind<Decimal, 'value'> = {
     },
   },
   layout: () => [Slot.Box('value')],
-  compose: part => part('value'),
+  compose: ({ part }) => part('value'),
   check: ({ value }, input) =>
     Option.match(normalizeDecimal(input), {
       onNone: () => Verdict.Invalid({ hint: 'Enter a number' }),
