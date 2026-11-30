@@ -14,7 +14,7 @@ export const kind: AnswerKind<Remainder, 'quotient' | 'remainder'> = {
     remainder: digitBox('remainder'),
   },
   layout: () => [Slot.Box('quotient'), Slot.Symbol('R'), Slot.Box('remainder')],
-  compose: part => {
+  compose: ({ part }) => {
     const remainder = part('remainder')
     return remainder === ''
       ? part('quotient')

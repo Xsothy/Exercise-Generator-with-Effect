@@ -463,10 +463,7 @@ const verdictOf = (ready: ReadySheet, question: number): Check.Verdict =>
     Option.match({
       onNone: () => Check.Verdict.Empty(),
       onSome: ({ problem, parts }) =>
-        Check.check(
-          problem.answer,
-          Entry.compose(Entry.fields(problem), parts),
-        ),
+        Check.check(problem.answer, Entry.compose(problem, parts)),
     }),
   )
 
@@ -544,36 +541,39 @@ const choiceView = (
     ],
   )
 
-/** Draws a problem's Answer layout, box by box. */
+/** Draws a problem's Answer layout, box by box. Boxes are numbered in reading
+ *  order, so two boxes of the same kind stay apart. */
 const answerEntryView = (
   problem: Problem.Problem,
   question: number,
   parts: ReadonlyArray<string>,
   h: HtmlBuilder<Message>,
 ): Html => {
-  const fields = Entry.fields(problem)
-  const boxView = (field: Entry.Field, isStacked: boolean): Html =>
-    pipe(
-      Array.findFirstIndex(fields, candidate => candidate === field),
-      Option.match({
-        onNone: () => h.empty,
-        onSome: part => {
-          const box = Entry.box(field)
-          const value = Option.getOrElse(Array.get(parts, part), () => '')
-          return box._tag === 'Text'
-            ? textBoxView(question, part, box, isStacked, value, h)
-            : choiceView(question, part, box, value, h)
-        },
-      }),
-    )
+  const boxView = (
+    field: Entry.Field,
+    part: number,
+    isStacked: boolean,
+  ): Html => {
+    const box = Entry.box(field)
+    const value = Option.getOrElse(Array.get(parts, part), () => '')
+    return box._tag === 'Text'
+      ? textBoxView(question, part, box, isStacked, value, h)
+      : choiceView(question, part, box, value, h)
+  }
 
   const slots = Entry.layout(problem)
-  const views = slots.map(slot =>
-    Entry.Slot.match<Entry.Field, Html>(slot, {
-      Box: ({ field }) => boxView(field, false),
-      Symbol: ({ text }) => h.span([h.Class('text-muted')], [text]),
-      Stacked: ({ over, under }) =>
-        stackedView(boxView(over.field, true), boxView(under.field, true), h),
+  const [, views] = Array.mapAccum(slots, 0, (part, slot) =>
+    Entry.Slot.match<Entry.Field, readonly [number, Html]>(slot, {
+      Box: ({ field }) => [part + 1, boxView(field, part, false)],
+      Symbol: ({ text }) => [part, h.span([h.Class('text-muted')], [text])],
+      Stacked: ({ over, under }) => [
+        part + 2,
+        stackedView(
+          boxView(over.field, part, true),
+          boxView(under.field, part + 1, true),
+          h,
+        ),
+      ],
     }),
   )
 

@@ -2466,13 +2466,6 @@
   {
     "strand": "Geometry and measures",
     "subStrand": "Measurement",
-    "title": "Elapsed time and durations",
-    "description": "Find the end time, start time or duration of an event.",
-    "grades": "G2–G7"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "Measurement",
     "title": "12-hour and 24-hour clock",
     "description": "Convert between 12-hour (a.m./p.m.) and 24-hour times, and between analogue and digital.",
     "grades": "G2–G4"

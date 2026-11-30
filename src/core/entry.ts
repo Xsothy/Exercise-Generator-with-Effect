@@ -1,6 +1,6 @@
-import { Array, Option, String, pipe } from 'effect'
+import { Array } from 'effect'
 
-import { BOXES, COMPOSERS, type Field, kindOf } from './answer'
+import { BOXES, type Field, kindOf } from './answer'
 import { type Box, type Slot, slotFields } from './answer-kind'
 import type { Problem } from './problem'
 
@@ -16,7 +16,8 @@ export const layout = (problem: Problem): ReadonlyArray<Slot<Field>> =>
 /** How a box takes input. */
 export const box = (field: Field): Box => BOXES[field]
 
-/** The boxes needed to answer a problem, in reading order. */
+/** The boxes needed to answer a problem, in reading order. The same kind of
+ *  box can appear more than once, so a box is known by its position. */
 export const fields = (problem: Problem): ReadonlyArray<Field> =>
   slotFields(layout(problem))
 
@@ -29,24 +30,9 @@ export const mask = (field: Field, input: string): string => {
   return spec._tag === 'Text' ? spec.mask(input) : input
 }
 
-const partOf =
-  (boxes: ReadonlyArray<Field>, parts: ReadonlyArray<string>) =>
-  (field: Field): string =>
-    pipe(
-      Array.findFirstIndex(boxes, candidate => candidate === field),
-      Option.flatMap(index => Array.get(parts, index)),
-      Option.match({ onNone: () => '', onSome: String.trim }),
-    )
-
-/** Joins the boxes into the text form understood by `Check.check`. */
+/** Joins what was entered in a problem's boxes, in reading order, into the
+ *  text form understood by `Check.check`. */
 export const compose = (
-  boxes: ReadonlyArray<Field>,
+  problem: Problem,
   parts: ReadonlyArray<string>,
-): string =>
-  pipe(
-    Array.head(boxes),
-    Option.match({
-      onNone: () => '',
-      onSome: first => COMPOSERS[first](partOf(boxes, parts)),
-    }),
-  )
+): string => kindOf(problem.answer).compose(problem.tokens, parts)

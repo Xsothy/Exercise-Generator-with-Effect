@@ -6,6 +6,7 @@ import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
 import * as RoundedRoots from './exercises/rounded-roots'
 import * as Signed from './exercises/signed'
+import * as Time from './exercises/time'
 import * as WordProblems from './exercises/word-problems'
 import { generateSet } from './generator'
 import { type PlannedTopic, planned } from './planned'
@@ -22,6 +23,7 @@ export const topics: ReadonlyArray<Topic> = [
   ...Signed.topics,
   ...Powers.topics,
   ...RoundedRoots.topics,
+  ...Time.topics,
 ]
 
 export const findTopic = (id: string): Option.Option<Topic> =>

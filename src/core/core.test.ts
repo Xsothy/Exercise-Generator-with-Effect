@@ -140,6 +140,9 @@ describe('Catalog', () => {
     expect(strands[1]).toMatchObject({
       readyCount: readyIn('Algebra and functions'),
     })
+    expect(strands[2]).toMatchObject({
+      readyCount: readyIn('Geometry and measures'),
+    })
   })
 
   test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
@@ -167,6 +170,9 @@ describe('Catalog', () => {
     expect(
       readyIds(subStrandOf('Number', 'Integers and negative numbers')),
     ).toStrictEqual(['integer-add-subtract', 'signed-fraction-add-subtract'])
+    expect(
+      readyIds(subStrandOf('Geometry and measures', 'Measurement')),
+    ).toStrictEqual(['time-add-duration'])
   })
 
   test('does not list a ready topic again as coming soon', () => {
@@ -180,6 +186,7 @@ describe('Catalog', () => {
     )
     expect(soon).not.toContain('Square numbers and cube numbers')
     expect(soon).not.toContain('Whole numbers on a number line')
+    expect(soon).not.toContain('Elapsed time and durations')
     expect(soon).toContain('Projectiles')
   })
 
@@ -198,6 +205,9 @@ describe('Catalog', () => {
     expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(
       readyIn('Number'),
     )
+    expect(readyIds(Catalog.searchLibrary('measures'))).toStrictEqual([
+      'time-add-duration',
+    ])
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
@@ -280,6 +290,42 @@ describe('Check', () => {
         '-0 1/4',
       ),
     ).toBe('Correct')
+  })
+
+  test('marks a time box by box, accepting hours with or without a leading zero', () => {
+    const answer = Problem.timeAnswer(9, 5)
+
+    expect(tag(answer, '09:05')).toBe('Correct')
+    expect(tag(answer, '9:05')).toBe('Correct')
+    expect(tag(answer, ' 9 : 05 ')).toBe('Correct')
+    expect(tag(answer, '9:5')).toBe('Almost')
+    expect(tag(answer, '10:05')).toBe('Incorrect')
+    expect(tag(answer, '9:06')).toBe('Incorrect')
+    expect(tag(answer, '9:60')).toBe('Invalid')
+    expect(tag(answer, '8:75')).toBe('Invalid')
+    expect(tag(answer, '24:05')).toBe('Invalid')
+    expect(tag(answer, '9:')).toBe('Invalid')
+    expect(tag(answer, ':05')).toBe('Invalid')
+    expect(Check.check(answer, '9:60')).toStrictEqual(
+      Check.Verdict.Invalid({ hint: 'Minutes go up to 59' }),
+    )
+  })
+
+  test('marks a general layout only when every box is right, each in its own place', () => {
+    const answer = Problem.Answer.Boxes({
+      pieces: [
+        Problem.Piece.Symbol({ text: '(' }),
+        Problem.Piece.Box({ field: 'minutes', value: '05' }),
+        Problem.Piece.Symbol({ text: ',' }),
+        Problem.Piece.Box({ field: 'minutes', value: '40' }),
+        Problem.Piece.Symbol({ text: ')' }),
+      ],
+    })
+
+    expect(tag(answer, '(05, 40)')).toBe('Correct')
+    expect(tag(answer, '(40, 05)')).toBe('Incorrect')
+    expect(tag(answer, '(05, 41)')).toBe('Incorrect')
+    expect(tag(answer, '(05, )')).toBe('Invalid')
   })
 
   test('marks comparisons', () => {
@@ -466,6 +512,13 @@ describe('Problem', () => {
     expect(Problem.formatDecimal(2000, 3)).toBe('2')
   })
 
+  test('writes a time answer as its filled layout', () => {
+    expect(
+      Problem.answerTokens(Problem.timeAnswer(9, 5)).map(Problem.tokenText),
+    ).toStrictEqual(['09:05'])
+    expect(Problem.answerText(Problem.timeAnswer(14, 30))).toBe('14:30')
+  })
+
   test('shows improper answers alongside their mixed form', () => {
     expect(
       Problem.answerTokens(fraction(34, 24, 'simplest')).map(Problem.tokenText),
@@ -499,6 +552,9 @@ describe('Entry', () => {
       ['numerator', 'denominator'],
     ])
     expect(fieldsOf('fraction-compare', 1)).toStrictEqual([['sign']])
+    expect(fieldsOf('time-add-duration', 1)).toStrictEqual([
+      ['hours', 'minutes'],
+    ])
   })
 
   test('only lets valid characters into a box', () => {
@@ -508,29 +564,56 @@ describe('Entry', () => {
     expect(Entry.mask('value', '−12')).toBe('−12')
     expect(Entry.mask('value', '--1-2')).toBe('−12')
     expect(Entry.mask('value', '5-3')).toBe('53')
+    expect(Entry.mask('hours', '1a:2')).toBe('12')
+    expect(Entry.mask('minutes', '-0 5')).toBe('05')
   })
 
+  const answering = (
+    tokens: ReadonlyArray<Problem.Token>,
+    answer: Problem.Answer,
+  ): Problem.Problem => ({ tokens, answer })
+  const sum = [Problem.frac(1, 2), Problem.op('+'), Problem.frac(3, 4)]
+
   test('joins boxes into an answer', () => {
-    const mixed: ReadonlyArray<Entry.Field> = [
-      'whole',
-      'numerator',
-      'denominator',
-    ]
+    const mixed = answering(sum, fraction(5, 4, 'simplest'))
+    const remainder = answering(
+      [Problem.num(14), Problem.op('÷'), Problem.num(3)],
+      Problem.Answer.Remainder({ quotient: 4, remainder: 2 }),
+    )
+    const decimal = answering(
+      [Problem.num(40), Problem.op('+'), Problem.num(2)],
+      Problem.Answer.Decimal({ value: '42' }),
+    )
 
     expect(Entry.compose(mixed, ['1', '3', '4'])).toBe('1 3/4')
     expect(Entry.compose(mixed, ['', '3', '4'])).toBe('3/4')
     expect(Entry.compose(mixed, ['2', '', ''])).toBe('2')
     expect(Entry.compose(mixed, ['', '', ''])).toBe('')
     expect(Entry.compose(mixed, ['', '3', ''])).toBe('3/')
-    expect(Entry.compose(['quotient', 'remainder'], ['5', '4'])).toBe('5 R4')
-    expect(Entry.compose(['quotient', 'remainder'], ['5', ''])).toBe('5')
-    expect(Entry.compose(['value'], [' 42 '])).toBe('42')
-    expect(Entry.compose(['value'], ['−42'])).toBe('−42')
+    expect(Entry.compose(remainder, ['5', '4'])).toBe('5 R4')
+    expect(Entry.compose(remainder, ['5', ''])).toBe('5')
+    expect(Entry.compose(decimal, [' 42 '])).toBe('42')
+    expect(Entry.compose(decimal, ['−42'])).toBe('−42')
 
-    const signed: ReadonlyArray<Entry.Field> = ['minus', ...mixed]
+    const signed = answering(
+      sum,
+      Problem.fractionAnswer(Rational.make(-5, 4), 'simplest', 'Signed'),
+    )
     expect(Entry.compose(signed, ['−', '1', '3', '4'])).toBe('-1 3/4')
     expect(Entry.compose(signed, ['−', '', '3', '4'])).toBe('-3/4')
     expect(Entry.compose(signed, ['', '', '3', '4'])).toBe('3/4')
     expect(Entry.compose(signed, ['−', '', '', ''])).toBe('-')
+  })
+
+  test('writes the boxes of a general layout out with its symbols', () => {
+    const time = answering(
+      [Problem.num('09:05'), Problem.op('+'), Problem.num('3 h')],
+      Problem.timeAnswer(12, 5),
+    )
+
+    expect(Entry.compose(time, ['12', '05'])).toBe('12:05')
+    expect(Entry.compose(time, [' 9 ', '5'])).toBe('9:5')
+    expect(Entry.compose(time, ['12', ''])).toBe('12:')
+    expect(Entry.compose(time, ['', ''])).toBe('')
   })
 })

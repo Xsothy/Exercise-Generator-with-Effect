@@ -1,6 +1,7 @@
 import { Array, Option, Schema, pipe } from 'effect'
 
 import { Answer, kindOf } from './answer'
+import * as Boxes from './answers/boxes'
 import type { FractionForm, FractionSign } from './answers/fraction'
 import type * as Rational from './rational'
 import { Token, tokenText, tokensText } from './token'
@@ -31,6 +32,7 @@ export {
 export { Answer } from './answer'
 export { Diagram, diagramText } from './diagram'
 export type { NumberLine } from './diagram'
+export { Piece } from './answers/boxes'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
 
@@ -41,6 +43,10 @@ export const fractionAnswer = (
   form: FractionForm,
   sign: FractionSign = 'Unsigned',
 ): Answer => Answer.Fraction({ n: value.n, d: value.d, form, sign })
+
+/** A time on the 24-hour clock, entered as `☐ : ☐`. */
+export const timeAnswer = (hour: number, minute: number): Answer =>
+  Answer.Boxes(Boxes.time(hour, minute))
 
 // PROBLEM
 

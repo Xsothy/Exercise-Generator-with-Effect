@@ -28,6 +28,10 @@ const answerForm = (answer: Problem.Answer): string =>
     Rounded: () => 'rounded',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
+    Boxes: ({ pieces }) =>
+      `boxes ${pieces
+        .map(piece => (piece._tag === 'Box' ? `[${piece.field}]` : piece.text))
+        .join(' ')}`,
     // NOTE: unsigned fractions were pinned before signs existed, so only a
     // signed one says so.
     Fraction: ({ form, sign }) =>

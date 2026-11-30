@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { Entry, Problem, Rational } from '.'
+import * as Boxes from './answers/boxes'
 import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
@@ -28,8 +29,8 @@ const sum = [Problem.frac(1, 2), Problem.op('+'), Problem.frac(3, 4)]
 
 describe('Answer layout', () => {
   test('no two answer types share a box name', () => {
-    const names = [Decimal, Remainder, Fraction, Comparison].flatMap(answer =>
-      Object.keys(answer.kind.boxes),
+    const names = [Decimal, Remainder, Fraction, Comparison, Boxes].flatMap(
+      answer => Object.keys(answer.kind.boxes),
     )
     expect(new Set(names).size).toBe(names.length)
   })
@@ -104,5 +105,35 @@ describe('Answer layout', () => {
       '=',
       '>',
     ])
+  })
+
+  test('a time answer is an hours box, a fixed colon and a minutes box', () => {
+    expect(
+      layoutOf(
+        [Problem.num('09:05'), Problem.op('+'), Problem.num('3 h')],
+        Problem.timeAnswer(12, 5),
+      ),
+    ).toBe('[hours] : [minutes]')
+    expect(Entry.box('hours')).toMatchObject({
+      _tag: 'Text',
+      width: 'Narrow',
+      inputMode: 'numeric',
+      maxLength: 2,
+    })
+    expect(Entry.box('minutes')).toMatchObject({ _tag: 'Text', maxLength: 2 })
+  })
+
+  test('a general layout is its boxes and symbols in the order given', () => {
+    const answer = Problem.Answer.Boxes({
+      pieces: [
+        Problem.Piece.Symbol({ text: '(' }),
+        Problem.Piece.Box({ field: 'hours', value: '3' }),
+        Problem.Piece.Symbol({ text: ',' }),
+        Problem.Piece.Box({ field: 'hours', value: '4' }),
+        Problem.Piece.Symbol({ text: ')' }),
+      ],
+    })
+
+    expect(layoutOf([Problem.blank], answer)).toBe('( [hours] , [hours] )')
   })
 })

@@ -167,7 +167,7 @@ const roundedText = (source: Source, rounding: Rounding): string => {
 export const kind: AnswerKind<Rounded, 'value'> = {
   boxes: { value: Decimal.kind.boxes.value },
   layout: () => [Slot.Box('value')],
-  compose: part => part('value'),
+  compose: ({ part }) => part('value'),
   check: ({ source, rounding }, input) =>
     Option.match(Decimal.normalizeDecimal(input), {
       onNone: () => Verdict.Invalid({ hint: 'Enter a number' }),
