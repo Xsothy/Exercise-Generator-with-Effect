@@ -3,6 +3,7 @@ import { defineTaggedUnion } from 'foldkit/schema'
 
 import { type AnswerKind, type Box, type Slot, slotFields } from './answer-kind'
 import * as Boxes from './answers/boxes'
+import * as Choice from './answers/choice'
 import * as Comparison from './answers/comparison'
 import * as Decimal from './answers/decimal'
 import * as Fraction from './answers/fraction'
@@ -19,6 +20,7 @@ export const Answer = defineTaggedUnion({
   Remainder: Remainder.fields,
   Fraction: Fraction.fields,
   Comparison: Comparison.fields,
+  Choice: Choice.fields,
   Boxes: Boxes.fields,
 })
 export type Answer = typeof Answer.Type
@@ -30,6 +32,7 @@ export const BOXES = {
   ...Remainder.kind.boxes,
   ...Fraction.kind.boxes,
   ...Comparison.kind.boxes,
+  ...Choice.kind.boxes,
   ...Boxes.kind.boxes,
 } satisfies Readonly<Record<string, Box>>
 
@@ -75,5 +78,6 @@ export const kindOf = (answer: Answer): BoundAnswer =>
     Remainder: remainder => bind(Remainder.kind, remainder),
     Fraction: fraction => bind(Fraction.kind, fraction),
     Comparison: comparison => bind(Comparison.kind, comparison),
+    Choice: choice => bind(Choice.kind, choice),
     Boxes: boxes => bind(Boxes.kind, boxes),
   })

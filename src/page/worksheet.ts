@@ -471,6 +471,7 @@ const verdictOf = (ready: ReadySheet, question: number): Check.Verdict =>
 
 type TextBox = Extract<Entry.Box, { _tag: 'Text' }>
 type ChoiceBox = Extract<Entry.Box, { _tag: 'Choice' }>
+type TickBox = Extract<Entry.Box, { _tag: 'Tick' }>
 
 const textBoxView = (
   question: number,
@@ -545,6 +546,45 @@ const choiceView = (
     ],
   )
 
+const tickBoxView = (isTicked: boolean, h: HtmlBuilder<Message>): Html => {
+  const square = `flex size-7 shrink-0 items-center justify-center rounded-md border-2 print:size-6 print:rounded-none print:border-ink ${isTicked ? 'border-accent bg-accent text-on-accent print:bg-transparent print:text-ink' : 'border-field bg-surface print:bg-transparent'}`
+  return isTicked
+    ? h.span([h.Class(square)], [iconView('check', h)])
+    : h.span([h.Class(square)])
+}
+
+const tickView = (
+  question: number,
+  part: number,
+  box: TickBox,
+  selected: string,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.span(
+    [
+      h.Class('inline-flex flex-wrap items-center gap-x-6 gap-y-3'),
+      h.Role('group'),
+      h.AriaLabel(`Question ${question + 1}: ${box.label}`),
+    ],
+    box.options.map(option =>
+      h.keyed('button')(
+        option.value,
+        [
+          h.Type('button'),
+          h.Role('checkbox'),
+          h.AriaChecked(selected === option.value),
+          h.OnClick(
+            Message.SelectedChoice({ question, part, value: option.value }),
+          ),
+          h.Class(
+            'inline-flex cursor-pointer items-center gap-3 font-sans text-xl text-ink print:text-lg',
+          ),
+        ],
+        [tickBoxView(selected === option.value, h), option.label],
+      ),
+    ),
+  )
+
 /** Draws a problem's Answer layout, box by box. Boxes are numbered in reading
  *  order, so two boxes of the same kind stay apart, and so do their labels. */
 const answerEntryView = (
@@ -562,9 +602,13 @@ const answerEntryView = (
     const box = Entry.box(field)
     const label = Option.getOrElse(Array.get(labels, part), () => box.label)
     const value = Option.getOrElse(Array.get(parts, part), () => '')
-    return box._tag === 'Text'
-      ? textBoxView(question, part, box, label, isStacked, value, h)
-      : choiceView(question, part, box, label, value, h)
+    if (box._tag === 'Text') {
+      return textBoxView(question, part, box, label, isStacked, value, h)
+    }
+    if (box._tag === 'Choice') {
+      return choiceView(question, part, box, label, value, h)
+    }
+    return tickView(question, part, box, value, h)
   }
 
   const slots = Entry.layout(problem)

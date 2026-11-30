@@ -28,6 +28,7 @@ const answerForm = (answer: Problem.Answer): string =>
     Rounded: () => 'rounded',
     Remainder: () => 'remainder',
     Comparison: () => 'comparison',
+    Choice: () => 'choice',
     // NOTE: times were pinned before any other check rule existed, so only
     // an any-order layout says how it is marked.
     Boxes: ({ pieces, rule }) =>
