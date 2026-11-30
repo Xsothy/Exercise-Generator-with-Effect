@@ -27,10 +27,14 @@ export { AppRoute } from './route'
 
 // MODEL
 
+/** Whether the library also lists the topics that have no levels yet. */
+const ComingSoon = Schema.Literals(['Hidden', 'Shown'])
+
 export const Model = Schema.Struct({
   route: AppRoute,
   searchText: Schema.String,
   maybeStrand: Schema.Option(Strand),
+  comingSoon: ComingSoon,
   worksheetPage: Worksheet.Model,
 })
 
@@ -45,6 +49,7 @@ export const Message = defineMessageUnion({
   ChangedUrl: { url: Url },
   UpdatedSearchText: { value: Schema.String },
   SelectedStrand: { maybeStrand: Schema.Option(Strand) },
+  ClickedToggleComingSoon: {},
   GotWorksheetMessage: { message: Worksheet.Message },
 })
 
@@ -69,6 +74,7 @@ export const init: Runtime.RoutingApplicationInit<Model, Message> = (
       route,
       searchText: '',
       maybeStrand: Option.none(),
+      comingSoon: 'Hidden',
       worksheetPage,
     }),
     toParentMessage: message => Message.GotWorksheetMessage({ message }),
@@ -163,6 +169,12 @@ export const update = (model: Model, message: Message) =>
 
     SelectedStrand: ({ maybeStrand }) => ({
       model: modifyFields(model, { maybeStrand: () => maybeStrand }),
+    }),
+
+    ClickedToggleComingSoon: () => ({
+      model: modifyFields(model, {
+        comingSoon: comingSoon => (comingSoon === 'Shown' ? 'Hidden' : 'Shown'),
+      }),
     }),
 
     GotWorksheetMessage: ({ message: worksheetMessage }) =>
@@ -443,7 +455,14 @@ const subStrandView = (
     ],
   )
 
-const strandView = (strand: Catalog.Strand, h: HtmlBuilder<Message>): Html =>
+const topicCount = (count: number): string =>
+  `${count} ${count === 1 ? 'topic' : 'topics'}`
+
+const strandView = (
+  model: Model,
+  strand: Catalog.Strand,
+  h: HtmlBuilder<Message>,
+): Html =>
   h.keyed('section')(
     strand.title,
     [h.Class('flex flex-col gap-5')],
@@ -455,7 +474,9 @@ const strandView = (strand: Catalog.Strand, h: HtmlBuilder<Message>): Html =>
           h.span(
             [h.Class('text-muted')],
             [
-              `${strand.readyCount} ready · ${strand.comingSoonCount} coming soon`,
+              model.comingSoon === 'Shown'
+                ? `${strand.readyCount} ready · ${strand.comingSoonCount} coming soon`
+                : topicCount(strand.readyCount),
             ],
           ),
         ],
@@ -489,6 +510,16 @@ const strandFilterView = (
     ],
   )
 
+/** The library's topics: every one, or only those ready to use while coming
+ *  soon is hidden. */
+const shownItems = (
+  model: Model,
+  items: ReadonlyArray<Catalog.LibraryItem>,
+): ReadonlyArray<Catalog.LibraryItem> =>
+  model.comingSoon === 'Shown'
+    ? items
+    : Array.filter(items, item => item._tag === 'Ready')
+
 const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.nav(
     [
@@ -506,13 +537,13 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
       ),
       strandFilterView(
         'All topics',
-        Catalog.library.length,
+        shownItems(model, Catalog.library).length,
         Option.none(),
         Option.isNone(model.maybeStrand),
         h,
       ),
       ...pipe(
-        Catalog.arrangeLibrary(Catalog.library),
+        Catalog.arrangeLibrary(shownItems(model, Catalog.library)),
         Array.map(strand =>
           strandFilterView(
             strand.title,
@@ -528,7 +559,7 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
 
 const visibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
   pipe(
-    Catalog.searchLibrary(model.searchText),
+    shownItems(model, Catalog.searchLibrary(model.searchText)),
     Array.filter(({ topic }) =>
       Option.match(model.maybeStrand, {
         onNone: () => true,
@@ -537,6 +568,48 @@ const visibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
     ),
     Catalog.arrangeLibrary,
   )
+
+const emptyLibraryText = (model: Model): string => {
+  const searchText = model.searchText.trim()
+  if (searchText !== '') {
+    return `No topics match “${searchText}”.`
+  }
+  return 'No topics here are ready yet. Show coming soon to see what is planned.'
+}
+
+/** A switch that adds the topics with no levels yet to the library. */
+const comingSoonSwitchView = (model: Model, h: HtmlBuilder<Message>): Html => {
+  const isShown = model.comingSoon === 'Shown'
+  return h.button(
+    [
+      h.Type('button'),
+      h.Role('switch'),
+      h.AriaChecked(isShown),
+      h.OnClick(Message.ClickedToggleComingSoon()),
+      h.Class(
+        'mt-1 inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-[10px] text-sm font-medium text-ink',
+      ),
+    ],
+    [
+      h.span(
+        [
+          h.AriaHidden(true),
+          h.Class(
+            `relative inline-flex h-6 w-11 shrink-0 rounded-full border-[1.5px] transition-colors ${isShown ? 'border-accent bg-accent' : 'border-edge bg-surface'}`,
+          ),
+        ],
+        [
+          h.span([
+            h.Class(
+              `absolute top-[2px] size-[17px] rounded-full transition-[left] ${isShown ? 'left-[21px] bg-on-accent' : 'left-[2px] bg-field'}`,
+            ),
+          ]),
+        ],
+      ),
+      'Show coming soon',
+    ],
+  )
+}
 
 const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.div(
@@ -560,20 +633,21 @@ const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
               h.p(
                 [h.Class('max-w-[620px] text-base text-muted')],
                 [
-                  'Every topic has levels from first steps to stretch. Choose one to print a worksheet or to answer on screen and have it marked. Topics marked coming soon are on the way.',
+                  'Every topic has levels from first steps to stretch. Choose one to print a worksheet or to answer on screen and have it marked.',
                 ],
               ),
+              comingSoonSwitchView(model, h),
             ],
           ),
           ...Array.match(visibleStrands(model), {
             onEmpty: () => [
               h.p(
                 [h.Class('text-muted'), h.AriaLive('polite')],
-                [`No topics match “${model.searchText.trim()}”.`],
+                [emptyLibraryText(model)],
               ),
             ],
             onNonEmpty: strands =>
-              Array.map(strands, strand => strandView(strand, h)),
+              Array.map(strands, strand => strandView(model, strand, h)),
           }),
         ],
       ),
