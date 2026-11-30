@@ -239,6 +239,19 @@ const firstLevelUrl = (topic: Topic): string =>
   })
 
 const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
+  const diagrams = Array.filter(topic.sample, Problem.Token.guards.Diagram)
+  if (Array.isArrayNonEmpty(diagrams)) {
+    return h.div(
+      [
+        h.AriaHidden(true),
+        h.Class(
+          'graph-paper flex h-[104px] items-center justify-center border-b border-line px-6',
+        ),
+      ],
+      tokensView(diagrams, h),
+    )
+  }
+
   if (Problem.isProse(topic.sample)) {
     return h.div(
       [

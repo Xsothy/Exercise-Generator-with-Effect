@@ -206,3 +206,64 @@ describe('inline notation', () => {
     )
   })
 })
+
+describe('number line worksheet', () => {
+  const lineSpec: Catalog.WorksheetSpec = {
+    topicId: 'read-number-line',
+    level: 1,
+    count: 2,
+    seed: 'demo01',
+  }
+  const lineProblems = Effect.runSync(Catalog.generateWorksheet(lineSpec))
+  const [firstProblem] = lineProblems
+  const diagram = firstProblem?.tokens.find(token => token._tag === 'Diagram')
+  if (firstProblem === undefined || diagram === undefined) {
+    throw new Error('Expected a question with a diagram')
+  }
+  const answer = Problem.answerText(firstProblem.answer)
+  const lines = Model.make({
+    sheet: Sheet.Ready({
+      spec: lineSpec,
+      problems: lineProblems,
+      responses: lineProblems.map(() => ['']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('draws the number line, described for screen readers, with an answer box', () => {
+    scene(
+      { update, view },
+      given(lines),
+      expect(text('What number is the arrow pointing to?')).toExist(),
+      expect(role('img', { name: Problem.tokenText(diagram) })).toExist(),
+      expect(label('Question 1: answer')).toExist(),
+    )
+  })
+
+  test('marks the number at the arrow', () => {
+    scene(
+      { update, view },
+      given(lines),
+      type(label('Question 1: answer'), answer),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+
+  test('the answer key draws the line again with its answer', () => {
+    scene(
+      { update, view },
+      given(lines),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          role('img', { name: Problem.tokenText(diagram) }),
+        ),
+      ).toExist(),
+      expect(text(`Answer: ${answer}`)).toExist(),
+    )
+  })
+})

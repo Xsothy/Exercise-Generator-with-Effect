@@ -9,13 +9,6 @@
   {
     "strand": "Number",
     "subStrand": "Counting, number names, place value",
-    "title": "Whole numbers on a number line",
-    "description": "Read the number at a marked point, or place a number on a line marked in 1s, 10s or 100s.",
-    "grades": "K–G2"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
     "title": "Estimating a quantity",
     "description": "Estimate how many objects there are, or estimate a number as a range, then check.",
     "grades": "K–G3"

@@ -1,6 +1,11 @@
 import { Array, Option, Schema, pipe } from 'effect'
 import { defineTaggedUnion } from 'foldkit/schema'
 
+import { Diagram, type NumberLine, diagramText } from './diagram'
+import { signed } from './sign'
+
+export { MINUS, signed } from './sign'
+
 /** A piece of a question or answer that the view knows how to draw. `Blank` is
  *  the empty slot in a question that the answer is entered into, such as the
  *  gap between the two sides of a comparison. `Text` is prose, such as the
@@ -8,7 +13,10 @@ import { defineTaggedUnion } from 'foldkit/schema'
  *
  *  `Power`, `Subscript`, `Root` and `Var` are inline notation. Their parts are
  *  short text, such as `10` or `n`, where letters are variables and are drawn
- *  in italics. `Root` with index 2 is a square root. */
+ *  in italics. `Root` with index 2 is a square root.
+ *
+ *  `Diagram` is a picture, such as a number line, drawn on a line of its own
+ *  below the words before it. */
 export const Token = defineTaggedUnion({
   Text: { text: Schema.String },
   Var: { name: Schema.String },
@@ -23,16 +31,9 @@ export const Token = defineTaggedUnion({
   },
   Op: { symbol: Schema.String },
   Blank: {},
+  Diagram: { diagram: Diagram },
 })
 export type Token = typeof Token.Type
-
-/** The minus sign of a negative number. It is wider than a hyphen, so it
- *  reads clearly on screen and in print. */
-export const MINUS = '−'
-
-/** Writes a number with `MINUS` in place of a leading hyphen. */
-export const signed = (value: number | string): string =>
-  `${value}`.replace(/^-/, MINUS)
 
 export const num = (value: number | string): Token =>
   Token.Num({ text: signed(value) })
@@ -59,6 +60,10 @@ export const subscript = (base: string, sub: string): Token =>
 /** The `index`th root of `radicand`: 2 for √, 3 for ∛. */
 export const root = (index: number, radicand: string): Token =>
   Token.Root({ index, radicand })
+
+/** A number line, with an arrow at `marked`. See `Diagram.NumberLine`. */
+export const numberLine = (line: Omit<NumberLine, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.NumberLine(line) })
 
 /** π is a number, written upright like one. */
 export const pi: Token = Token.Num({ text: 'π' })
@@ -143,6 +148,7 @@ export const tokenText = (token: Token): string =>
     Num: ({ text }) => text,
     Op: ({ symbol }) => symbol,
     Blank: () => '__',
+    Diagram: ({ diagram }) => diagramText(diagram),
     Frac: ({ maybeWhole, n, d }) =>
       Option.match(maybeWhole, {
         onNone: () => `${signed(n)}/${d}`,

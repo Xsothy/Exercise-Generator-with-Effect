@@ -2,6 +2,7 @@ import { Array, Option, String, pipe } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
 import { Problem } from '../core'
+import { diagramView } from './diagram'
 
 /** A numerator stacked over a denominator, the way a fraction is handwritten.
  *  Takes ready-made halves so answer boxes can sit in the same layout. */
@@ -151,6 +152,7 @@ export const tokenView = <Message>(
           'inline-block size-8 rounded-full border-2 border-accent bg-surface',
         ),
       ]),
+    Diagram: ({ diagram }) => diagramView(diagram, h),
     Frac: ({ maybeWhole, n, d }) => {
       // NOTE: a negative fraction carries its sign on the whole part, or on
       // the numerator when there is none; it is drawn once, in front.
@@ -176,7 +178,8 @@ export const tokenView = <Message>(
 
 /** Prose tokens set as running text, to go inside a paragraph so they wrap
  *  like a sentence. Words, plain numbers and signs are bare text; only what
- *  needs drawing, such as a fraction, is an element. */
+ *  needs drawing, such as a fraction, is an element. A diagram breaks the
+ *  line and sits below the words before it. */
 export const proseView = <Message>(
   tokens: ReadonlyArray<Problem.Token>,
   h: HtmlBuilder<Message>,
@@ -194,6 +197,8 @@ export const proseView = <Message>(
       Root: () => tokenView(token, h),
       Frac: () => tokenView(token, h),
       Blank: () => tokenView(token, h),
+      Diagram: ({ diagram }) =>
+        h.span([h.Class('mt-3 block')], [diagramView(diagram, h)]),
     }),
   ])
 

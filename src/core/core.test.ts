@@ -121,7 +121,7 @@ describe('Catalog', () => {
     expect(
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
-    expect(strands[0]).toMatchObject({ readyCount: 16 })
+    expect(strands[0]).toMatchObject({ readyCount: 17 })
     expect(strands[1]).toMatchObject({ readyCount: 0 })
   })
 
@@ -145,6 +145,9 @@ describe('Catalog', () => {
       readyIds(subStrandOf('Number', 'Addition and subtraction')),
     ).toStrictEqual(['add', 'subtract', 'add-subtract-word-problems'])
     expect(
+      readyIds(subStrandOf('Number', 'Counting, number names, place value')),
+    ).toStrictEqual(['read-number-line'])
+    expect(
       readyIds(subStrandOf('Number', 'Integers and negative numbers')),
     ).toStrictEqual(['integer-add-subtract', 'signed-fraction-add-subtract'])
   })
@@ -159,6 +162,7 @@ describe('Catalog', () => {
       'One-step addition and subtraction word problems',
     )
     expect(soon).not.toContain('Square numbers and cube numbers')
+    expect(soon).not.toContain('Whole numbers on a number line')
     expect(soon).toContain('Projectiles')
   })
 
@@ -174,7 +178,7 @@ describe('Catalog', () => {
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
     ).toStrictEqual(['Projectiles'])
-    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(16)
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(17)
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
@@ -303,6 +307,52 @@ describe('Problem', () => {
     ).toBe(
       'A recipe uses 3/4 cup of flour per cake, and Mia bakes 3. How much flour is that?',
     )
+  })
+
+  test('describes a number line by what it shows, never by its answer', () => {
+    const line = (marked: number) =>
+      Problem.numberLine({
+        from: 10,
+        step: 1,
+        intervals: 10,
+        labels: [10, 20],
+        marked,
+      })
+
+    expect(Problem.tokenText(line(13))).toBe(
+      'Number line with 11 marks, labelled 10 at mark 1 and 20 at mark 11, with an arrow at mark 4',
+    )
+    expect(Problem.tokenText(line(13))).not.toContain('13')
+    expect(Problem.tokenText(line(13.5))).toBe(
+      'Number line with 11 marks, labelled 10 at mark 1 and 20 at mark 11, with an arrow halfway between marks 4 and 5',
+    )
+    expect(
+      Problem.tokenText(
+        Problem.numberLine({
+          from: -4,
+          step: 2,
+          intervals: 4,
+          labels: [-4, 0, 4],
+          marked: 2,
+        }),
+      ),
+    ).toBe(
+      'Number line with 5 marks, labelled −4 at mark 1, 0 at mark 3 and 4 at mark 5, with an arrow at mark 4',
+    )
+  })
+
+  test('two questions with different diagrams read differently', () => {
+    const question = (marked: number): Problem.Problem => ({
+      tokens: Problem.prose`What number is the arrow pointing to? ${Problem.numberLine(
+        { from: 0, step: 10, intervals: 10, labels: [0, 100], marked },
+      )}`,
+      answer: Problem.Answer.Decimal({ value: `${marked}` }),
+    })
+
+    expect(Problem.questionText(question(30))).not.toBe(
+      Problem.questionText(question(70)),
+    )
+    expect(Problem.isProse(question(30).tokens)).toBe(true)
   })
 
   test('writes negative numbers with a minus sign, not a hyphen', () => {

@@ -2,6 +2,7 @@ import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
+import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
 import * as Signed from './exercises/signed'
 import * as WordProblems from './exercises/word-problems'
@@ -13,6 +14,7 @@ import type { Problem } from './problem'
 import { type Level, type Topic, Strand as TopicStrand } from './topic'
 
 export const topics: ReadonlyArray<Topic> = [
+  ...NumberLine.topics,
   ...Arithmetic.topics,
   ...WordProblems.topics,
   ...Fraction.topics,

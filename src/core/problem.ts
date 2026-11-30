@@ -15,11 +15,13 @@ export {
   isSpacedFromPrevious,
   mixed,
   num,
+  numberLine,
   op,
   pi,
   power,
   prose,
   root,
+  signed,
   subscript,
   text,
   tokenText,
@@ -27,6 +29,8 @@ export {
   variable,
 } from './token'
 export { Answer } from './answer'
+export { Diagram, diagramText } from './diagram'
+export type { NumberLine } from './diagram'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
 
