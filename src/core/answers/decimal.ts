@@ -19,7 +19,7 @@ const maskDecimal = (input: string): string => {
     : `${sign}${whole}.${rest.join('').replace(/,/g, '')}`
 }
 
-const normalizeDecimal = (input: string): Option.Option<string> => {
+export const normalizeDecimal = (input: string): Option.Option<string> => {
   const match = /^(-?)(\d*)(?:\.(\d*))?$/.exec(input.replace(/[,\s]/g, ''))
   if (match === null) {
     return Option.none()

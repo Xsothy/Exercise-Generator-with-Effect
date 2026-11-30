@@ -40,6 +40,16 @@ describe('Catalog', () => {
       })
     })
 
+    test('states the rounding of every rounded answer in its question', () => {
+      worksheet(id, level, 30, 'test')
+        .filter(problem => problem.answer._tag === 'Rounded')
+        .forEach(problem => {
+          expect(Problem.questionText(problem)).toMatch(
+            /to \d+ (decimal places?|significant figures)\.$/,
+          )
+        })
+    })
+
     test('is reproducible from its seed', () => {
       expect(worksheet(id, level, 30, 'test')).toStrictEqual(
         worksheet(id, level, 30, 'test'),
@@ -121,7 +131,7 @@ describe('Catalog', () => {
     expect(
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
-    expect(strands[0]).toMatchObject({ readyCount: 16 })
+    expect(strands[0]).toMatchObject({ readyCount: 17 })
     expect(strands[1]).toMatchObject({ readyCount: 0 })
   })
 
@@ -174,7 +184,7 @@ describe('Catalog', () => {
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
     ).toStrictEqual(['Projectiles'])
-    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(16)
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(17)
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
@@ -264,6 +274,80 @@ describe('Check', () => {
 
     expect(tag(answer, '<')).toBe('Correct')
     expect(tag(answer, '>')).toBe('Incorrect')
+  })
+})
+
+describe('Rounded answers', () => {
+  type Source = Parameters<typeof Problem.Answer.Rounded>[0]['source']
+  type Rounding = Parameters<typeof Problem.Answer.Rounded>[0]['rounding']
+
+  const dp = (places: number): Rounding => ({
+    unit: 'DecimalPlaces',
+    places,
+  })
+  const sf = (places: number): Rounding => ({
+    unit: 'SignificantFigures',
+    places,
+  })
+  const sqrtOf = (radicand: string): Source => ({
+    _tag: 'SquareRoot',
+    radicand,
+  })
+  const ratioOf = (n: string, d: string): Source => ({
+    _tag: 'Quotient',
+    n,
+    d,
+  })
+  const rounded = (source: Source, rounding: Rounding) =>
+    Problem.Answer.Rounded({ source, rounding })
+
+  test('marks the correctly rounded value with or without trailing zeros', () => {
+    const answer = rounded(sqrtOf('50'), dp(1))
+
+    expect(Problem.answerText(answer)).toBe('7.1')
+    expect(tag(answer, '7.1')).toBe('Correct')
+    expect(tag(answer, '7.10')).toBe('Correct')
+    expect(tag(answer, ' 7.100 ')).toBe('Correct')
+  })
+
+  test('rejects the unrounded value and values rounded the wrong way', () => {
+    const answer = rounded(sqrtOf('50'), dp(1))
+
+    expect(tag(answer, '7.0710678')).toBe('Incorrect')
+    expect(tag(answer, '7.07')).toBe('Incorrect')
+    expect(tag(answer, '7.2')).toBe('Incorrect')
+    expect(tag(answer, '7.0')).toBe('Incorrect')
+    expect(tag(answer, '7')).toBe('Incorrect')
+    expect(tag(answer, 'seven')).toBe('Invalid')
+    expect(tag(answer, '  ')).toBe('Empty')
+  })
+
+  test('rounds exact half-way values away from zero', () => {
+    expect(tag(rounded(ratioOf('2675', '1000'), dp(2)), '2.68')).toBe('Correct')
+    expect(tag(rounded(ratioOf('2675', '1000'), dp(2)), '2.67')).toBe(
+      'Incorrect',
+    )
+    expect(tag(rounded(ratioOf('-5', '2'), dp(0)), '-3')).toBe('Correct')
+    expect(tag(rounded(ratioOf('-5', '2'), dp(0)), '-2')).toBe('Incorrect')
+    expect(tag(rounded(sqrtOf('2.25'), dp(0)), '2')).toBe('Correct')
+    expect(tag(rounded(sqrtOf('0.25'), dp(0)), '1')).toBe('Correct')
+    expect(tag(rounded(ratioOf('345', '10000'), sf(2)), '0.035')).toBe(
+      'Correct',
+    )
+  })
+
+  test('rounds quotients and roots to decimal places and significant figures', () => {
+    expect(Problem.answerText(rounded(ratioOf('2', '3'), dp(2)))).toBe('0.67')
+    expect(Problem.answerText(rounded(ratioOf('2', '3'), dp(1)))).toBe('0.7')
+    expect(Problem.answerText(rounded(sqrtOf('2'), sf(3)))).toBe('1.41')
+    expect(Problem.answerText(rounded(sqrtOf('50'), sf(3)))).toBe('7.07')
+    expect(Problem.answerText(rounded(sqrtOf('2'), dp(2)))).toBe('1.41')
+    expect(Problem.answerText(rounded(sqrtOf('850'), dp(1)))).toBe('29.2')
+    expect(Problem.answerText(rounded(sqrtOf('0.5'), sf(2)))).toBe('0.71')
+    expect(Problem.answerText(rounded(ratioOf('12345', '1'), sf(2)))).toBe(
+      '12000',
+    )
+    expect(Problem.answerText(rounded(sqrtOf('5000'), sf(1)))).toBe('70')
   })
 })
 
