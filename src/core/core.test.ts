@@ -110,6 +110,10 @@ describe('Catalog', () => {
       .find(candidate => candidate.title === strand)
       ?.subStrands.find(candidate => candidate.title === subStrand)?.items ?? []
 
+  /** How many ready topics a strand has, counted straight from the catalog. */
+  const readyIn = (strand: string) =>
+    Catalog.topics.filter(topic => topic.strand === strand).length
+
   test('lays out the whole topic tree, strand by strand', () => {
     const strands = Catalog.arrangeLibrary(Catalog.library)
 
@@ -131,8 +135,11 @@ describe('Catalog', () => {
     expect(
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
-    expect(strands[0]).toMatchObject({ readyCount: 17 })
-    expect(strands[1]).toMatchObject({ readyCount: 0 })
+    expect(strands[0]).toMatchObject({ readyCount: readyIn('Number') })
+    expect(readyIn('Number')).toBeGreaterThan(0)
+    expect(strands[1]).toMatchObject({
+      readyCount: readyIn('Algebra and functions'),
+    })
   })
 
   test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
@@ -188,7 +195,9 @@ describe('Catalog', () => {
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
     ).toStrictEqual(['Projectiles'])
-    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(17)
+    expect(readyIds(Catalog.searchLibrary('  NUMBER '))).toHaveLength(
+      readyIn('Number'),
+    )
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })
 })
