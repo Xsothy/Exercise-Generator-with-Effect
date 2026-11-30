@@ -14,9 +14,11 @@ import {
   worksheetRouter,
 } from '../route'
 import {
+  blankView,
   iconView,
   proseView,
   stackedView,
+  tableView,
   tokenView,
   tokensView,
 } from '../view/math'
@@ -648,6 +650,45 @@ const questionTone = (marking: Marking, verdict: Check.Verdict): string => {
   })
 }
 
+/** The words of a question, without any table. */
+const wordsOf = (
+  tokens: ReadonlyArray<Problem.Token>,
+): ReadonlyArray<Problem.Token> =>
+  Array.filter(tokens, token => !Problem.Token.guards.Table(token))
+
+/** A table question: its words, then the table, then the answer box beneath. */
+const tableBodyView = (
+  tokens: ReadonlyArray<Problem.Token>,
+  rows: ReadonlyArray<ReadonlyArray<Problem.Cell>>,
+  number: Html,
+  entry: Html,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.div(
+    [h.Class('flex flex-col gap-3')],
+    [
+      h.div(
+        [h.Class('flex items-baseline gap-3 print:gap-2')],
+        [
+          number,
+          h.p(
+            [
+              h.Class(
+                'text-lg leading-relaxed text-ink text-pretty print:text-base',
+              ),
+            ],
+            proseView(wordsOf(tokens), h),
+          ),
+        ],
+      ),
+      h.div([h.Class('ml-9 print:ml-8')], [tableView(rows, blankView(h), h)]),
+      h.div(
+        [h.Class('ml-9 font-display text-2xl print:ml-8 print:text-xl')],
+        [entry],
+      ),
+    ],
+  )
+
 const questionView = (
   ready: ReadySheet,
   problem: Problem.Problem,
@@ -666,47 +707,60 @@ const questionView = (
   const entry = answerEntryView(problem, question, parts, h)
 
   // NOTE: a word problem reads as a paragraph that wraps, with its answer on
-  // a line of its own; anything else is one line of tokens.
-  const body = Problem.isProse(problem.tokens)
-    ? h.div(
-        [h.Class('flex flex-col gap-3')],
-        [
-          h.div(
-            [h.Class('flex items-baseline gap-3 print:gap-2')],
-            [
-              number,
-              h.p(
-                [
-                  h.Class(
-                    'text-lg leading-relaxed text-ink text-pretty print:text-base',
-                  ),
-                ],
-                proseView(problem.tokens, h),
-              ),
-            ],
-          ),
-          h.div(
-            [h.Class('ml-9 font-display text-2xl print:ml-8 print:text-xl')],
-            [entry],
-          ),
-        ],
-      )
-    : h.div(
-        [
-          h.Class(
-            'flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-2xl font-medium print:gap-x-2 print:text-xl',
-          ),
-        ],
-        [
-          number,
-          ...Problem.withAnswer(
-            problem.tokens,
-            token => tokenView(token, h),
-            h.span([h.Class('text-muted')], ['=']),
-            [entry],
-          ),
-        ],
-      )
+  // a line of its own; a table question puts its table between the two;
+  // anything else is one line of tokens.
+  const body = Option.match(
+    Array.findFirst(problem.tokens, Problem.Token.guards.Table),
+    {
+      onSome: ({ rows }) =>
+        tableBodyView(problem.tokens, rows, number, entry, h),
+      onNone: () =>
+        Problem.isProse(problem.tokens)
+          ? h.div(
+              [h.Class('flex flex-col gap-3')],
+              [
+                h.div(
+                  [h.Class('flex items-baseline gap-3 print:gap-2')],
+                  [
+                    number,
+                    h.p(
+                      [
+                        h.Class(
+                          'text-lg leading-relaxed text-ink text-pretty print:text-base',
+                        ),
+                      ],
+                      proseView(problem.tokens, h),
+                    ),
+                  ],
+                ),
+                h.div(
+                  [
+                    h.Class(
+                      'ml-9 font-display text-2xl print:ml-8 print:text-xl',
+                    ),
+                  ],
+                  [entry],
+                ),
+              ],
+            )
+          : h.div(
+              [
+                h.Class(
+                  'flex flex-wrap items-center gap-x-3 gap-y-2 font-display text-2xl font-medium print:gap-x-2 print:text-xl',
+                ),
+              ],
+              [
+                number,
+                ...Problem.withAnswer(
+                  problem.tokens,
+                  token => tokenView(token, h),
+                  h.span([h.Class('text-muted')], ['=']),
+                  [entry],
+                ),
+              ],
+            ),
+    },
+  )
 
   return h.keyed('li')(
     Problem.questionText(problem),
@@ -1078,6 +1132,90 @@ const headingView = (
   )
 }
 
+/** One question in the answer key. A table question shows its table with the
+ *  answer in the missing cell; a word problem shows its answer beneath its
+ *  words; anything else shows its answer after the question. */
+const answerKeyItemView = (
+  problem: Problem.Problem,
+  question: number,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const answerTokens = Problem.answerTokens(problem.answer)
+  const number = h.span(
+    [h.Class('w-7 shrink-0 font-sans text-sm text-muted')],
+    [`${question + 1}.`],
+  )
+  return Option.match(
+    Array.findFirst(problem.tokens, Problem.Token.guards.Table),
+    {
+      onSome: ({ rows }) =>
+        h.keyed('li')(
+          Problem.questionText(problem),
+          [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
+          [
+            number,
+            h.div(
+              [h.Class('flex flex-col gap-2')],
+              [
+                h.p(
+                  [h.Class('text-sm leading-snug text-muted')],
+                  proseView(wordsOf(problem.tokens), h),
+                ),
+                tableView(
+                  rows,
+                  h.span(
+                    [h.Class('font-semibold text-ink')],
+                    tokensView(answerTokens, h),
+                  ),
+                  h,
+                ),
+              ],
+            ),
+          ],
+        ),
+      onNone: () =>
+        Problem.isProse(problem.tokens)
+          ? h.keyed('li')(
+              Problem.questionText(problem),
+              [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
+              [
+                number,
+                h.div(
+                  [h.Class('flex flex-col gap-1')],
+                  [
+                    h.p(
+                      [h.Class('text-sm leading-snug text-muted')],
+                      proseView(problem.tokens, h),
+                    ),
+                    h.p(
+                      [h.Class('font-display text-lg font-medium')],
+                      proseView([Problem.text('Answer:'), ...answerTokens], h),
+                    ),
+                  ],
+                ),
+              ],
+            )
+          : h.keyed('li')(
+              Problem.questionText(problem),
+              [
+                h.Class(
+                  'flex min-h-12 items-center gap-2.5 font-display text-lg font-medium',
+                ),
+              ],
+              [
+                number,
+                ...Problem.withAnswer(
+                  problem.tokens,
+                  token => tokenView(token, h),
+                  h.span([h.Class('text-muted')], ['=']),
+                  tokensView(answerTokens, h),
+                ),
+              ],
+            ),
+    },
+  )
+}
+
 const answerKeyView = (
   model: Model,
   topic: Topic,
@@ -1108,53 +1246,9 @@ const answerKeyView = (
             'mt-4 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-8 gap-y-3 print:grid-cols-2',
           ),
         ],
-        ready.problems.map((problem, question) => {
-          const answerTokens = Problem.answerTokens(problem.answer)
-          const number = h.span(
-            [h.Class('w-7 shrink-0 font-sans text-sm text-muted')],
-            [`${question + 1}.`],
-          )
-          if (Problem.isProse(problem.tokens)) {
-            return h.keyed('li')(
-              Problem.questionText(problem),
-              [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
-              [
-                number,
-                h.div(
-                  [h.Class('flex flex-col gap-1')],
-                  [
-                    h.p(
-                      [h.Class('text-sm leading-snug text-muted')],
-                      proseView(problem.tokens, h),
-                    ),
-                    h.p(
-                      [h.Class('font-display text-lg font-medium')],
-                      proseView([Problem.text('Answer:'), ...answerTokens], h),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          }
-          const answer = tokensView(answerTokens, h)
-          return h.keyed('li')(
-            Problem.questionText(problem),
-            [
-              h.Class(
-                'flex min-h-12 items-center gap-2.5 font-display text-lg font-medium',
-              ),
-            ],
-            [
-              number,
-              ...Problem.withAnswer(
-                problem.tokens,
-                token => tokenView(token, h),
-                h.span([h.Class('text-muted')], ['=']),
-                answer,
-              ),
-            ],
-          )
-        }),
+        ready.problems.map((problem, question) =>
+          answerKeyItemView(problem, question, h),
+        ),
       ),
       h.p(
         [h.Class('mt-4 text-right text-xs text-muted')],

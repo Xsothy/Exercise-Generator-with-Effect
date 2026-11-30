@@ -130,6 +130,63 @@ const subscriptView = <Message>(
     h,
   )
 
+/** The empty slot a question's answer goes in, drawn as a ring. */
+export const blankView = <Message>(h: HtmlBuilder<Message>): Html =>
+  h.span([
+    h.Class(
+      'inline-block size-8 rounded-full border-2 border-accent bg-surface',
+    ),
+  ])
+
+const cellClass = 'min-w-11 border border-line px-2.5 py-1 text-center'
+
+/** One cell of a table. The first cell of a row labels it, such as `y`; a
+ *  blank cell is drawn as `blank`. */
+const cellView = <Message>(
+  value: Problem.Cell,
+  column: number,
+  blank: Html,
+  h: HtmlBuilder<Message>,
+): Html =>
+  Problem.Cell.match<Html>(value, {
+    Value: ({ text }) =>
+      column === 0
+        ? h.th(
+            [h.Class('pr-3 text-left font-normal text-muted'), h.Scope('row')],
+            notationView(text, h),
+          )
+        : h.td([h.Class(cellClass)], notationView(text, h)),
+    Blank: () => h.td([h.Class(cellClass)], [blank]),
+  })
+
+/** A grid of cells, such as a function table. It scrolls sideways rather than
+ *  widening the page, and never breaks across a printed page. */
+export const tableView = <Message>(
+  rows: ReadonlyArray<ReadonlyArray<Problem.Cell>>,
+  blank: Html,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.div(
+    [h.Class('max-w-full overflow-x-auto print:overflow-visible')],
+    [
+      h.table(
+        [
+          h.Class(
+            'border-collapse font-display text-base text-ink sm:text-lg print:text-base',
+          ),
+        ],
+        Array.map(rows, row =>
+          h.tr(
+            [h.Class('break-inside-avoid')],
+            Array.map(row, (value, column) =>
+              cellView(value, column, blank, h),
+            ),
+          ),
+        ),
+      ),
+    ],
+  )
+
 export const tokenView = <Message>(
   token: Problem.Token,
   h: HtmlBuilder<Message>,
@@ -145,12 +202,8 @@ export const tokenView = <Message>(
         ? h.span([], [minusView(h), text.slice(1)])
         : h.span([], [text]),
     Op: ({ symbol }) => h.span([h.Class('text-muted')], [symbol]),
-    Blank: () =>
-      h.span([
-        h.Class(
-          'inline-block size-8 rounded-full border-2 border-accent bg-surface',
-        ),
-      ]),
+    Blank: () => blankView(h),
+    Table: ({ rows }) => tableView(rows, blankView(h), h),
     Frac: ({ maybeWhole, n, d }) => {
       // NOTE: a negative fraction carries its sign on the whole part, or on
       // the numerator when there is none; it is drawn once, in front.
@@ -194,6 +247,7 @@ export const proseView = <Message>(
       Root: () => tokenView(token, h),
       Frac: () => tokenView(token, h),
       Blank: () => tokenView(token, h),
+      Table: () => tokenView(token, h),
     }),
   ])
 

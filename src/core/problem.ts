@@ -6,10 +6,13 @@ import type * as Rational from './rational'
 import { Token, tokenText, tokensText } from './token'
 
 export {
+  Cell,
   MINUS,
   ROOT_SIGNS,
   Token,
   blank,
+  blankCell,
+  cell,
   frac,
   isProse,
   isSpacedFromPrevious,
@@ -21,6 +24,7 @@ export {
   prose,
   root,
   subscript,
+  table,
   text,
   tokenText,
   tokensText,

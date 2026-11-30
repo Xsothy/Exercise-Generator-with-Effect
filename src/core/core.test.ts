@@ -122,7 +122,21 @@ describe('Catalog', () => {
       strands.at(-1)?.subStrands.map(subStrand => subStrand.title),
     ).toStrictEqual(['Mechanics'])
     expect(strands[0]).toMatchObject({ readyCount: 16 })
-    expect(strands[1]).toMatchObject({ readyCount: 0 })
+    expect(strands[1]).toMatchObject({ readyCount: 1 })
+  })
+
+  test('lists the function table among the linear graphs, and not as coming soon', () => {
+    expect(
+      readyIds(
+        subStrandOf('Algebra and functions', 'Coordinates and linear graphs'),
+      ),
+    ).toStrictEqual(['function-table'])
+    expect(comingSoonTitles(Catalog.library)).not.toContain(
+      'Tables of values for linear functions',
+    )
+    expect(readyIds(Catalog.searchLibrary('function table'))).toStrictEqual([
+      'function-table',
+    ])
   })
 
   test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
@@ -303,6 +317,22 @@ describe('Problem', () => {
     ).toBe(
       'A recipe uses 3/4 cup of flour per cake, and Mia bakes 3. How much flour is that?',
     )
+  })
+
+  test('reads every cell of a table, so tables that differ never read the same', () => {
+    const tableWith = (middle: number, blankColumn: number) =>
+      Problem.table([
+        [Problem.cell('x'), Problem.cell(1), Problem.cell(2)],
+        blankColumn === 1
+          ? [Problem.cell('y'), Problem.blankCell, Problem.cell(middle)]
+          : [Problem.cell('y'), Problem.cell(middle), Problem.blankCell],
+      ])
+    const readOf = (token: Problem.Token) => Problem.tokenText(token)
+
+    expect(readOf(tableWith(5, 2))).toContain('5')
+    expect(readOf(tableWith(5, 2))).toContain('1')
+    expect(readOf(tableWith(5, 2))).not.toBe(readOf(tableWith(6, 2)))
+    expect(readOf(tableWith(5, 2))).not.toBe(readOf(tableWith(5, 1)))
   })
 
   test('writes negative numbers with a minus sign, not a hyphen', () => {

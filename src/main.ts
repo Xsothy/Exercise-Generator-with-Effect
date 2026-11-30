@@ -15,7 +15,13 @@ import {
   urlToAppRoute,
   worksheetRouter,
 } from './route'
-import { iconView, proseView, tokensView } from './view/math'
+import {
+  blankView,
+  iconView,
+  proseView,
+  tableView,
+  tokensView,
+} from './view/math'
 
 export { AppRoute } from './route'
 
@@ -238,7 +244,21 @@ const firstLevelUrl = (topic: Topic): string =>
     seed: Option.none(),
   })
 
-const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
+const tableSamplePreviewView = (
+  rows: ReadonlyArray<ReadonlyArray<Problem.Cell>>,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.div(
+    [
+      h.AriaHidden(true),
+      h.Class(
+        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-4',
+      ),
+    ],
+    [tableView(rows, blankView(h), h)],
+  )
+
+const textSamplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
   if (Problem.isProse(topic.sample)) {
     return h.div(
       [
@@ -278,6 +298,12 @@ const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
     ],
   )
 }
+
+const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html =>
+  Option.match(Array.findFirst(topic.sample, Problem.Token.guards.Table), {
+    onSome: ({ rows }) => tableSamplePreviewView(rows, h),
+    onNone: () => textSamplePreviewView(topic, h),
+  })
 
 const topicCardView = (topic: Topic, h: HtmlBuilder<Message>): Html =>
   h.keyed('li')(

@@ -147,38 +147,65 @@ describe('word problem worksheet', () => {
   })
 })
 
-describe('inline notation', () => {
-  const sheetOf = (level: number) => {
-    const notationSpec: Catalog.WorksheetSpec = {
-      topicId: 'squares-cubes-roots',
-      level,
-      count: 1,
-      seed: 'demo01',
-    }
-    const notationProblems = Effect.runSync(
-      Catalog.generateWorksheet(notationSpec),
-    )
-    const [problem] = notationProblems
-    if (problem === undefined) {
-      throw new Error('Expected a question')
-    }
-    return {
-      problem,
-      model: Model.make({
-        sheet: Sheet.Ready({
-          spec: notationSpec,
-          problems: notationProblems,
-          responses: notationProblems.map(() => ['']),
-          marking: 'Unmarked',
-        }),
-        answerKey: 'Hidden',
-        printedKey: 'Included',
-      }),
-    }
+/** A sheet with one question from the given topic and level. */
+const sheetOf = (topicId: string, level: number) => {
+  const singleSpec: Catalog.WorksheetSpec = {
+    topicId,
+    level,
+    count: 1,
+    seed: 'demo01',
   }
+  const singleProblems = Effect.runSync(Catalog.generateWorksheet(singleSpec))
+  const [problem] = singleProblems
+  if (problem === undefined) {
+    throw new Error('Expected a question')
+  }
+  return {
+    problem,
+    model: Model.make({
+      sheet: Sheet.Ready({
+        spec: singleSpec,
+        problems: singleProblems,
+        responses: singleProblems.map(() => ['']),
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    }),
+  }
+}
 
+describe('function tables', () => {
+  test('draws the table with its missing cell and the answer box beneath it', () => {
+    const { model } = sheetOf('function-table', 1)
+    scene(
+      { update, view },
+      given(model),
+      expect(role('table')).toExist(),
+      expect(label('Question 1: answer')).toExist(),
+    )
+  })
+
+  test('the answer key puts the answer into the missing cell', () => {
+    const { problem, model } = sheetOf('function-table', 4)
+    const answer = Problem.answerText(problem.answer)
+    scene(
+      { update, view },
+      given(model),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(role('region', { name: 'Answer key' }), role('table')),
+      ).toExist(),
+      expect(
+        within(role('region', { name: 'Answer key' }), text(answer)),
+      ).toExist(),
+    )
+  })
+})
+
+describe('inline notation', () => {
   test('raises a power above its base', () => {
-    const { problem, model } = sheetOf(1)
+    const { problem, model } = sheetOf('squares-cubes-roots', 1)
     const [token] = problem.tokens
     if (token?._tag !== 'Power') {
       throw new Error('Expected a power')
@@ -193,7 +220,7 @@ describe('inline notation', () => {
   })
 
   test('names a root for screen readers', () => {
-    const { problem, model } = sheetOf(2)
+    const { problem, model } = sheetOf('squares-cubes-roots', 2)
     const [token] = problem.tokens
     if (token?._tag !== 'Root') {
       throw new Error('Expected a root')
