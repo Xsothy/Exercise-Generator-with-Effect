@@ -15,7 +15,13 @@ import {
   urlToAppRoute,
   worksheetRouter,
 } from './route'
-import { iconView, proseView, tokensView } from './view/math'
+import {
+  blankView,
+  iconView,
+  proseView,
+  tableView,
+  tokensView,
+} from './view/math'
 
 export { AppRoute } from './route'
 
@@ -238,20 +244,21 @@ const firstLevelUrl = (topic: Topic): string =>
     seed: Option.none(),
   })
 
-const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
-  const diagrams = Array.filter(topic.sample, Problem.Token.guards.Diagram)
-  if (Array.isArrayNonEmpty(diagrams)) {
-    return h.div(
-      [
-        h.AriaHidden(true),
-        h.Class(
-          'graph-paper flex h-[104px] items-center justify-center border-b border-line px-6',
-        ),
-      ],
-      tokensView(diagrams, h),
-    )
-  }
+const tableSamplePreviewView = (
+  rows: ReadonlyArray<ReadonlyArray<Problem.Cell>>,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.div(
+    [
+      h.AriaHidden(true),
+      h.Class(
+        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-4',
+      ),
+    ],
+    [tableView(rows, blankView(h), h)],
+  )
 
+const textSamplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
   if (Problem.isProse(topic.sample)) {
     return h.div(
       [
@@ -289,6 +296,36 @@ const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
           ])
         : h.empty,
     ],
+  )
+}
+
+const diagramSamplePreviewView = (
+  diagrams: ReadonlyArray<Problem.Token>,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.div(
+    [
+      h.AriaHidden(true),
+      h.Class(
+        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-6',
+      ),
+    ],
+    tokensView(diagrams, h),
+  )
+
+/** A topic's sample on its library card: a table or diagram on its own, or
+ *  else the sample's words and tokens. */
+const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
+  const diagrams = Array.filter(topic.sample, Problem.Token.guards.Diagram)
+  if (Array.isArrayNonEmpty(diagrams)) {
+    return diagramSamplePreviewView(diagrams, h)
+  }
+  return Option.match(
+    Array.findFirst(topic.sample, Problem.Token.guards.Table),
+    {
+      onSome: ({ rows }) => tableSamplePreviewView(rows, h),
+      onNone: () => textSamplePreviewView(topic, h),
+    },
   )
 }
 

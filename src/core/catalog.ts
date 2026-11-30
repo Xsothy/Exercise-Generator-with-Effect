@@ -2,6 +2,7 @@ import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Arithmetic from './exercises/arithmetic'
 import * as Fraction from './exercises/fraction'
+import * as FunctionTables from './exercises/function-tables'
 import * as NumberLine from './exercises/number-line'
 import * as Powers from './exercises/powers'
 import * as RoundedRoots from './exercises/rounded-roots'
@@ -24,6 +25,7 @@ export const topics: ReadonlyArray<Topic> = [
   ...Powers.topics,
   ...RoundedRoots.topics,
   ...Time.topics,
+  ...FunctionTables.topics,
 ]
 
 export const findTopic = (id: string): Option.Option<Topic> =>

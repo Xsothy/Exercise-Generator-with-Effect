@@ -145,6 +145,20 @@ describe('Catalog', () => {
     })
   })
 
+  test('lists the function table among the linear graphs, and not as coming soon', () => {
+    expect(
+      readyIds(
+        subStrandOf('Algebra and functions', 'Coordinates and linear graphs'),
+      ),
+    ).toStrictEqual(['function-table'])
+    expect(comingSoonTitles(Catalog.library)).not.toContain(
+      'Tables of values for linear functions',
+    )
+    expect(readyIds(Catalog.searchLibrary('function table'))).toStrictEqual([
+      'function-table',
+    ])
+  })
+
   test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
     const fractions = subStrandOf('Number', 'Fractions')
 
@@ -492,6 +506,22 @@ describe('Problem', () => {
       Problem.questionText(question(70)),
     )
     expect(Problem.isProse(question(30).tokens)).toBe(true)
+  })
+
+  test('reads every cell of a table, so tables that differ never read the same', () => {
+    const tableWith = (middle: number, blankColumn: number) =>
+      Problem.table([
+        [Problem.cell('x'), Problem.cell(1), Problem.cell(2)],
+        blankColumn === 1
+          ? [Problem.cell('y'), Problem.blankCell, Problem.cell(middle)]
+          : [Problem.cell('y'), Problem.cell(middle), Problem.blankCell],
+      ])
+    const readOf = (token: Problem.Token) => Problem.tokenText(token)
+
+    expect(readOf(tableWith(5, 2))).toContain('5')
+    expect(readOf(tableWith(5, 2))).toContain('1')
+    expect(readOf(tableWith(5, 2))).not.toBe(readOf(tableWith(6, 2)))
+    expect(readOf(tableWith(5, 2))).not.toBe(readOf(tableWith(5, 1)))
   })
 
   test('writes negative numbers with a minus sign, not a hyphen', () => {

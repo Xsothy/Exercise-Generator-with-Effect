@@ -1647,13 +1647,6 @@
   {
     "strand": "Algebra and functions",
     "subStrand": "Coordinates and linear graphs",
-    "title": "Tables of values for linear functions",
-    "description": "Complete a table of values for y = mx + c.",
-    "grades": "G6–G9"
-  },
-  {
-    "strand": "Algebra and functions",
-    "subStrand": "Coordinates and linear graphs",
     "title": "Plotting straight-line graphs",
     "description": "Draw the graph of a linear equation from a table or from its equation.",
     "grades": "G6–G9"

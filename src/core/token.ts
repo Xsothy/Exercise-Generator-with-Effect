@@ -6,6 +6,14 @@ import { signed } from './sign'
 
 export { MINUS, signed } from './sign'
 
+/** One cell of a `Table`: a value, such as `7` or `x`, or the empty cell whose
+ *  value the question asks for. */
+export const Cell = defineTaggedUnion({
+  Value: { text: Schema.String },
+  Blank: {},
+})
+export type Cell = typeof Cell.Type
+
 /** A piece of a question or answer that the view knows how to draw. `Blank` is
  *  the empty slot in a question that the answer is entered into, such as the
  *  gap between the two sides of a comparison. `Text` is prose, such as the
@@ -16,7 +24,10 @@ export { MINUS, signed } from './sign'
  *  in italics. `Root` with index 2 is a square root.
  *
  *  `Diagram` is a picture, such as a number line, drawn on a line of its own
- *  below the words before it. */
+ *  below the words before it.
+ *
+ *  `Table` is a grid of cells, such as a function table, with one row per
+ *  line of values. Its first cell in each row is the row's label. */
 export const Token = defineTaggedUnion({
   Text: { text: Schema.String },
   Var: { name: Schema.String },
@@ -32,6 +43,7 @@ export const Token = defineTaggedUnion({
   Op: { symbol: Schema.String },
   Blank: {},
   Diagram: { diagram: Diagram },
+  Table: { rows: Schema.Array(Schema.Array(Cell)) },
 })
 export type Token = typeof Token.Type
 
@@ -136,8 +148,35 @@ export const tokensText = (tokens: ReadonlyArray<Token>): string =>
 
 export const blank: Token = Token.Blank()
 
+/** A table cell holding a value, such as `7`, `−3` or `x`. */
+export const cell = (value: number | string): Cell =>
+  Cell.Value({ text: signed(value) })
+
+/** The empty cell of a table, whose value the answer gives. */
+export const blankCell: Cell = Cell.Blank()
+
+/** A grid of cells, such as a function table. */
+export const table = (rows: ReadonlyArray<ReadonlyArray<Cell>>): Token =>
+  Token.Table({ rows })
+
+const cellText = (value: Cell): string =>
+  Cell.match<string>(value, {
+    Value: ({ text: words }) => words,
+    Blank: () => '__',
+  })
+
+/** Every cell of a table, row by row, so two tables that differ in any cell
+ *  never read the same. */
+const tableText = (rows: ReadonlyArray<ReadonlyArray<Cell>>): string =>
+  pipe(
+    rows,
+    Array.map(row => pipe(row, Array.map(cellText), Array.join(' '))),
+    Array.join(' / '),
+  )
+
 export const tokenText = (token: Token): string =>
   Token.match<string>(token, {
+    Table: ({ rows }) => tableText(rows),
     Text: ({ text: words }) => words,
     Var: ({ name }) => name,
     Power: ({ base, exponent }) =>
