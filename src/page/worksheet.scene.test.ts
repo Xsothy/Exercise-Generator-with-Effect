@@ -100,6 +100,94 @@ describe('worksheet', () => {
       expect(role('button', { name: 'Hide answer key' })).toExist(),
     )
   })
+
+  test('print layout controls switch columns, work space, header, and print preview', () => {
+    scene(
+      { update, view },
+      given(ready),
+      click(role('button', { name: '1 column' })),
+      expect(role('button', { name: '1 column' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      click(role('button', { name: 'Roomy' })),
+      expect(role('button', { name: 'Roomy' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      click(role('button', { name: 'Preview print layout' })),
+      expect(text('Print layout preview')).toExist(),
+      expect(text('Name')).toExist(),
+      click(label('Show name & date header')),
+      expect(text('Name')).toBeAbsent(),
+      expect(role('button', { name: 'Exit print preview' })).toExist(),
+      click(role('button', { name: 'Back to interactive' })),
+      expect(text('Print layout preview')).toBeAbsent(),
+    )
+  })
+
+  test('focus mode steps through questions one at a time', () => {
+    scene(
+      { update, view },
+      given(ready),
+      click(role('button', { name: 'Focus' })),
+      expect(text('Question 1 of 4')).toExist(),
+      click(role('button', { name: 'Next question' })),
+      expect(text('Question 2 of 4')).toExist(),
+      click(role('button', { name: 'Question 4' })),
+      expect(text('Question 4 of 4')).toExist(),
+      click(role('button', { name: 'Sheet' })),
+      expect(text('Question 4 of 4')).toBeAbsent(),
+    )
+  })
+
+  test('retry missed keeps correct answers and clears wrong ones', () => {
+    scene(
+      { update, view },
+      given(ready),
+      type(label('Question 1: numerator'), `${first.n}`),
+      type(label('Question 1: denominator'), `${first.d}`),
+      type(label('Question 2: numerator'), '99'),
+      type(label('Question 2: denominator'), '100'),
+      click(role('button', { name: 'Check answers' })),
+      expect(role('button', { name: 'Retry missed' })).toExist(),
+      click(role('button', { name: 'Retry missed' })),
+      expect(label('Question 1: numerator')).toHaveValue(`${first.n}`),
+      expect(label('Question 1: denominator')).toHaveValue(`${first.d}`),
+      expect(label('Question 2: numerator')).toHaveValue(''),
+      expect(label('Question 2: denominator')).toHaveValue(''),
+    )
+  })
+
+  test('switches to LaTeX mode to inspect and toggle .tex and snippet output', () => {
+    scene(
+      { update, view },
+      given(ready),
+      click(role('button', { name: 'LaTeX' })),
+      expect(role('region', { name: 'LaTeX source' })).toExist(),
+      expect(text('\\documentclass[11pt]{article}', { exact: false })).toExist(),
+      expect(text('\\frac{', { exact: false })).toExist(),
+      click(role('button', { name: 'Questions only' })),
+      expect(text('\\documentclass[11pt]{article}', { exact: false })).toBeAbsent(),
+      expect(text('1. $', { exact: false })).toExist(),
+      click(role('button', { name: 'Sheet' })),
+      expect(role('region', { name: 'LaTeX source' })).toBeAbsent(),
+    )
+  })
+
+  test('toggles inline LaTeX syntax beneath interactive questions', () => {
+    scene(
+      { update, view },
+      given(ready),
+      expect(text('\\frac{', { exact: false })).toBeAbsent(),
+      click(role('button', { name: 'Show LaTeX syntax' })),
+      expect(role('button', { name: 'Show LaTeX syntax' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      expect(text('\\frac{', { exact: false })).toExist(),
+    )
+  })
 })
 
 describe('word problem worksheet', () => {

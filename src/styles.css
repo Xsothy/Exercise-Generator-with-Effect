@@ -1,36 +1,38 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-math: 'STIX Two Text', 'STIX Two Math', 'Cambria Math', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-ink: #16202e;
-  --color-muted: #55607a;
-  --color-line: #d9dee8;
-  --color-edge: #c3cad8;
-  --color-field: #6b7690;
-  --color-ground: #f3f5f9;
+  --color-ink: #151b26;
+  --color-muted: #566074;
+  --color-line: #e2dfd6;
+  --color-edge: #cbc6ba;
+  --color-field: #6e778b;
+  --color-ground: #f5f4ef;
   --color-surface: #ffffff;
   --color-on-accent: #ffffff;
-  --color-paper: #fafbfd;
-  --color-paper-line: #e6eaf2;
+  --color-paper: #faf9f5;
+  --color-paper-line: #eae7de;
 
-  --color-accent: #2747c7;
-  --color-accent-strong: #1b3396;
-  --color-accent-soft: #eef2ff;
+  --color-accent: #1d4099;
+  --color-accent-strong: #142f75;
+  --color-accent-soft: #edf1fa;
 
-  --color-good: #125e33;
-  --color-good-soft: #e4f3e9;
-  --color-good-edge: #9ccfae;
-  --color-good-bar: #1b7a43;
+  --color-good: #145b35;
+  --color-good-soft: #e7f4ec;
+  --color-good-edge: #98cca9;
+  --color-good-bar: #197a47;
 
-  --color-warn: #6e4300;
-  --color-warn-soft: #fff2cf;
-  --color-warn-edge: #e0a526;
+  --color-warn: #784805;
+  --color-warn-soft: #fef4d6;
+  --color-warn-edge: #dba029;
 
-  --color-bad: #9a1f18;
-  --color-bad-soft: #fbe9e7;
-  --color-bad-edge: #e2a19c;
+  --color-bad: #991f1b;
+  --color-bad-soft: #fbeae9;
+  --color-bad-edge: #e0a09b;
 }
 
 /* Dark mode follows the system setting. Print always stays light. */
@@ -38,33 +40,33 @@
   :root {
     color-scheme: dark;
 
-    --color-ink: #e6eaf2;
-    --color-muted: #a3adc2;
-    --color-line: #2a3346;
-    --color-edge: #3b465e;
-    --color-field: #7e8aa6;
-    --color-ground: #0f1420;
-    --color-surface: #171e2c;
-    --color-on-accent: #0f1420;
-    --color-paper: #141b28;
-    --color-paper-line: #222b3c;
+    --color-ink: #edeae2;
+    --color-muted: #a1a8b8;
+    --color-line: #272e3d;
+    --color-edge: #394256;
+    --color-field: #7d869c;
+    --color-ground: #0e121a;
+    --color-surface: #161c27;
+    --color-on-accent: #0e121a;
+    --color-paper: #121822;
+    --color-paper-line: #1f2736;
 
-    --color-accent: #8ea2ff;
-    --color-accent-strong: #b4c2ff;
-    --color-accent-soft: #1e2742;
+    --color-accent: #91abff;
+    --color-accent-strong: #b8c8ff;
+    --color-accent-soft: #1b2540;
 
-    --color-good: #7ddca0;
-    --color-good-soft: #13291d;
-    --color-good-edge: #2f6b47;
-    --color-good-bar: #3fae6b;
+    --color-good: #7ddca2;
+    --color-good-soft: #13281d;
+    --color-good-edge: #2f6946;
+    --color-good-bar: #3aae69;
 
-    --color-warn: #f2c260;
-    --color-warn-soft: #2e2410;
-    --color-warn-edge: #b98a1e;
+    --color-warn: #f1c363;
+    --color-warn-soft: #2c2210;
+    --color-warn-edge: #b7881f;
 
-    --color-bad: #ff9f97;
-    --color-bad-soft: #331816;
-    --color-bad-edge: #8c3a33;
+    --color-bad: #ffa19a;
+    --color-bad-soft: #311716;
+    --color-bad-edge: #8a3a34;
   }
 }
 
@@ -73,6 +75,17 @@ body {
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-math {
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+.font-math var {
+  font-style: italic;
+  font-weight: 400;
+  padding-right: 0.04em;
 }
 
 .graph-paper {
@@ -80,15 +93,66 @@ body {
   background-image:
     linear-gradient(var(--color-paper-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-paper-line) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.drafting-mat {
+  background-color: var(--color-ground);
+  background-image: radial-gradient(var(--color-edge) 0.9px, transparent 0.9px);
   background-size: 16px 16px;
+}
+
+/* Force crisp archival ink on white paper inside on-screen print preview sheets. */
+.print-sheet {
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-line: #d1d5db;
+  --color-edge: #9ca3af;
+  --color-field: #4b5563;
+  --color-ground: #ffffff;
+  --color-surface: #ffffff;
+  --color-paper: #ffffff;
+  --color-accent: #111827;
+  background: #ffffff;
+  color: #111827;
 }
 
 @media print {
   @page {
-    margin: 15mm;
+    size: auto;
+    margin: 14mm 15mm;
   }
 
+  :root {
+    color-scheme: light;
+    --color-ink: #111827;
+    --color-muted: #4b5563;
+    --color-line: #d1d5db;
+    --color-edge: #9ca3af;
+    --color-field: #4b5563;
+    --color-ground: #ffffff;
+    --color-surface: #ffffff;
+    --color-paper: #ffffff;
+    --color-accent: #111827;
+  }
+
+  html,
   body {
     background: #ffffff;
+    color: #111827;
+    print-color-adjust: exact;
+  }
+
+  .drafting-mat {
+    background: #ffffff;
+    background-image: none;
+  }
+
+  p,
+  li,
+  table,
+  svg {
+    orphans: 3;
+    widows: 3;
   }
 }

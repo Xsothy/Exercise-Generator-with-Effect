@@ -187,20 +187,22 @@ const logoView = (h: HtmlBuilder<Message>): Html =>
   h.a(
     [
       h.Href(libraryRouter()),
-      h.Class('flex min-h-11 items-center gap-2.5 text-ink'),
+      h.Class(
+        'flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+      ),
     ],
     [
       h.span(
         [
           h.AriaHidden(true),
           h.Class(
-            'flex size-8 items-center justify-center rounded-lg bg-accent font-display text-lg font-bold text-on-accent',
+            'flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-xl font-semibold text-on-accent',
           ),
         ],
         ['÷'],
       ),
       h.span(
-        [h.Class('font-display text-lg font-bold')],
+        [h.Class('font-display text-xl font-semibold tracking-tight')],
         ['Math Exercise Generator'],
       ),
     ],
@@ -210,7 +212,7 @@ const searchView = (searchText: string, h: HtmlBuilder<Message>): Html =>
   h.search(
     [
       h.Class(
-        'ml-auto flex h-11 max-w-[480px] flex-[1_1_280px] items-center gap-2 rounded-[10px] border border-edge bg-ground px-3 text-muted focus-within:border-accent',
+        'ml-auto flex h-11 max-w-[420px] flex-[1_1_240px] items-center gap-2.5 rounded-xl border border-edge bg-ground px-3.5 text-muted transition-colors duration-150 focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/15',
       ),
     ],
     [
@@ -223,35 +225,62 @@ const searchView = (searchText: string, h: HtmlBuilder<Message>): Html =>
         h.Placeholder('Search topics, e.g. mixed numbers'),
         h.Autocomplete('off'),
         h.OnInput(value => Message.UpdatedSearchText({ value })),
-        h.Class('min-w-0 flex-1 bg-transparent text-ink outline-none'),
+        h.Class(
+          'min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted/75 outline-none',
+        ),
       ]),
+      searchText.trim() !== ''
+        ? h.button(
+            [
+              h.Type('button'),
+              h.AriaLabel('Clear search'),
+              h.OnClick(Message.UpdatedSearchText({ value: '' })),
+              h.Class(
+                'flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-line/60 hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-accent',
+              ),
+            ],
+            [iconView('cross', h)],
+          )
+        : h.empty,
     ],
   )
 
 const headerView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.header(
-    [h.Class('border-b border-line bg-surface print:hidden')],
+    [
+      h.Class(
+        'sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm print:hidden',
+      ),
+    ],
     [
       h.div(
         [
           h.Class(
-            'mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8',
+            'mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3 sm:px-8',
           ),
         ],
         [
           logoView(h),
           model.route._tag === 'Library'
             ? searchView(model.searchText, h)
-            : h.empty,
+            : h.a(
+                [
+                  h.Href(libraryRouter()),
+                  h.Class(
+                    'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-muted transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  ),
+                ],
+                [iconView('chevronLeft', h), 'All topics'],
+              ),
         ],
       ),
     ],
   )
 
-const firstLevelUrl = (topic: Topic): string =>
+const levelUrl = (topic: Topic, level: number): string =>
   worksheetRouter({
     topicId: topic.id,
-    level: 1,
+    level,
     count: Option.none(),
     seed: Option.none(),
   })
@@ -264,7 +293,7 @@ const tableSamplePreviewView = (
     [
       h.AriaHidden(true),
       h.Class(
-        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-4',
+        'graph-paper flex h-[116px] items-center justify-center border-b border-line px-4',
       ),
     ],
     [tableView(rows, blankView(h), h)],
@@ -276,12 +305,12 @@ const textSamplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
       [
         h.AriaHidden(true),
         h.Class(
-          'graph-paper flex h-[104px] items-center border-b border-line px-4',
+          'graph-paper flex h-[116px] items-center border-b border-line px-4',
         ),
       ],
       [
         h.p(
-          [h.Class('line-clamp-3 text-[15px] leading-snug text-ink')],
+          [h.Class('line-clamp-3 text-[14px] leading-relaxed text-ink')],
           proseView(topic.sample, h),
         ),
       ],
@@ -294,12 +323,12 @@ const textSamplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
     [
       h.AriaHidden(true),
       h.Class(
-        'graph-paper flex h-[104px] items-center justify-center gap-2.5 border-b border-line font-display text-2xl font-medium',
+        'graph-paper flex h-[116px] items-center justify-center gap-2.5 border-b border-line font-math text-[28px] font-medium text-ink tabular-nums',
       ),
     ],
     [
       ...tokensView(topic.sample, h),
-      isSingleValue ? h.span([h.Class('text-muted')], ['=']) : h.empty,
+      isSingleValue ? h.span([h.Class('font-math text-muted')], ['=']) : h.empty,
       isSingleValue
         ? h.span([
             h.Class(
@@ -319,7 +348,7 @@ const diagramSamplePreviewView = (
     [
       h.AriaHidden(true),
       h.Class(
-        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-6',
+        'graph-paper flex h-[116px] items-center justify-center border-b border-line px-5',
       ),
     ],
     tokensView(diagrams, h),
@@ -346,37 +375,67 @@ const topicCardView = (topic: Topic, h: HtmlBuilder<Message>): Html =>
     topic.id,
     [h.Class('flex')],
     [
-      h.a(
+      h.article(
         [
-          h.Href(firstLevelUrl(topic)),
           h.Class(
-            'flex flex-1 flex-col overflow-hidden rounded-[14px] border border-line bg-surface text-ink hover:border-accent',
+            'group flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-sm',
           ),
         ],
         [
-          samplePreviewView(topic, h),
-          h.div(
-            [h.Class('flex flex-col gap-2.5 px-4 pt-3.5 pb-4')],
+          h.a(
             [
-              h.span([h.Class('font-semibold')], [topic.title]),
-              h.span(
+              h.Href(levelUrl(topic, 1)),
+              h.Class(
+                'flex flex-1 flex-col text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
+              ),
+            ],
+            [
+              samplePreviewView(topic, h),
+              h.div(
+                [h.Class('flex flex-1 flex-col gap-1 px-4 pt-3.5 pb-3')],
                 [
-                  h.Class(
-                    'flex items-center justify-between gap-2 text-[13px] text-muted',
-                  ),
-                ],
-                [
-                  `${topic.levels.length} levels`,
                   h.span(
-                    [h.AriaHidden(true), h.Class('inline-flex gap-1')],
-                    Array.makeBy(topic.levels.length, index => index + 1).map(
-                      level =>
-                        h.keyed('span')(`level-${level}`, [
-                          h.Class('h-1.5 w-3.5 rounded-full bg-accent'),
-                        ]),
-                    ),
+                    [
+                      h.Class(
+                        'font-display text-[17px] leading-snug font-semibold text-ink transition-colors duration-150 group-hover:text-accent',
+                      ),
+                    ],
+                    [topic.title],
+                  ),
+                  h.span(
+                    [h.Class('text-xs text-muted tabular-nums')],
+                    [
+                      `${topic.levels.length} ${topic.levels.length === 1 ? 'level' : 'levels'}`,
+                    ],
                   ),
                 ],
+              ),
+            ],
+          ),
+          h.div(
+            [
+              h.Class(
+                'flex items-center justify-between gap-2 border-t border-line/70 bg-paper/60 px-4 py-2',
+              ),
+            ],
+            [
+              h.span([h.Class('text-[11px] font-medium text-muted')], ['Jump to level']),
+              h.div(
+                [h.Class('flex items-center gap-1')],
+                Array.makeBy(topic.levels.length, index => index + 1).map(
+                  level =>
+                    h.keyed('a')(
+                      `level-${level}`,
+                      [
+                        h.Href(levelUrl(topic, level)),
+                        h.AriaLabel(`${topic.title}, level ${level}`),
+                        h.Class(
+                          'flex size-7 items-center justify-center rounded-md text-xs font-semibold text-muted tabular-nums transition-colors duration-150 hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
+                        ),
+                      ],
+                      [`${level}`],
+                    ),
+                ),
               ),
             ],
           ),
@@ -398,28 +457,32 @@ const comingSoonCardView = (
       h.div(
         [
           h.Class(
-            'flex flex-1 cursor-not-allowed flex-col gap-2 rounded-[14px] border border-dashed border-edge bg-ground px-4 pt-3.5 pb-4 text-muted',
+            'flex flex-1 cursor-not-allowed flex-col gap-2 rounded-xl border border-dashed border-edge bg-surface/50 p-4 text-muted',
           ),
         ],
         [
-          h.span([h.Class('font-semibold text-ink/70')], [topic.title]),
-          h.span([h.Class('line-clamp-2 text-[13px]')], [topic.description]),
           h.span(
             [
               h.Class(
-                'mt-auto flex items-center justify-between gap-2 pt-1 text-[13px]',
+                'font-display text-[16px] leading-snug font-semibold text-ink/75',
+              ),
+            ],
+            [topic.title],
+          ),
+          h.span(
+            [h.Class('line-clamp-2 text-[13px] leading-relaxed')],
+            [topic.description],
+          ),
+          h.span(
+            [
+              h.Class(
+                'mt-auto flex items-center gap-2 pt-2 text-xs text-muted tabular-nums',
               ),
             ],
             [
               topic.grades,
-              h.span(
-                [
-                  h.Class(
-                    'rounded-full border border-edge px-2 py-0.5 text-xs font-medium',
-                  ),
-                ],
-                ['Coming soon'],
-              ),
+              h.span([h.AriaHidden(true)], ['·']),
+              h.span([h.Class('font-medium')], ['Coming soon']),
             ],
           ),
         ],
@@ -442,14 +505,14 @@ const subStrandView = (
 ): Html =>
   h.keyed('div')(
     `${strand.title}/${subStrand.title}`,
-    [h.Class('flex flex-col gap-3')],
+    [h.Class('flex flex-col gap-3.5')],
     [
       h.h3(
-        [h.Class('text-xs font-semibold tracking-widest text-muted uppercase')],
+        [h.Class('text-sm font-semibold text-muted')],
         [subStrand.title],
       ),
       h.ul(
-        [h.Class('grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4')],
+        [h.Class('grid grid-cols-[repeat(auto-fill,minmax(248px,1fr))] gap-4')],
         Array.map(subStrand.items, item => libraryItemView(item, h)),
       ),
     ],
@@ -465,14 +528,21 @@ const strandView = (
 ): Html =>
   h.keyed('section')(
     strand.title,
-    [h.Class('flex flex-col gap-5')],
+    [h.Class('flex flex-col gap-6')],
     [
       h.div(
-        [h.Class('flex items-baseline gap-3 border-b-2 border-ink pb-2.5')],
         [
-          h.h2([h.Class('font-display text-[22px] font-bold')], [strand.title]),
+          h.Class(
+            'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-3',
+          ),
+        ],
+        [
+          h.h2(
+            [h.Class('font-display text-2xl font-semibold tracking-tight')],
+            [strand.title],
+          ),
           h.span(
-            [h.Class('text-muted')],
+            [h.Class('text-sm text-muted tabular-nums')],
             [
               model.comingSoon === 'Shown'
                 ? `${strand.readyCount} ready · ${strand.comingSoonCount} coming soon`
@@ -501,12 +571,19 @@ const strandFilterView = (
       h.AriaPressed(isSelected ? 'true' : 'false'),
       h.OnClick(Message.SelectedStrand({ maybeStrand })),
       h.Class(
-        `flex min-h-11 items-center justify-between gap-4 rounded-[10px] px-3 text-left cursor-pointer ${isSelected ? 'bg-accent font-semibold text-on-accent' : 'font-medium text-ink hover:bg-surface'}`,
+        `flex min-h-10 items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3.5 text-left text-sm transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isSelected ? 'bg-accent font-semibold text-on-accent' : 'font-medium text-ink hover:bg-surface'}`,
       ),
     ],
     [
-      h.span([], [label]),
-      h.span([h.Class(isSelected ? '' : 'text-muted')], [`${count}`]),
+      h.span([h.Class('truncate')], [label]),
+      h.span(
+        [
+          h.Class(
+            `shrink-0 font-mono text-xs tabular-nums ${isSelected ? 'text-on-accent/85' : 'text-muted'}`,
+          ),
+        ],
+        [`${count}`],
+      ),
     ],
   )
 
@@ -524,16 +601,18 @@ const categoriesView = (model: Model, h: HtmlBuilder<Message>): Html =>
   h.nav(
     [
       h.AriaLabel('Categories'),
-      h.Class('flex max-w-full flex-[1_1_220px] flex-col gap-1'),
+      h.Class(
+        'flex w-full flex-row flex-wrap gap-1.5 lg:sticky lg:top-22 lg:w-60 lg:shrink-0 lg:flex-col lg:gap-1',
+      ),
     ],
     [
       h.p(
         [
           h.Class(
-            'mb-2 text-xs font-semibold tracking-widest text-muted uppercase',
+            'hidden px-3.5 pb-1.5 text-xs font-semibold text-muted lg:block',
           ),
         ],
-        ['Categories'],
+        ['Curriculum strands'],
       ),
       strandFilterView(
         'All topics',
@@ -587,7 +666,7 @@ const comingSoonSwitchView = (model: Model, h: HtmlBuilder<Message>): Html => {
       h.AriaChecked(isShown),
       h.OnClick(Message.ClickedToggleComingSoon()),
       h.Class(
-        'mt-1 inline-flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-[10px] text-sm font-medium text-ink',
+        'inline-flex min-h-11 w-fit shrink-0 cursor-pointer items-center gap-3 whitespace-nowrap rounded-xl text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
       ),
     ],
     [
@@ -595,13 +674,13 @@ const comingSoonSwitchView = (model: Model, h: HtmlBuilder<Message>): Html => {
         [
           h.AriaHidden(true),
           h.Class(
-            `relative inline-flex h-6 w-11 shrink-0 rounded-full border-[1.5px] transition-colors ${isShown ? 'border-accent bg-accent' : 'border-edge bg-surface'}`,
+            `relative inline-flex h-6 w-11 shrink-0 rounded-full border-[1.5px] transition-colors duration-150 ${isShown ? 'border-accent bg-accent' : 'border-edge bg-surface'}`,
           ),
         ],
         [
           h.span([
             h.Class(
-              `absolute top-[2px] size-[17px] rounded-full transition-[left] ${isShown ? 'left-[21px] bg-on-accent' : 'left-[2px] bg-field'}`,
+              `absolute top-[2px] size-[17px] rounded-full transition-transform duration-150 ${isShown ? 'translate-x-[21px] bg-on-accent' : 'translate-x-[2px] bg-field'}`,
             ),
           ]),
         ],
@@ -611,29 +690,68 @@ const comingSoonSwitchView = (model: Model, h: HtmlBuilder<Message>): Html => {
   )
 }
 
-const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
-  h.div(
+const catalogStats = (): Readonly<{ topics: number; levels: number }> =>
+  Array.reduce(Catalog.library, { topics: 0, levels: 0 }, (acc, item) =>
+    item._tag === 'Ready'
+      ? {
+          topics: acc.topics + 1,
+          levels: acc.levels + item.topic.levels.length,
+        }
+      : acc,
+  )
+
+const libraryView = (model: Model, h: HtmlBuilder<Message>): Html => {
+  const stats = catalogStats()
+
+  return h.div(
     [
       h.Class(
-        'mx-auto flex max-w-[1280px] flex-wrap items-start gap-8 px-4 py-6 sm:px-8 sm:py-8',
+        'mx-auto flex max-w-[1320px] flex-col gap-8 px-4 py-7 sm:px-8 sm:py-10 lg:flex-row lg:items-start lg:gap-10',
       ),
     ],
     [
       categoriesView(model, h),
       h.main(
-        [h.Class('flex min-w-0 flex-[999_1_560px] flex-col gap-9')],
+        [h.Class('flex min-w-0 flex-1 flex-col gap-10')],
         [
-          h.div(
-            [h.Class('flex flex-col gap-2')],
+          h.section(
             [
-              h.h1(
-                [h.Class('font-display text-[34px] leading-tight font-bold')],
-                ['Pick what to practise'],
+              h.Class(
+                'flex flex-col gap-5 border-b border-line pb-7 sm:flex-row sm:items-end sm:justify-between',
               ),
-              h.p(
-                [h.Class('max-w-[620px] text-base text-muted')],
+            ],
+            [
+              h.div(
+                [h.Class('flex max-w-[640px] flex-col gap-2.5')],
                 [
-                  'Every topic has levels from first steps to stretch. Choose one to print a worksheet or to answer on screen and have it marked.',
+                  h.h1(
+                    [
+                      h.Class(
+                        'font-display text-[36px] leading-[1.12] font-semibold tracking-tight text-balance sm:text-[42px]',
+                      ),
+                    ],
+                    ['Pick what to practise'],
+                  ),
+                  h.p(
+                    [h.Class('text-base leading-relaxed text-muted')],
+                    [
+                      'Every topic has levels from first steps to stretch. Choose a card to print a worksheet, practise in focus mode, export LaTeX, or answer on screen and check your work.',
+                    ],
+                  ),
+                  h.p(
+                    [
+                      h.Class(
+                        'flex flex-wrap items-center gap-2 pt-1 text-xs font-medium text-muted tabular-nums',
+                      ),
+                    ],
+                    [
+                      `${stats.topics} topics ready`,
+                      h.span([h.AriaHidden(true)], ['·']),
+                      `${stats.levels} graded levels`,
+                      h.span([h.AriaHidden(true)], ['·']),
+                      'Seeded shareable links',
+                    ],
+                  ),
                 ],
               ),
               comingSoonSwitchView(model, h),
@@ -641,9 +759,28 @@ const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
           ),
           ...Array.match(visibleStrands(model), {
             onEmpty: () => [
-              h.p(
-                [h.Class('text-muted'), h.AriaLive('polite')],
-                [emptyLibraryText(model)],
+              h.div(
+                [
+                  h.Class(
+                    'flex flex-col items-start gap-3 rounded-xl border border-line bg-surface px-6 py-7',
+                  ),
+                  h.AriaLive('polite'),
+                ],
+                [
+                  h.p([h.Class('text-base text-muted')], [emptyLibraryText(model)]),
+                  model.searchText.trim() !== ''
+                    ? h.button(
+                        [
+                          h.Type('button'),
+                          h.OnClick(Message.UpdatedSearchText({ value: '' })),
+                          h.Class(
+                            'text-sm font-semibold text-accent hover:underline cursor-pointer',
+                          ),
+                        ],
+                        ['Reset search'],
+                      )
+                    : h.empty,
+                ],
               ),
             ],
             onNonEmpty: strands =>
@@ -653,6 +790,7 @@ const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
       ),
     ],
   )
+}
 
 const notFoundView = (path: string, h: HtmlBuilder<Message>): Html =>
   h.main(

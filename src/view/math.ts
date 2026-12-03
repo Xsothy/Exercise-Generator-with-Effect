@@ -4,7 +4,7 @@ import type { Html, HtmlBuilder } from 'foldkit/html'
 import { Problem } from '../core'
 import { diagramView } from './diagram'
 
-/** A numerator stacked over a denominator, the way a fraction is handwritten.
+/** A numerator stacked over a denominator, typeset with TeX fraction proportions.
  *  Takes ready-made halves so answer boxes can sit in the same layout. */
 export const stackedView = <Message>(
   numerator: Html | string,
@@ -12,11 +12,15 @@ export const stackedView = <Message>(
   h: HtmlBuilder<Message>,
 ): Html =>
   h.span(
-    [h.Class('inline-flex flex-col items-center gap-0.5 leading-tight')],
     [
-      h.span([h.Class('px-1')], [numerator]),
-      h.span([h.Class('self-stretch border-t-2 border-current')]),
-      h.span([h.Class('px-1')], [denominator]),
+      h.Class(
+        'inline-flex flex-col items-center justify-center align-middle font-math leading-tight',
+      ),
+    ],
+    [
+      h.span([h.Class('px-1 pb-[0.12em] leading-none')], [numerator]),
+      h.span([h.Class('self-stretch border-t-[1.5px] border-current')]),
+      h.span([h.Class('px-1 pt-[0.14em] leading-none')], [denominator]),
     ],
   )
 
@@ -34,9 +38,9 @@ const fractionLabel = (
 /** The minus of a negative number, in ink and set tight against the number,
  *  so it can be told apart from a subtraction sign, which is muted and spaced. */
 const minusView = <Message>(h: HtmlBuilder<Message>): Html =>
-  h.span([h.Class('font-semibold')], [Problem.MINUS])
+  h.span([h.Class('font-math font-medium')], [Problem.MINUS])
 
-/** Short notation text with its letters, which are variables, in italics.
+/** Short notation text with its letters, which are variables, in TeX math italics.
  *  Digits, signs and Greek constants such as π stay upright. */
 const notationView = <Message>(
   text: string,
@@ -49,7 +53,9 @@ const notationView = <Message>(
       if (part === Problem.MINUS) {
         return minusView(h)
       }
-      return /^[A-Za-z]+$/.test(part) ? h.var([], [part]) : part
+      return /^[A-Za-z]+$/.test(part)
+        ? h.var([h.Class('italic pr-[0.04em]')], [part])
+        : part
     }),
   )
 
@@ -62,8 +68,26 @@ const ROOT_NAMES: Readonly<Record<number, string>> = {
 const rootLabel = (index: number, radicand: string): string =>
   `${ROOT_NAMES[index] ?? `root ${index}`} of ${radicand}`
 
-/** A root sign with a bar over everything under it, and its index raised in
- *  front where the sign does not already show it. */
+/** A crisp TeX radical surd drawn in currentColor so its top tip joins the
+ *  vinculum bar seamlessly across light mode, dark mode, and print. */
+const radicalSurdView = <Message>(h: HtmlBuilder<Message>): Html =>
+  h.svg(
+    [
+      h.Class('h-[1.24em] w-[0.66em] shrink-0 self-stretch overflow-visible'),
+      h.ViewBox('0 0 13 24'),
+      h.Fill('none'),
+      h.Stroke('currentColor'),
+      h.StrokeWidth('1.6'),
+      h.Attribute('stroke-linecap', 'round'),
+      h.Attribute('stroke-linejoin', 'round'),
+      h.Attribute('preserveAspectRatio', 'none'),
+      h.AriaHidden(true),
+    ],
+    [h.path([h.D('M 0.6 14 L 3.1 12.2 L 6.3 22.3 L 12.6 1.1')])],
+  )
+
+/** A TeX-style radical sign with a vinculum overbar over the radicand and an
+ *  optional index nestled in the radical hook when index > 2. */
 const rootView = <Message>(
   index: number,
   radicand: string,
@@ -71,17 +95,30 @@ const rootView = <Message>(
 ): Html =>
   h.span(
     [
-      h.Class('inline-flex items-baseline whitespace-nowrap'),
+      h.Class(
+        'inline-flex items-stretch align-baseline whitespace-nowrap font-math',
+      ),
       h.Role('img'),
       h.AriaLabel(rootLabel(index, radicand)),
     ],
     [
-      Problem.ROOT_SIGNS[index] === undefined
-        ? h.sup([h.Class('mr-[-0.35em] text-[0.55em]')], [`${index}`])
+      index > 2
+        ? h.sup(
+            [
+              h.Class(
+                'mr-[-0.34em] self-start pt-[0.22em] text-[0.55em] leading-none font-normal',
+              ),
+            ],
+            [`${index}`],
+          )
         : h.empty,
-      h.span([], [Problem.ROOT_SIGNS[index] ?? '√']),
+      radicalSurdView(h),
       h.span(
-        [h.Class('border-t-[1.5px] border-current px-0.5')],
+        [
+          h.Class(
+            'inline-flex items-baseline border-t-[1.5px] border-current pl-0.5 pr-1 pt-[0.04em]',
+          ),
+        ],
         notationView(radicand, h),
       ),
     ],
@@ -92,7 +129,10 @@ const attachedView = <Message>(
   part: Html,
   h: HtmlBuilder<Message>,
 ): Html =>
-  h.span([h.Class('whitespace-nowrap')], [...notationView(base, h), part])
+  h.span(
+    [h.Class('whitespace-nowrap font-math')],
+    [...notationView(base, h), part],
+  )
 
 const POWER_NAMES: Readonly<Record<string, string>> = {
   '2': 'squared',
@@ -114,7 +154,10 @@ const powerView = <Message>(
     [
       attachedView(
         base,
-        h.sup([h.Class('text-[0.6em]')], notationView(exponent, h)),
+        h.sup(
+          [h.Class('ml-[0.04em] text-[0.64em] leading-none')],
+          notationView(exponent, h),
+        ),
         h,
       ),
     ],
@@ -127,7 +170,10 @@ const subscriptView = <Message>(
 ): Html =>
   attachedView(
     base,
-    h.sub([h.Class('text-[0.6em]')], notationView(subscript, h)),
+    h.sub(
+      [h.Class('ml-[0.04em] text-[0.64em] leading-none')],
+      notationView(subscript, h),
+    ),
     h,
   )
 
@@ -135,11 +181,12 @@ const subscriptView = <Message>(
 export const blankView = <Message>(h: HtmlBuilder<Message>): Html =>
   h.span([
     h.Class(
-      'inline-block size-8 rounded-full border-2 border-accent bg-surface',
+      'inline-block size-7 rounded-full border-2 border-accent bg-surface align-middle print:size-6 print:border-[1.5px] print:border-ink',
     ),
   ])
 
-const cellClass = 'min-w-11 border border-line px-2.5 py-1 text-center'
+const cellClass =
+  'min-w-11 border border-line px-2.5 py-1.5 text-center font-math tabular-nums print:border-edge print:px-2 print:py-1'
 
 /** One cell of a table. The first cell of a row labels it, such as `y`; a
  *  blank cell is drawn as `blank`. */
@@ -153,7 +200,12 @@ const cellView = <Message>(
     Value: ({ text }) =>
       column === 0
         ? h.th(
-            [h.Class('pr-3 text-left font-normal text-muted'), h.Scope('row')],
+            [
+              h.Class(
+                'pr-3 text-left font-math font-medium text-muted print:pr-2.5 print:text-ink',
+              ),
+              h.Scope('row'),
+            ],
             notationView(text, h),
           )
         : h.td([h.Class(cellClass)], notationView(text, h)),
@@ -173,7 +225,7 @@ export const tableView = <Message>(
       h.table(
         [
           h.Class(
-            'border-collapse font-display text-base text-ink sm:text-lg print:text-base',
+            'border-collapse font-math text-lg font-medium text-ink tabular-nums sm:text-xl print:text-[16px]',
           ),
         ],
         Array.map(rows, row =>
@@ -194,15 +246,18 @@ export const tokenView = <Message>(
 ): Html =>
   Problem.Token.match<Html>(token, {
     Text: ({ text }) => h.span([], [text]),
-    Var: ({ name }) => h.span([], notationView(name, h)),
+    Var: ({ name }) => h.span([h.Class('font-math')], notationView(name, h)),
     Power: ({ base, exponent }) => powerView(base, exponent, h),
     Subscript: ({ base, subscript }) => subscriptView(base, subscript, h),
     Root: ({ index, radicand }) => rootView(index, radicand, h),
     Num: ({ text }) =>
       text.startsWith(Problem.MINUS)
-        ? h.span([], [minusView(h), text.slice(1)])
-        : h.span([], [text]),
-    Op: ({ symbol }) => h.span([h.Class('text-muted')], [symbol]),
+        ? h.span(
+            [h.Class('font-math tabular-nums')],
+            [minusView(h), text.slice(1)],
+          )
+        : h.span([h.Class('font-math tabular-nums')], [text]),
+    Op: ({ symbol }) => h.span([h.Class('font-math text-muted')], [symbol]),
     Blank: () => blankView(h),
     Diagram: ({ diagram }) => diagramView(diagram, h),
     Table: ({ rows }) => tableView(rows, blankView(h), h),
@@ -213,7 +268,9 @@ export const tokenView = <Message>(
       const absWhole = Option.map(maybeWhole, Math.abs)
       return h.span(
         [
-          h.Class('inline-flex items-center gap-1 align-middle'),
+          h.Class(
+            'inline-flex items-center gap-1 align-middle font-math tabular-nums',
+          ),
           h.Role('img'),
           h.AriaLabel(fractionLabel(isNegative, absWhole, Math.abs(n), d)),
         ],
@@ -263,15 +320,38 @@ export const tokensView = <Message>(
   h: HtmlBuilder<Message>,
 ): ReadonlyArray<Html> => Array.map(tokens, token => tokenView(token, h))
 
-type IconName = 'check' | 'cross' | 'alert' | 'print' | 'refresh' | 'search'
+type IconName =
+  | 'check'
+  | 'cross'
+  | 'alert'
+  | 'print'
+  | 'preview'
+  | 'refresh'
+  | 'search'
+  | 'link'
+  | 'chevronLeft'
+  | 'chevronRight'
+  | 'grid'
+  | 'focus'
+  | 'code'
+  | 'download'
 
 const ICON_PATHS: Readonly<Record<IconName, string>> = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   cross: 'M6 6l12 12M18 6L6 18',
   alert: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.5V13M12 16.5v.01',
   print: 'M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z',
+  preview:
+    'M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
   refresh: 'M20 11a8 8 0 10-2.3 5.7M20 5v6h-6',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-3.5-3.5',
+  link: 'M10 14a4.5 4.5 0 006.4 0l2.1-2.1a4.5 4.5 0 00-6.4-6.4L10.8 6.8M14 10a4.5 4.5 0 00-6.4 0l-2.1 2.1a4.5 4.5 0 006.4 6.4l1.3-1.3',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  focus: 'M4 7a3 3 0 013-3h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3zM8 12h8',
+  code: 'M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12',
+  download: 'M12 4v11M8 11l4 4 4-4M4 19h16',
 }
 
 export const iconView = <Message>(
@@ -284,7 +364,7 @@ export const iconView = <Message>(
       h.ViewBox('0 0 24 24'),
       h.Fill('none'),
       h.Stroke('currentColor'),
-      h.StrokeWidth('2.4'),
+      h.StrokeWidth('2'),
       h.Attribute('stroke-linecap', 'round'),
       h.Attribute('stroke-linejoin', 'round'),
       h.AriaHidden(true),
