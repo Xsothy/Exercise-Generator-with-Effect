@@ -36,6 +36,7 @@ export const escapeLatexText = (text: string): string =>
 const normalizeMathPart = (text: string): string =>
   text
     .replace(new RegExp(Problem.MINUS, 'g'), '-')
+    .replace(/%/g, '\\%')
     .replace(/π(?=[A-Za-z])/g, '\\pi ')
     .replace(/π/g, '\\pi')
 

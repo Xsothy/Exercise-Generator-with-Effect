@@ -667,13 +667,6 @@
   {
     "strand": "Number",
     "subStrand": "Percentages",
-    "title": "Percentage of a quantity",
-    "description": "Find a percentage of an amount, by mental methods or a multiplier.",
-    "grades": "G4–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Percentages",
     "title": "Comparing and ordering fractions, decimals and percentages",
     "description": "Compare a fraction, decimal and percentage, or order a mixed list.",
     "grades": "G5–G8"
@@ -691,13 +684,6 @@
     "title": "Finding the whole from a part (reverse percentage)",
     "description": "Find the original amount given a part and its percentage, or a value after a percentage change.",
     "grades": "G6–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Percentages",
-    "title": "Percentage increase and decrease",
-    "description": "Increase or decrease an amount by a percentage, including over 100%.",
-    "grades": "G7–G10"
   },
   {
     "strand": "Number",
@@ -1129,13 +1115,6 @@
   {
     "strand": "Algebra and functions",
     "subStrand": "Expressions",
-    "title": "Evaluating expressions by substitution",
-    "description": "Substitute given values for letters and evaluate the expression.",
-    "grades": "G5–G10"
-  },
-  {
-    "strand": "Algebra and functions",
-    "subStrand": "Expressions",
     "title": "Substituting into formulae",
     "description": "Use a given formula by substituting values (e.g. v = u + at, A = ½bh).",
     "grades": "G5–G10"
@@ -1290,13 +1269,6 @@
   {
     "strand": "Algebra and functions",
     "subStrand": "Equations and inequalities",
-    "title": "Solving one-step linear equations",
-    "description": "Solve x + p = q, x − p = q, px = q and x/p = q.",
-    "grades": "G5–G7"
-  },
-  {
-    "strand": "Algebra and functions",
-    "subStrand": "Equations and inequalities",
     "title": "Whole-number pairs satisfying an equation in two unknowns",
     "description": "Find or list pairs of whole numbers that satisfy an equation with two unknowns.",
     "grades": "G5"
@@ -1321,13 +1293,6 @@
     "title": "Writing and representing inequalities on a number line",
     "description": "Write x > c type inequalities from words or number lines and represent them.",
     "grades": "G6–G10"
-  },
-  {
-    "strand": "Algebra and functions",
-    "subStrand": "Equations and inequalities",
-    "title": "Solving two-step linear equations",
-    "description": "Solve px + q = r and p(x + q) = r.",
-    "grades": "G7–G8"
   },
   {
     "strand": "Algebra and functions",
@@ -3026,23 +2991,9 @@
   {
     "strand": "Statistics and probability",
     "subStrand": "Summarising and interpreting data",
-    "title": "Mean",
-    "description": "Find the mean of a list, find a missing value from a given mean, and the mean from an ungrouped frequency table.",
-    "grades": "G5–G10"
-  },
-  {
-    "strand": "Statistics and probability",
-    "subStrand": "Summarising and interpreting data",
     "title": "Statistical questions and the shape of a distribution",
     "description": "Tell statistical questions apart from others, and describe centre, spread and shape (symmetric, skewed).",
     "grades": "G6"
-  },
-  {
-    "strand": "Statistics and probability",
-    "subStrand": "Summarising and interpreting data",
-    "title": "Median, mode and range",
-    "description": "Find the median, mode and range of a list or frequency table.",
-    "grades": "G6–G10"
   },
   {
     "strand": "Statistics and probability",

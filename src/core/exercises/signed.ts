@@ -125,6 +125,32 @@ const integerLevel = (
 const SMALL: Range = [1, 20]
 const TWO_DIGITS: Range = [10, 99]
 
+const ALL_OPS: Operations = ['+', '−']
+
+const bracketedOperand = (operand: Operand): ReadonlyArray<Token> =>
+  operand.value.n < 0 ? [op('('), operand.token, op(')')] : [operand.token]
+
+/** A three-term chain of signed integers, e.g., `−12 + 7 − (−5)`. */
+const integerChain: Generator = Effect.gen(function* () {
+  const a = negate(yield* integer(SMALL), yield* drawSign('Either'))
+  const b = negate(yield* integer(SMALL), yield* drawSign('Either'))
+  const c = negate(yield* integer(SMALL), yield* drawSign('Either'))
+  yield* skipWhen(a.value.n >= 0 && b.value.n >= 0 && c.value.n >= 0)
+  const op1 = yield* pick(ALL_OPS)
+  const op2 = yield* pick(ALL_OPS)
+  const value = apply(apply(a.value, op1, b.value), op2, c.value)
+  return {
+    tokens: [
+      a.token,
+      op(op1),
+      ...bracketedOperand(b),
+      op(op2),
+      ...bracketedOperand(c),
+    ],
+    answer: integerAnswer(value),
+  }
+})
+
 export const integers: Topic = {
   id: 'integer-add-subtract',
   strand: 'Number',
@@ -167,6 +193,10 @@ export const integers: Topic = {
         negatives: { a: 'Either', b: 'Either' },
         operations: ['+', '−'],
       }),
+    },
+    {
+      description: 'Chain three signed integers (e.g., −12 + 7 − (−5))',
+      generate: integerChain,
     },
   ],
 }

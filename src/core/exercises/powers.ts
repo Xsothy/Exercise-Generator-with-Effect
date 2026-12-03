@@ -94,6 +94,53 @@ const combined: Generator = Effect.gen(function* () {
   }
 })
 
+const fourthPower = (n: number): Term => ({
+  token: power(`${n}`, '4'),
+  value: n ** 4,
+})
+
+const fourthRoot = (n: number): Term => ({
+  token: root(4, `${n ** 4}`),
+  value: n,
+})
+
+const powerOfTwo: Generator<Term> = Effect.map(int(4, 10), exponent => ({
+  token: power('2', `${exponent}`),
+  value: 2 ** exponent,
+}))
+
+const HIGHER_KINDS: Array.NonEmptyReadonlyArray<
+  'FourthPower' | 'FourthRoot' | 'PowerOfTwo' | 'Combo'
+> = ['FourthPower', 'FourthRoot', 'PowerOfTwo', 'Combo']
+
+/** Higher powers (fourth powers and powers of 2) and fourth roots, standalone
+ *  or combined in sums and differences. */
+const higherPowersAndRoots: Generator = Effect.gen(function* () {
+  const kind = yield* pick(HIGHER_KINDS)
+  if (kind === 'FourthPower') {
+    return single(fourthPower(yield* int(2, 10)))
+  }
+  if (kind === 'FourthRoot') {
+    return single(fourthRoot(yield* int(2, 10)))
+  }
+  if (kind === 'PowerOfTwo') {
+    return single(yield* powerOfTwo)
+  }
+  const left = yield* pick([
+    fourthRoot(yield* int(2, 8)),
+    fourthPower(yield* int(2, 5)),
+    yield* powerOfTwo,
+  ])
+  const right = (yield* pick(TERMS))(yield* int(2, 10))
+  const symbol = yield* pick(['+', '−'] as const)
+  const value = OPERATIONS[symbol](left.value, right.value)
+  yield* skipWhen(value < 0)
+  return {
+    tokens: [left.token, op(symbol), right.token],
+    answer: Answer.Decimal({ value: `${value}` }),
+  }
+})
+
 export const squaresCubesRoots: Topic = {
   id: 'squares-cubes-roots',
   strand: 'Number',
@@ -130,6 +177,10 @@ export const squaresCubesRoots: Topic = {
     {
       description: 'Combine squares, cubes and roots (e.g., √144 + 2³)',
       generate: combined,
+    },
+    {
+      description: 'Evaluate fourth powers, fourth roots and powers of 2 (e.g., ∜81 + 2⁵)',
+      generate: higherPowersAndRoots,
     },
   ],
 }
