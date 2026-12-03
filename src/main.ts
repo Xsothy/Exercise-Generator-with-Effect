@@ -192,15 +192,16 @@ const logoView = (h: HtmlBuilder<Message>): Html =>
       ),
     ],
     [
-      h.span(
-        [
-          h.AriaHidden(true),
-          h.Class(
-            'flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent font-display text-xl font-semibold text-on-accent',
-          ),
-        ],
-        ['÷'],
-      ),
+      h.img([
+        h.Src('/logo.jpg'),
+        h.Alt(''),
+        h.AriaHidden(true),
+        h.Width('36'),
+        h.Height('36'),
+        h.Class(
+          'size-9 shrink-0 rounded-lg border border-line object-cover shadow-xs',
+        ),
+      ]),
       h.span(
         [h.Class('font-display text-xl font-semibold tracking-tight')],
         ['Math Exercise Generator'],
