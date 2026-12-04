@@ -229,6 +229,7 @@ describe('Catalog', () => {
     expect(readyIds(Catalog.searchLibrary('multiplication'))).toStrictEqual([
       'multiply',
       'divide',
+      'order-of-operations',
     ])
     expect(
       comingSoonTitles(Catalog.searchLibrary('PROJECTILES')),
@@ -238,6 +239,9 @@ describe('Catalog', () => {
     )
     expect(readyIds(Catalog.searchLibrary('measures'))).toStrictEqual([
       'time-add-duration',
+      'area-and-perimeter',
+      'angles-basic',
+      'pythagoras',
     ])
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })

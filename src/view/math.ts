@@ -42,7 +42,7 @@ const minusView = <Message>(h: HtmlBuilder<Message>): Html =>
 
 /** Short notation text with its letters, which are variables, in TeX math italics.
  *  Digits, signs and Greek constants such as π stay upright. */
-const notationView = <Message>(
+export const notationView = <Message>(
   text: string,
   h: HtmlBuilder<Message>,
 ): ReadonlyArray<Html | string> =>
@@ -177,6 +177,39 @@ const subscriptView = <Message>(
     h,
   )
 
+/** A TeX-style definite integral sign with stacked upper and lower limits. */
+const integralView = <Message>(
+  lower: string,
+  upper: string,
+  h: HtmlBuilder<Message>,
+): Html =>
+  h.span(
+    [
+      h.Class(
+        'inline-flex items-center align-middle font-math leading-none whitespace-nowrap',
+      ),
+      h.Role('img'),
+      h.AriaLabel(`integral from ${lower} to ${upper}`),
+    ],
+    [
+      h.span(
+        [h.Class('text-[1.45em] leading-none font-normal')],
+        ['∫'],
+      ),
+      h.span(
+        [
+          h.Class(
+            'ml-0.5 inline-flex flex-col justify-between gap-1 text-[0.52em] leading-none',
+          ),
+        ],
+        [
+          h.span([], notationView(upper, h)),
+          h.span([], notationView(lower, h)),
+        ],
+      ),
+    ],
+  )
+
 /** The empty slot a question's answer goes in, drawn as a ring. */
 export const blankView = <Message>(h: HtmlBuilder<Message>): Html =>
   h.span([
@@ -250,6 +283,7 @@ export const tokenView = <Message>(
     Power: ({ base, exponent }) => powerView(base, exponent, h),
     Subscript: ({ base, subscript }) => subscriptView(base, subscript, h),
     Root: ({ index, radicand }) => rootView(index, radicand, h),
+    Integral: ({ lower, upper }) => integralView(lower, upper, h),
     Num: ({ text }) =>
       text.startsWith(Problem.MINUS)
         ? h.span(
@@ -257,7 +291,10 @@ export const tokenView = <Message>(
             [minusView(h), text.slice(1)],
           )
         : h.span([h.Class('font-math tabular-nums')], [text]),
-    Op: ({ symbol }) => h.span([h.Class('font-math text-muted')], [symbol]),
+    Op: ({ symbol }) =>
+      symbol === ';'
+        ? h.span([h.Class('mx-1.5 font-math text-muted')], [';'])
+        : h.span([h.Class('font-math text-muted')], [symbol]),
     Blank: () => blankView(h),
     Diagram: ({ diagram }) => diagramView(diagram, h),
     Table: ({ rows }) => tableView(rows, blankView(h), h),
@@ -305,6 +342,7 @@ export const proseView = <Message>(
       Power: () => tokenView(token, h),
       Subscript: () => tokenView(token, h),
       Root: () => tokenView(token, h),
+      Integral: () => tokenView(token, h),
       Frac: () => tokenView(token, h),
       Blank: () => tokenView(token, h),
       Diagram: ({ diagram }) =>
@@ -335,6 +373,13 @@ type IconName =
   | 'focus'
   | 'code'
   | 'download'
+  | 'lightbulb'
+  | 'layers'
+  | 'plus'
+  | 'minus'
+  | 'trash'
+  | 'steps'
+  | 'sliders'
 
 const ICON_PATHS: Readonly<Record<IconName, string>> = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
@@ -352,6 +397,14 @@ const ICON_PATHS: Readonly<Record<IconName, string>> = {
   focus: 'M4 7a3 3 0 013-3h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3zM8 12h8',
   code: 'M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12',
   download: 'M12 4v11M8 11l4 4 4-4M4 19h16',
+  lightbulb:
+    'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.1 1.3 1.2 2.1h4.6c.1-.8.5-1.6 1.2-2.1A6 6 0 0012 3z',
+  layers: 'M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  steps: 'M4 6h16M4 12h11M4 18h7',
+  sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
 }
 
 export const iconView = <Message>(

@@ -184,4 +184,25 @@ describe('Answer layout', () => {
       '[ratioLeft] : [ratioRight]',
     )
   })
+
+  test('an equation answer is a fixed variable, equals sign and a wide solution box', () => {
+    expect(
+      layoutOf(
+        [
+          Problem.variable('3x'),
+          Problem.op('+'),
+          Problem.num(5),
+          Problem.op('='),
+          Problem.num(20),
+        ],
+        Problem.equationAnswer('x', 5),
+      ),
+    ).toBe('x = [solution]')
+    expect(Entry.box('solution')).toMatchObject({
+      _tag: 'Text',
+      width: 'Wide',
+      inputMode: 'decimal',
+      label: 'value of x',
+    })
+  })
 })

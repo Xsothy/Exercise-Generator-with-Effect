@@ -1,7 +1,7 @@
 import { Effect } from 'effect'
 import { describe, expect, test } from 'vitest'
 
-import { Catalog, Latex, Problem } from './index'
+import { Catalog, Check, Guides, Latex, Problem, Solutions } from './index'
 
 const draw = (
   topicId: string,
@@ -55,16 +55,28 @@ describe('Percentages topics', () => {
 })
 
 describe('Algebra topics', () => {
-  test('one-step and two-step linear equations include variable x and exact integer answers', () => {
+  test('one-step and two-step linear equations render as equations with x = solution answers', () => {
     for (const topicId of ['one-step-equations', 'two-step-equations']) {
       for (const level of [1, 2, 3, 4]) {
         draw(topicId, level).forEach(problem => {
-          expect(Problem.questionText(problem)).toContain('Solve for x:')
-          const answer = parseAnswer(problem.answer)
+          const text = Problem.questionText(problem)
+          expect(Problem.isEquation(problem.tokens)).toBe(true)
+          expect(text).not.toContain('Solve for')
+          expect(text).toContain('x')
+          expect(text).toContain('=')
+          const answerMatch = /^x = (−?\d+)$/.exec(
+            Problem.answerText(problem.answer),
+          )
+          expect(answerMatch).not.toBeNull()
+          const answer = Number((answerMatch?.[1] ?? '').replace('−', '-'))
           expect(Number.isInteger(answer)).toBe(true)
           if (level === 4) {
             expect(answer).toBeLessThan(0)
           }
+          expect(Latex.questionLatex(problem)).toContain(
+            'x = \\underline{\\hspace{2.2em}}',
+          )
+          expect(Latex.solvedLatex(problem)).toContain('\\implies x =')
         })
       }
     }
@@ -154,5 +166,138 @@ describe('New stretch levels on existing topics', () => {
       const nums = signedNumbers(Problem.questionText(problem))
       expect(nums).toHaveLength(3)
     })
+  })
+})
+
+describe('Order of operations, geometry, advanced algebra, and calculus', () => {
+  test('order-of-operations produces exact answers with hints and worked steps', () => {
+    for (const level of [1, 2, 3, 4]) {
+      draw('order-of-operations', level, 15, 'bidmas').forEach(problem => {
+        const solution = Solutions.explainProblem(problem)
+        expect(solution.hint.length).toBeGreaterThan(10)
+        expect(solution.steps.length).toBeGreaterThanOrEqual(2)
+        expect(
+          Check.check(problem.answer, Problem.answerText(problem.answer))._tag,
+        ).toBe('Correct')
+      })
+    }
+  })
+
+  test('geometry topics include diagrams and export TikZ figures in LaTeX', () => {
+    for (const [topicId, level] of [
+      ['area-and-perimeter', 1],
+      ['area-and-perimeter', 3],
+      ['angles-basic', 1],
+      ['angles-basic', 2],
+      ['pythagoras', 1],
+      ['pythagoras', 3],
+    ] as const) {
+      const problems = draw(topicId, level, 5, 'geom01')
+      problems.forEach(problem => {
+        expect(problem.tokens.some(Problem.Token.guards.Diagram)).toBe(true)
+        const tex = Latex.questionLatex(problem)
+        expect(tex).toContain('\\begin{tikzpicture}')
+      })
+      const doc = Latex.customWorksheetDocument({
+        title: topicId,
+        subtitle: `Level ${level}`,
+        code: `${topicId}-${level}`,
+        problems,
+        columns: 'Two',
+        spacing: 'Standard',
+        includeStudentHeader: true,
+        includeAnswerKey: true,
+        includeWorkedSteps: true,
+      })
+      expect(doc).toContain('\\usepackage{tikz}')
+      expect(doc).toContain('\\begin{itemize}')
+    }
+  })
+
+  test('simultaneous and quadratic equations accept valid answers (roots in any order)', () => {
+    draw('simultaneous-equations', 2, 10, 'alg01').forEach(problem => {
+      expect(Problem.isEquation(problem.tokens)).toBe(true)
+      const text = Problem.answerText(problem.answer)
+      expect(text).toMatch(/^x = −?\d+, y = −?\d+$/)
+      expect(Latex.questionLatex(problem)).toContain('y = \\underline')
+    })
+
+    draw('quadratic-equations', 1, 10, 'alg02').forEach(problem => {
+      expect(Problem.isEquation(problem.tokens)).toBe(true)
+      const match = /^x = (−?\d+), (−?\d+)$/.exec(
+        Problem.answerText(problem.answer),
+      )
+      expect(match).not.toBeNull()
+      const firstRoot = (match?.[1] ?? '').replace('−', '-')
+      const secondRoot = (match?.[2] ?? '').replace('−', '-')
+      expect(
+        Check.check(problem.answer, `x = ${secondRoot}, ${firstRoot}`)._tag,
+      ).toBe('Correct')
+    })
+  })
+
+  test('calculus derivatives and definite integrals format cleanly with TeX integral signs', () => {
+    draw('derivatives', 2, 10, 'calc01').forEach(problem => {
+      expect(Problem.questionText(problem)).toContain('f′(')
+      expect(Solutions.explainProblem(problem).steps.length).toBeGreaterThan(0)
+    })
+
+    draw('definite-integrals', 2, 10, 'calc02').forEach(problem => {
+      expect(problem.tokens.some(Problem.Token.guards.Integral)).toBe(true)
+      expect(Latex.questionLatex(problem)).toContain('\\int_{')
+      expect(Latex.solvedLatex(problem, true)).toContain('\\begin{itemize}')
+    })
+  })
+})
+
+describe('Mixed-topic custom worksheets and worked solutions', () => {
+  test('encodes, decodes, clamps, and deterministically generates mixed worksheets', () => {
+    const encoded = Catalog.encodeMixedItems([
+      { topicId: 'two-step-equations', level: 2, count: 4 },
+      { topicId: 'pythagoras', level: 1, count: 3 },
+      { topicId: 'definite-integrals', level: 1, count: 3 },
+    ])
+    const decoded = Catalog.decodeMixedItems(`${encoded},unknown:1:5`)
+    expect(decoded).toStrictEqual([
+      { topicId: 'two-step-equations', level: 2, count: 4 },
+      { topicId: 'pythagoras', level: 1, count: 3 },
+      { topicId: 'definite-integrals', level: 1, count: 3 },
+    ])
+
+    const spec: Catalog.MixedWorksheetSpec = { items: decoded, seed: 'mix001' }
+    const firstRun = Effect.runSync(Catalog.generateMixedWorksheet(spec))
+    const secondRun = Effect.runSync(Catalog.generateMixedWorksheet(spec))
+    expect(firstRun).toHaveLength(10)
+    expect(firstRun.map(item => Problem.questionText(item.problem))).toStrictEqual(
+      secondRun.map(item => Problem.questionText(item.problem)),
+    )
+    expect(firstRun[0]?.topicId).toBe('two-step-equations')
+    expect(firstRun[4]?.topicId).toBe('pythagoras')
+    expect(firstRun[7]?.topicId).toBe('definite-integrals')
+  })
+
+  test('provides hints and worked steps for every ready topic', () => {
+    for (const topic of Catalog.topics) {
+      const [problem] = draw(topic.id, 1, 1, 'sol001')
+      expect(problem).toBeDefined()
+      if (problem !== undefined) {
+        const explanation = Solutions.explainProblem(problem)
+        expect(explanation.hint.trim().length).toBeGreaterThan(0)
+        expect(explanation.steps.length).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  test('provides a tailored exercise guide with tricks and example for every ready topic', () => {
+    for (const topic of Catalog.topics) {
+      expect(Guides.hasTopicGuide(topic.id)).toBe(true)
+      const guide = Guides.guideForTopic(topic.id)
+      expect(guide.summary.trim().length).toBeGreaterThan(10)
+      expect(guide.formula.trim().length).toBeGreaterThan(0)
+      expect(guide.steps.length).toBeGreaterThanOrEqual(2)
+      expect(guide.tricks.length).toBeGreaterThanOrEqual(2)
+      expect(guide.example.prompt.trim().length).toBeGreaterThan(0)
+      expect(guide.example.solution.trim().length).toBeGreaterThan(0)
+    }
   })
 })

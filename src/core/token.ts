@@ -1,7 +1,14 @@
 import { Array, Option, Schema, pipe } from 'effect'
 import { defineTaggedUnion } from 'foldkit/schema'
 
-import { Diagram, type NumberLine, diagramText } from './diagram'
+import {
+  type AngleFigureDiagram,
+  Diagram,
+  type NumberLine,
+  type RectangleDiagram,
+  type RightTriangleDiagram,
+  diagramText,
+} from './diagram'
 import { signed } from './sign'
 
 export { MINUS, signed } from './sign'
@@ -34,6 +41,7 @@ export const Token = defineTaggedUnion({
   Power: { base: Schema.String, exponent: Schema.String },
   Subscript: { base: Schema.String, subscript: Schema.String },
   Root: { index: Schema.Number, radicand: Schema.String },
+  Integral: { lower: Schema.String, upper: Schema.String },
   Num: { text: Schema.String },
   Frac: {
     maybeWhole: Schema.Option(Schema.Number),
@@ -73,9 +81,29 @@ export const subscript = (base: string, sub: string): Token =>
 export const root = (index: number, radicand: string): Token =>
   Token.Root({ index, radicand })
 
+/** A definite integral sign with lower and upper limits. */
+export const integral = (
+  lower: number | string,
+  upper: number | string,
+): Token => Token.Integral({ lower: signed(lower), upper: signed(upper) })
+
 /** A number line, with an arrow at `marked`. See `Diagram.NumberLine`. */
 export const numberLine = (line: Omit<NumberLine, '_tag'>): Token =>
   Token.Diagram({ diagram: Diagram.NumberLine(line) })
+
+/** A labelled rectangle diagram. */
+export const rectangle = (rect: Omit<RectangleDiagram, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.Rectangle(rect) })
+
+/** A labelled right-angled triangle diagram. */
+export const rightTriangle = (
+  tri: Omit<RightTriangleDiagram, '_tag'>,
+): Token => Token.Diagram({ diagram: Diagram.RightTriangle(tri) })
+
+/** A labelled angle figure diagram (straight line or triangle). */
+export const angleFigure = (
+  figure: Omit<AngleFigureDiagram, '_tag'>,
+): Token => Token.Diagram({ diagram: Diagram.AngleFigure(figure) })
 
 /** π is a number, written upright like one. */
 export const pi: Token = Token.Num({ text: 'π' })
@@ -184,6 +212,7 @@ export const tokenText = (token: Token): string =>
     Subscript: ({ base, subscript: sub }) =>
       `${bracketed(base)}${attached('_', sub)}`,
     Root: ({ index, radicand }) => rootText(index, radicand),
+    Integral: ({ lower, upper }) => `∫_(${lower})^(${upper})`,
     Num: ({ text }) => text,
     Op: ({ symbol }) => symbol,
     Blank: () => '__',

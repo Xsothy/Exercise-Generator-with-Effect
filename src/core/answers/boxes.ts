@@ -8,7 +8,7 @@ import {
   digitBox,
   digitsOnly,
 } from '../answer-kind'
-import { MINUS, num, signed } from '../token'
+import { MINUS, num, signed, variable } from '../token'
 import { Verdict } from '../verdict'
 // BOX TYPES
 
@@ -18,6 +18,8 @@ export const BoxField = Schema.Literals([
   'hours',
   'minutes',
   'number',
+  'root',
+  'solution',
   'x',
   'y',
 ])
@@ -102,16 +104,19 @@ const maskSignedWhole = (input: string): string =>
 const wholeNumber = (entered: string): Option.Option<number> =>
   /^-?\d+$/.test(entered) ? Option.some(Number(entered)) : Option.none()
 
-/** A whole number that may be negative, such as one coordinate of a point.
- *  The box keeps one leading minus, as a number box does. */
-const coordinate = (label: string): BoxType => ({
+/** A whole number that may be negative, such as one coordinate of a point or
+ *  an equation's solution. The box keeps one leading minus, as a number box does. */
+const signedWhole = (
+  label: string,
+  width: 'Narrow' | 'Wide',
+  maxLength: number,
+): BoxType => ({
   box: {
     _tag: 'Text',
     label,
-    width: 'Narrow',
+    width,
     inputMode: 'decimal',
-    // Room for a minus and a 4-digit coordinate.
-    maxLength: 5,
+    maxLength,
     mask: maskSignedWhole,
   },
   check: (expected, entered) =>
@@ -127,8 +132,10 @@ const BOX_TYPES: Readonly<Record<BoxField, BoxType>> = {
   hours,
   minutes,
   number,
-  x: coordinate('x-coordinate'),
-  y: coordinate('y-coordinate'),
+  root: signedWhole('root', 'Narrow', 5),
+  solution: signedWhole('value of x', 'Wide', 6),
+  x: signedWhole('x-coordinate', 'Narrow', 5),
+  y: signedWhole('y-coordinate', 'Narrow', 5),
 }
 
 // LAYOUT
@@ -329,14 +336,13 @@ export const kind: AnswerKind<Boxes, BoxField> = {
       onNone: () => Verdict.Invalid({ hint: FILL_EVERY_BOX }),
       onSome: entered => checkBoxes(boxes, entered),
     }),
-  modelAnswer: ({ pieces }) => [
-    num(
-      writeOut(
-        pieces,
-        Array.map(boxesOf(pieces), box => signed(box.value)),
-      ),
-    ),
-  ],
+  modelAnswer: ({ pieces }) => {
+    const formatted = writeOut(
+      pieces,
+      Array.map(boxesOf(pieces), box => signed(box.value)),
+    )
+    return [/[A-Za-z]/.test(formatted) ? variable(formatted) : num(formatted)]
+  },
 }
 
 // TIME
@@ -381,3 +387,42 @@ export const point = (x: number, y: number): Boxes => ({
   ],
   rule: CheckRule.InPlace(),
 })
+
+/** The solution to an equation, entered as `x = ☐`. */
+export const equation = (variableName: string, value: number): Boxes => ({
+  pieces: [
+    Piece.Symbol({ text: variableName }),
+    Piece.Symbol({ text: ' = ' }),
+    Piece.Box({ field: 'solution', value: `${value}` }),
+  ],
+  rule: CheckRule.InPlace(),
+})
+
+/** The solution to a simultaneous system in x and y, entered as `x = ☐ , y = ☐`. */
+export const simultaneous = (x: number, y: number): Boxes => ({
+  pieces: [
+    Piece.Symbol({ text: 'x' }),
+    Piece.Symbol({ text: ' = ' }),
+    Piece.Box({ field: 'x', value: `${x}` }),
+    Piece.Symbol({ text: ', ' }),
+    Piece.Symbol({ text: 'y' }),
+    Piece.Symbol({ text: ' = ' }),
+    Piece.Box({ field: 'y', value: `${y}` }),
+  ],
+  rule: CheckRule.InPlace(),
+})
+
+/** Two distinct integer roots of a quadratic equation, entered in any order as `x = ☐ , ☐`. */
+export const quadraticRoots = (first: number, second: number): Boxes => {
+  const [low, high] = first <= second ? [first, second] : [second, first]
+  return {
+    pieces: [
+      Piece.Symbol({ text: 'x' }),
+      Piece.Symbol({ text: ' = ' }),
+      Piece.Box({ field: 'root', value: `${low}` }),
+      Piece.Symbol({ text: ', ' }),
+      Piece.Box({ field: 'root', value: `${high}` }),
+    ],
+    rule: CheckRule.AnyOrder({ groupSize: 1 }),
+  }
+}

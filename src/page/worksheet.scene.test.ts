@@ -101,10 +101,17 @@ describe('worksheet', () => {
     )
   })
 
-  test('print layout controls switch columns, work space, header, and print preview', () => {
+  test('print layout controls stay tucked behind More options until opened', () => {
     scene(
       { update, view },
       given(ready),
+      expect(
+        role('region', { name: 'More worksheet options' }),
+      ).toBeAbsent(),
+      click(role('button', { name: 'More options' })),
+      expect(
+        role('region', { name: 'More worksheet options' }),
+      ).toExist(),
       click(role('button', { name: '1 column' })),
       expect(role('button', { name: '1 column' })).toHaveAttr(
         'aria-pressed',
@@ -175,11 +182,12 @@ describe('worksheet', () => {
     )
   })
 
-  test('toggles inline LaTeX syntax beneath interactive questions', () => {
+  test('toggles inline LaTeX syntax from More options beneath interactive questions', () => {
     scene(
       { update, view },
       given(ready),
       expect(text('\\frac{', { exact: false })).toBeAbsent(),
+      click(role('button', { name: 'More options' })),
       click(role('button', { name: 'Show LaTeX syntax' })),
       expect(role('button', { name: 'Show LaTeX syntax' })).toHaveAttr(
         'aria-pressed',
@@ -692,6 +700,164 @@ describe('coordinate and ratio worksheets', () => {
       ),
       click(role('button', { name: 'Check answers' })),
       expect(text('Right ratio. Now simplify it.')).toExist(),
+    )
+  })
+})
+
+describe('equation worksheet', () => {
+  const equationSpec: Catalog.WorksheetSpec = {
+    topicId: 'two-step-equations',
+    level: 1,
+    count: 2,
+    seed: 'demo01',
+  }
+  const equationProblems = Effect.runSync(
+    Catalog.generateWorksheet(equationSpec),
+  )
+  const [firstEquation] = equationProblems
+  if (firstEquation === undefined) {
+    throw new Error('Expected an equation question')
+  }
+  const answer = Problem.answerText(firstEquation.answer)
+  const solution = answer.replace(/^x = /, '')
+  const equations = Model.make({
+    sheet: Sheet.Ready({
+      spec: equationSpec,
+      problems: equationProblems,
+      responses: equationProblems.map(() => ['']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('shows the equation cleanly with an x = box underneath and marks the solution', () => {
+    scene(
+      { update, view },
+      given(equations),
+      expect(text('Solve for x:', { exact: false })).toBeAbsent(),
+      expect(label('Question 1: value of x')).toExist(),
+      type(label('Question 1: value of x'), solution),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+
+  test('the answer key shows the equation and its x = solution', () => {
+    scene(
+      { update, view },
+      given(equations),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text('⇒', { exact: false }),
+        ),
+      ).toExist(),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text(solution, { exact: false }),
+        ),
+      ).toExist(),
+    )
+  })
+
+  test('reveals an exercise-level guide & tricks panel (not per-question hints) and worked steps in the answer key', () => {
+    scene(
+      { update, view },
+      given(equations),
+      expect(role('button', { name: 'Show hint for question 1' })).toBeAbsent(),
+      expect(
+        role('region', { name: 'Exercise guide and tricks' }),
+      ).toBeAbsent(),
+      click(role('button', { name: 'Guide & tricks' })),
+      expect(
+        role('region', { name: 'Exercise guide and tricks' }),
+      ).toExist(),
+      expect(
+        within(
+          role('region', { name: 'Exercise guide and tricks' }),
+          text('Hints & tricks'),
+        ),
+      ).toExist(),
+      expect(
+        within(
+          role('region', { name: 'Exercise guide and tricks' }),
+          text('Worked example:', { exact: false }),
+        ),
+      ).toExist(),
+      click(role('button', { name: 'Hide guide' })),
+      expect(
+        role('region', { name: 'Exercise guide and tricks' }),
+      ).toBeAbsent(),
+      click(role('button', { name: 'Show answer key' })),
+      click(role('button', { name: 'Show worked steps' })),
+      expect(role('button', { name: 'Hide worked steps' })).toExist(),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text('Divide by', { exact: false }),
+        ),
+      ).toExist(),
+    )
+  })
+})
+
+describe('mixed-topic worksheet', () => {
+  const mixedSpec: Catalog.MixedWorksheetSpec = {
+    items: [
+      { topicId: 'order-of-operations', level: 1, count: 2 },
+      { topicId: 'derivatives', level: 1, count: 2 },
+    ],
+    seed: 'mix01',
+  }
+  const mixedProblems = Effect.runSync(Catalog.generateMixedWorksheet(mixedSpec))
+  const mixedModel = Model.make({
+    sheet: Sheet.ReadyMixed({
+      spec: mixedSpec,
+      mixedProblems,
+      responses: mixedProblems.map(() => ['']),
+      marking: 'Unmarked',
+    }),
+    answerKey: 'Hidden',
+    printedKey: 'Included',
+  })
+
+  test('renders questions from multiple topics with source badges, multi-topic guides, and exports LaTeX', () => {
+    const firstAnswer = Problem.answerText(
+      mixedProblems[0]?.problem.answer ?? Problem.Answer.Decimal({ value: '0' }),
+    )
+    scene(
+      { update, view },
+      given(mixedModel),
+      expect(role('heading', { name: 'Mixed Practice Worksheet' })).toExist(),
+      expect(
+        text('Order of operations (brackets and powers) · Level 1', {
+          exact: false,
+        }),
+      ).toExist(),
+      expect(
+        text('Differentiating polynomials · Level 1', { exact: false }),
+      ).toExist(),
+      click(role('button', { name: 'Guide & tricks' })),
+      expect(
+        within(
+          role('region', { name: 'Exercise guide and tricks' }),
+          text('BIDMAS / PEMDAS', { exact: false }),
+        ),
+      ).toExist(),
+      expect(
+        within(
+          role('region', { name: 'Exercise guide and tricks' }),
+          text('power down, power minus one', { exact: false }),
+        ),
+      ).toExist(),
+      type(label('Question 1: answer'), firstAnswer),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      click(role('button', { name: 'LaTeX' })),
+      expect(text('Mixed Practice Worksheet', { exact: false })).toExist(),
     )
   })
 })

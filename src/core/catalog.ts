@@ -2,11 +2,14 @@ import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Algebra from './exercises/algebra'
 import * as Arithmetic from './exercises/arithmetic'
+import * as Calculus from './exercises/calculus'
 import * as Coordinates from './exercises/coordinates'
 import * as Factors from './exercises/factors'
 import * as Fraction from './exercises/fraction'
 import * as FunctionTables from './exercises/function-tables'
+import * as Geometry from './exercises/geometry'
 import * as NumberLine from './exercises/number-line'
+import * as OrderOfOperations from './exercises/order-of-operations'
 import * as Percentages from './exercises/percentages'
 import * as Powers from './exercises/powers'
 import * as Prime from './exercises/prime'
@@ -20,13 +23,14 @@ import { generateSet } from './generator'
 import { type PlannedTopic, planned } from './planned'
 
 export type { PlannedTopic } from './planned'
-import type { Problem } from './problem'
+import { Problem } from './problem'
 import { type Level, type Topic, Strand as TopicStrand } from './topic'
 
 export const topics: ReadonlyArray<Topic> = [
   ...NumberLine.topics,
   ...Arithmetic.topics,
   ...WordProblems.topics,
+  ...OrderOfOperations.topics,
   ...Fraction.topics,
   ...Percentages.topics,
   ...Signed.topics,
@@ -35,11 +39,13 @@ export const topics: ReadonlyArray<Topic> = [
   ...Powers.topics,
   ...RoundedRoots.topics,
   ...Time.topics,
+  ...Geometry.topics,
   ...Algebra.topics,
   ...FunctionTables.topics,
   ...Coordinates.topics,
   ...Ratio.topics,
   ...Statistics.topics,
+  ...Calculus.topics,
 ]
 
 export const findTopic = (id: string): Option.Option<Topic> =>
@@ -60,6 +66,31 @@ export const WorksheetSpec = Schema.Struct({
 })
 export type WorksheetSpec = typeof WorksheetSpec.Type
 
+/** One slice of a mixed-topic custom worksheet: a topic, a 1-based level,
+ *  and how many questions to draw from it. */
+export const MixedItem = Schema.Struct({
+  topicId: Schema.String,
+  level: Schema.Number,
+  count: Schema.Number,
+})
+export type MixedItem = typeof MixedItem.Type
+
+/** Everything needed to reproduce a mixed-topic worksheet from its URL. */
+export const MixedWorksheetSpec = Schema.Struct({
+  items: Schema.Array(MixedItem),
+  seed: Schema.String,
+})
+export type MixedWorksheetSpec = typeof MixedWorksheetSpec.Type
+
+/** A question inside a mixed worksheet paired with the topic & level it came from. */
+export const MixedProblem = Schema.Struct({
+  problem: Problem,
+  topicId: Schema.String,
+  topicTitle: Schema.String,
+  level: Schema.Number,
+})
+export type MixedProblem = typeof MixedProblem.Type
+
 const clamp = (value: number, max: number): number =>
   Math.min(max, Math.max(1, Number.isFinite(value) ? Math.trunc(value) : 1))
 
@@ -72,6 +103,61 @@ export const clampCount = (count: number): number => clamp(count, MAX_QUESTIONS)
  *  smuggle anything else into the page. */
 export const sanitizeSeed = (seed: string): string =>
   seed.replace(/[^a-z0-9]/gi, '').slice(0, 12)
+
+/** Encodes mixed-sheet items into a compact URL query value: `topic:level:count,...`. */
+export const encodeMixedItems = (items: ReadonlyArray<MixedItem>): string =>
+  items.map(item => `${item.topicId}:${item.level}:${item.count}`).join(',')
+
+/** Normalizes and validates mixed-sheet items: drops unknown topics, clamps
+ *  levels, and caps the combined question count at `MAX_QUESTIONS`. */
+export const normalizeMixedItems = (
+  items: ReadonlyArray<MixedItem>,
+): ReadonlyArray<MixedItem> => {
+  const [, normalized] = Array.mapAccum(
+    items,
+    0,
+    (used, item): readonly [number, Option.Option<MixedItem>] => {
+      if (used >= MAX_QUESTIONS) {
+        return [used, Option.none()]
+      }
+      return Option.match(findTopic(item.topicId), {
+        onNone: () => [used, Option.none()],
+        onSome: topic => {
+          const remaining = MAX_QUESTIONS - used
+          const count = Math.min(remaining, clampCount(item.count))
+          const level = clampLevel(topic, item.level)
+          return [
+            used + count,
+            Option.some({ topicId: topic.id, level, count }),
+          ]
+        },
+      })
+    },
+  )
+  return Array.getSomes(normalized)
+}
+
+/** Parses a URL `items` query value (`topic:level:count,...`) into valid items. */
+export const decodeMixedItems = (raw: string): ReadonlyArray<MixedItem> => {
+  const parsed = raw
+    .split(',')
+    .map(part => part.trim())
+    .filter(part => part !== '')
+    .flatMap((part): ReadonlyArray<MixedItem> => {
+      const [topicId = '', rawLevel = '', rawCount = ''] = part.split(':')
+      const level = Number(rawLevel)
+      const count = Number(rawCount)
+      if (
+        topicId === '' ||
+        !Number.isFinite(level) ||
+        !Number.isFinite(count)
+      ) {
+        return []
+      }
+      return [{ topicId, level, count }]
+    })
+  return normalizeMixedItems(parsed)
+}
 
 /** The questions for a spec. The same spec always produces the same questions,
  *  which is what lets a link or a printed code reproduce a worksheet. */
@@ -89,6 +175,41 @@ export const generateWorksheet = (
         ),
     }),
   )
+
+/** Deterministically generates a combined mixed-topic worksheet from its spec. */
+export const generateMixedWorksheet = (
+  spec: MixedWorksheetSpec,
+): Effect.Effect<ReadonlyArray<MixedProblem>> => {
+  const validItems = normalizeMixedItems(spec.items)
+  return Effect.forEach(validItems, (item, index) =>
+    pipe(
+      findTopic(item.topicId),
+      Option.flatMap(topic =>
+        Option.map(findLevel(topic, item.level), level => ({ topic, level })),
+      ),
+      Option.match({
+        onNone: () => Effect.succeed<ReadonlyArray<MixedProblem>>([]),
+        onSome: ({ topic, level }) =>
+          generateSet(level.generate, item.count).pipe(
+            Random.withSeed(
+              `mix/${index}/${item.topicId}/${item.level}/${spec.seed}`,
+            ),
+            Effect.map(problems =>
+              Array.map(
+                problems,
+                (problem): MixedProblem => ({
+                  problem,
+                  topicId: topic.id,
+                  topicTitle: topic.title,
+                  level: item.level,
+                }),
+              ),
+            ),
+          ),
+      }),
+    ),
+  ).pipe(Effect.map(Array.flatten))
+}
 
 // LIBRARY
 

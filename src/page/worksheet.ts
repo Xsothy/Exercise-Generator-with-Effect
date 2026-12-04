@@ -6,22 +6,35 @@ import { pushUrl, replaceUrl } from 'foldkit/navigation'
 import { defineTaggedUnion } from 'foldkit/schema'
 import { modifyFields } from 'foldkit/struct'
 
-import { Catalog, Check, Entry, Latex, Problem, type Topic } from '../core'
+import {
+  Catalog,
+  Check,
+  Entry,
+  Guides,
+  Latex,
+  Problem,
+  Solutions,
+  type Topic,
+} from '../core'
 import {
   AppRoute,
+  type MixedWorksheetRoute,
   type WorksheetRoute,
   libraryRouter,
+  mixedWorksheetRouter,
   worksheetRouter,
 } from '../route'
 import {
   blankView,
   iconView,
+  notationView,
   proseView,
   stackedView,
   tableView,
   tokenView,
   tokensView,
 } from '../view/math'
+import { STRAND_VISUALS } from '../view/strand-art'
 
 // MODEL
 
@@ -30,6 +43,15 @@ type Marking = typeof Marking.Type
 
 const AnswerKey = Schema.Literals(['Hidden', 'Shown'])
 const PrintedKey = Schema.Literals(['Included', 'Excluded'])
+
+const WorkedSteps = Schema.Literals(['Hidden', 'Shown'])
+type WorkedSteps = typeof WorkedSteps.Type
+
+const ExerciseGuide = Schema.Literals(['Hidden', 'Shown'])
+type ExerciseGuide = typeof ExerciseGuide.Type
+
+const MoreTools = Schema.Literals(['Hidden', 'Shown'])
+type MoreTools = typeof MoreTools.Type
 
 const PrintColumns = Schema.Literals(['One', 'Two'])
 type PrintColumns = typeof PrintColumns.Type
@@ -63,6 +85,7 @@ type LinkCopy = typeof LinkCopy.Type
 export const Sheet = defineTaggedUnion({
   Idle: {},
   UnknownTopic: { topicId: Schema.String },
+  InvalidMix: {},
   AwaitingSeed: {
     topicId: Schema.String,
     level: Schema.Number,
@@ -75,14 +98,36 @@ export const Sheet = defineTaggedUnion({
     responses: Schema.Array(Schema.Array(Schema.String)),
     marking: Marking,
   },
+  AwaitingMixedSeed: {
+    items: Schema.Array(Catalog.MixedItem),
+  },
+  GeneratingMixed: {
+    spec: Catalog.MixedWorksheetSpec,
+  },
+  ReadyMixed: {
+    spec: Catalog.MixedWorksheetSpec,
+    mixedProblems: Schema.Array(Catalog.MixedProblem),
+    responses: Schema.Array(Schema.Array(Schema.String)),
+    marking: Marking,
+  },
 })
 export type Sheet = typeof Sheet.Type
 type ReadySheet = typeof Sheet.Ready.Type
+type ReadyMixedSheet = typeof Sheet.ReadyMixed.Type
 
 export const Model = Schema.Struct({
   sheet: Sheet,
   answerKey: AnswerKey,
   printedKey: PrintedKey,
+  workedSteps: WorkedSteps.pipe(
+    Schema.withConstructorDefault(Effect.succeed<WorkedSteps>('Hidden')),
+  ),
+  exerciseGuide: ExerciseGuide.pipe(
+    Schema.withConstructorDefault(Effect.succeed<ExerciseGuide>('Hidden')),
+  ),
+  moreTools: MoreTools.pipe(
+    Schema.withConstructorDefault(Effect.succeed<MoreTools>('Hidden')),
+  ),
   printColumns: PrintColumns.pipe(
     Schema.withConstructorDefault(Effect.succeed<PrintColumns>('Two')),
   ),
@@ -120,6 +165,9 @@ export const initialModel: Model = {
   sheet: Sheet.Idle(),
   answerKey: 'Hidden',
   printedKey: 'Included',
+  workedSteps: 'Hidden',
+  exerciseGuide: 'Hidden',
+  moreTools: 'Hidden',
   printColumns: 'Two',
   printSpacing: 'Standard',
   studentHeader: 'Shown',
@@ -136,12 +184,17 @@ export const initialModel: Model = {
 
 export const Message = defineMessageUnion({
   ChangedRoute: { route: AppRoute.Worksheet },
+  ChangedMixedRoute: { route: AppRoute.MixedWorksheet },
   CompletedGenerateSeed: { seed: Schema.String },
   CompletedReplaceWorksheetUrl: {},
   CompletedPushWorksheetUrl: {},
   CompletedGenerateWorksheet: {
     spec: Catalog.WorksheetSpec,
     problems: Schema.Array(Problem.Problem),
+  },
+  CompletedGenerateMixedWorksheet: {
+    spec: Catalog.MixedWorksheetSpec,
+    mixedProblems: Schema.Array(Catalog.MixedProblem),
   },
   UpdatedAnswer: {
     question: Schema.Number,
@@ -158,7 +211,10 @@ export const Message = defineMessageUnion({
   ClickedCheckAnswers: {},
   ClickedClearAnswers: {},
   ClickedRetryMissed: {},
+  ClickedToggleGuide: {},
+  ClickedToggleMoreTools: {},
   ClickedToggleAnswerKey: {},
+  ClickedToggleWorkedSteps: {},
   ClickedTogglePrintedKey: {},
   SelectedPrintColumns: { columns: PrintColumns },
   SelectedPrintSpacing: { spacing: PrintSpacing },
@@ -205,6 +261,17 @@ export const GenerateWorksheet = Command.define('GenerateWorksheet', {
     Catalog.generateWorksheet(spec).pipe(
       Effect.map(problems =>
         Message.CompletedGenerateWorksheet({ spec, problems }),
+      ),
+    ),
+})
+
+export const GenerateMixedWorksheet = Command.define('GenerateMixedWorksheet', {
+  args: { spec: Catalog.MixedWorksheetSpec },
+  messages: [Message.CompletedGenerateMixedWorksheet],
+  execute: ({ spec }) =>
+    Catalog.generateMixedWorksheet(spec).pipe(
+      Effect.map(mixedProblems =>
+        Message.CompletedGenerateMixedWorksheet({ spec, mixedProblems }),
       ),
     ),
 })
@@ -289,6 +356,12 @@ const specUrl = (spec: Catalog.WorksheetSpec): string =>
     seed: Option.some(spec.seed),
   })
 
+const mixedSpecUrl = (spec: Catalog.MixedWorksheetSpec): string =>
+  mixedWorksheetRouter({
+    items: Option.some(Catalog.encodeMixedItems(spec.items)),
+    seed: Option.some(spec.seed),
+  })
+
 const setSheet = (model: Model, sheet: Sheet): Model =>
   modifyFields(model, { sheet: () => sheet })
 
@@ -296,9 +369,30 @@ const isShowing = (sheet: Sheet, spec: Catalog.WorksheetSpec): boolean =>
   Sheet.match<boolean>(sheet, {
     Idle: () => false,
     UnknownTopic: () => false,
+    InvalidMix: () => false,
     AwaitingSeed: () => false,
+    AwaitingMixedSeed: () => false,
+    GeneratingMixed: () => false,
+    ReadyMixed: () => false,
     Generating: generating => specUrl(generating.spec) === specUrl(spec),
     Ready: ready => specUrl(ready.spec) === specUrl(spec),
+  })
+
+const isShowingMixed = (
+  sheet: Sheet,
+  spec: Catalog.MixedWorksheetSpec,
+): boolean =>
+  Sheet.match<boolean>(sheet, {
+    Idle: () => false,
+    UnknownTopic: () => false,
+    InvalidMix: () => false,
+    AwaitingSeed: () => false,
+    Generating: () => false,
+    Ready: () => false,
+    AwaitingMixedSeed: () => false,
+    GeneratingMixed: generating =>
+      mixedSpecUrl(generating.spec) === mixedSpecUrl(spec),
+    ReadyMixed: ready => mixedSpecUrl(ready.spec) === mixedSpecUrl(spec),
   })
 
 const enter = (model: Model, route: WorksheetRoute): UpdateReturn =>
@@ -339,19 +433,117 @@ const enter = (model: Model, route: WorksheetRoute): UpdateReturn =>
     },
   })
 
+const enterMixed = (model: Model, route: MixedWorksheetRoute): UpdateReturn => {
+  const items = Option.match(route.items, {
+    onNone: (): ReadonlyArray<Catalog.MixedItem> => [],
+    onSome: Catalog.decodeMixedItems,
+  })
+  if (items.length === 0) {
+    return { model: setSheet(model, Sheet.InvalidMix()) }
+  }
+  const maybeSeed = pipe(
+    route.seed,
+    Option.map(Catalog.sanitizeSeed),
+    Option.filter(String.isNonEmpty),
+  )
+  return Option.match(maybeSeed, {
+    onNone: (): UpdateReturn => ({
+      model: setSheet(model, Sheet.AwaitingMixedSeed({ items })),
+      commands: [GenerateSeed()],
+    }),
+    onSome: (seed): UpdateReturn => {
+      const spec = { items, seed }
+      if (isShowingMixed(model.sheet, spec)) {
+        return { model }
+      }
+      return {
+        model: setSheet(model, Sheet.GeneratingMixed({ spec })),
+        commands: [GenerateMixedWorksheet({ spec })],
+      }
+    },
+  })
+}
+
 export const init = (route: WorksheetRoute): UpdateReturn =>
   enter(initialModel, route)
 
-const modifyReady = (
+export const initMixed = (route: MixedWorksheetRoute): UpdateReturn =>
+  enterMixed(initialModel, route)
+
+type ReadyState = Readonly<{
+  problems: ReadonlyArray<Problem.Problem>
+  responses: ReadonlyArray<ReadonlyArray<string>>
+  marking: Marking
+}>
+
+const toReadyState = (sheet: Sheet): Option.Option<ReadyState> =>
+  Sheet.match<Option.Option<ReadyState>>(sheet, {
+    Idle: () => Option.none(),
+    UnknownTopic: () => Option.none(),
+    InvalidMix: () => Option.none(),
+    AwaitingSeed: () => Option.none(),
+    Generating: () => Option.none(),
+    AwaitingMixedSeed: () => Option.none(),
+    GeneratingMixed: () => Option.none(),
+    Ready: ready =>
+      Option.some({
+        problems: ready.problems,
+        responses: ready.responses,
+        marking: ready.marking,
+      }),
+    ReadyMixed: ready =>
+      Option.some({
+        problems: Array.map(ready.mixedProblems, item => item.problem),
+        responses: ready.responses,
+        marking: ready.marking,
+      }),
+  })
+
+const modifyReadyState = (
   model: Model,
-  modify: (ready: ReadySheet) => ReadySheet,
+  modify: (
+    ready: ReadyState,
+  ) => Readonly<{
+    responses: ReadonlyArray<ReadonlyArray<string>>
+    marking: Marking
+  }>,
 ): Model =>
   Sheet.match<Model>(model.sheet, {
     Idle: () => model,
     UnknownTopic: () => model,
+    InvalidMix: () => model,
     AwaitingSeed: () => model,
     Generating: () => model,
-    Ready: ready => setSheet(model, modify(ready)),
+    AwaitingMixedSeed: () => model,
+    GeneratingMixed: () => model,
+    Ready: ready => {
+      const next = modify({
+        problems: ready.problems,
+        responses: ready.responses,
+        marking: ready.marking,
+      })
+      return setSheet(
+        model,
+        modifyFields(ready, {
+          responses: () => next.responses,
+          marking: () => next.marking,
+        }),
+      )
+    },
+    ReadyMixed: ready => {
+      const next = modify({
+        problems: Array.map(ready.mixedProblems, item => item.problem),
+        responses: ready.responses,
+        marking: ready.marking,
+      })
+      return setSheet(
+        model,
+        modifyFields(ready, {
+          responses: () => next.responses,
+          marking: () => next.marking,
+        }),
+      )
+    },
   })
 
 const modifyAt = <A>(
@@ -362,27 +554,28 @@ const modifyAt = <A>(
   Array.map(items, (item, index) => (index === position ? modify(item) : item))
 
 const setPart = (
-  ready: ReadySheet,
+  ready: ReadyState,
   question: number,
   part: number,
   value: string,
-): ReadySheet =>
-  modifyFields(ready, {
-    marking: (): Marking => 'Unmarked',
-    responses: responses =>
-      modifyAt(responses, question, parts =>
-        modifyAt(parts, part, () => value),
-      ),
-  })
+): Readonly<{
+  responses: ReadonlyArray<ReadonlyArray<string>>
+  marking: Marking
+}> => ({
+  marking: 'Unmarked',
+  responses: modifyAt(ready.responses, question, parts =>
+    modifyAt(parts, part, () => value),
+  ),
+})
 
 const maskedValue = (
-  ready: ReadySheet,
+  problems: ReadonlyArray<Problem.Problem>,
   question: number,
   part: number,
   value: string,
 ): string =>
   pipe(
-    Array.get(ready.problems, question),
+    Array.get(problems, question),
     Option.flatMap(problem => Array.get(Entry.fields(problem), part)),
     Option.match({
       onNone: () => value,
@@ -397,11 +590,11 @@ const isTextField = (field: Entry.Field): boolean =>
   Entry.box(field)._tag === 'Text'
 
 const firstTextBoxIn = (
-  ready: ReadySheet,
+  problems: ReadonlyArray<Problem.Problem>,
   question: number,
 ): Option.Option<string> =>
   pipe(
-    Array.get(ready.problems, question),
+    Array.get(problems, question),
     Option.flatMap(problem =>
       pipe(
         Entry.fields(problem),
@@ -412,12 +605,12 @@ const firstTextBoxIn = (
   )
 
 const nextTextBoxInSameQuestion = (
-  ready: ReadySheet,
+  problems: ReadonlyArray<Problem.Problem>,
   question: number,
   part: number,
 ): Option.Option<string> =>
   pipe(
-    Array.get(ready.problems, question),
+    Array.get(problems, question),
     Option.flatMap(problem =>
       pipe(
         Entry.fields(problem),
@@ -433,12 +626,12 @@ const nextTextBoxInSameQuestion = (
  *  the first text box of the next question that has one at all. Choices, such
  *  as the minus toggle in front of a signed fraction, are skipped. */
 const nextAnswerBox = (
-  ready: ReadySheet,
+  problems: ReadonlyArray<Problem.Problem>,
   question: number,
   part: number,
 ): Option.Option<string> =>
   pipe(
-    ready.problems,
+    problems,
     Array.drop(question),
     Array.findFirst((problem, offset) => {
       const from = offset === 0 ? part + 1 : 0
@@ -452,40 +645,70 @@ const nextAnswerBox = (
     }),
   )
 
-const clampFocusIndex = (ready: ReadySheet, index: number): number => {
-  if (ready.problems.length === 0) {
+const clampFocusIndex = (
+  problems: ReadonlyArray<Problem.Problem>,
+  index: number,
+): number => {
+  if (problems.length === 0) {
     return 0
   }
-  return Math.max(0, Math.min(ready.problems.length - 1, index))
+  return Math.max(0, Math.min(problems.length - 1, index))
 }
 
 const seedTarget = (
   sheet: Sheet,
 ): Option.Option<
-  Readonly<{ topicId: string; level: number; count: number; isFirst: boolean }>
+  Readonly<{ urlFor: (seed: string) => string; isFirst: boolean }>
 > =>
   Sheet.match(sheet, {
     Idle: () => Option.none(),
     UnknownTopic: () => Option.none(),
+    InvalidMix: () => Option.none(),
     AwaitingSeed: ({ topicId, level, count }) =>
-      Option.some({ topicId, level, count, isFirst: true }),
+      Option.some({
+        urlFor: (seed: string) => specUrl({ topicId, level, count, seed }),
+        isFirst: true,
+      }),
     Generating: ({ spec }) =>
       Option.some({
-        topicId: spec.topicId,
-        level: spec.level,
-        count: spec.count,
+        urlFor: (seed: string) =>
+          specUrl({
+            topicId: spec.topicId,
+            level: spec.level,
+            count: spec.count,
+            seed,
+          }),
         isFirst: false,
       }),
     Ready: ({ spec }) =>
       Option.some({
-        topicId: spec.topicId,
-        level: spec.level,
-        count: spec.count,
+        urlFor: (seed: string) =>
+          specUrl({
+            topicId: spec.topicId,
+            level: spec.level,
+            count: spec.count,
+            seed,
+          }),
+        isFirst: false,
+      }),
+    AwaitingMixedSeed: ({ items }) =>
+      Option.some({
+        urlFor: (seed: string) => mixedSpecUrl({ items, seed }),
+        isFirst: true,
+      }),
+    GeneratingMixed: ({ spec }) =>
+      Option.some({
+        urlFor: (seed: string) => mixedSpecUrl({ items: spec.items, seed }),
+        isFirst: false,
+      }),
+    ReadyMixed: ({ spec }) =>
+      Option.some({
+        urlFor: (seed: string) => mixedSpecUrl({ items: spec.items, seed }),
         isFirst: false,
       }),
   })
 
-const verdictOf = (ready: ReadySheet, question: number): Check.Verdict =>
+const verdictOf = (ready: ReadyState, question: number): Check.Verdict =>
   pipe(
     Option.all({
       problem: Array.get(ready.problems, question),
@@ -502,11 +725,13 @@ export const update = (model: Model, message: Message) =>
   Message.match<UpdateReturn>(message, {
     ChangedRoute: ({ route }) => enter(model, route),
 
+    ChangedMixedRoute: ({ route }) => enterMixed(model, route),
+
     CompletedGenerateSeed: ({ seed }) =>
       Option.match(seedTarget(model.sheet), {
         onNone: (): UpdateReturn => ({ model }),
-        onSome: ({ topicId, level, count, isFirst }): UpdateReturn => {
-          const url = specUrl({ topicId, level, count, seed })
+        onSome: ({ urlFor, isFirst }): UpdateReturn => {
+          const url = urlFor(seed)
           // NOTE: the first seed replaces the seedless URL so Back does not
           // land on it and immediately generate another worksheet.
           return {
@@ -541,19 +766,39 @@ export const update = (model: Model, message: Message) =>
       }
     },
 
+    CompletedGenerateMixedWorksheet: ({ spec, mixedProblems }) => {
+      if (!isShowingMixed(model.sheet, spec)) {
+        return { model }
+      }
+      return {
+        model: modifyFields(model, {
+          focusQuestion: () => 0,
+          sheet: () =>
+            Sheet.ReadyMixed({
+              spec,
+              mixedProblems,
+              responses: Array.map(mixedProblems, ({ problem }) =>
+                Entry.emptyResponse(problem),
+              ),
+              marking: 'Unmarked',
+            }),
+        }),
+      }
+    },
+
     UpdatedAnswer: ({ question, part, value }) => ({
-      model: modifyReady(model, ready =>
+      model: modifyReadyState(model, ready =>
         setPart(
           ready,
           question,
           part,
-          maskedValue(ready, question, part, value),
+          maskedValue(ready.problems, question, part, value),
         ),
       ),
     }),
 
     SelectedChoice: ({ question, part, value }) => ({
-      model: modifyReady(model, ready => {
+      model: modifyReadyState(model, ready => {
         const isSelected = pipe(
           Array.get(ready.responses, question),
           Option.flatMap(parts => Array.get(parts, part)),
@@ -564,48 +809,51 @@ export const update = (model: Model, message: Message) =>
     }),
 
     PressedEnterInAnswer: ({ question, part }) =>
-      Sheet.match<UpdateReturn>(model.sheet, {
-        Idle: () => ({ model }),
-        UnknownTopic: () => ({ model }),
-        AwaitingSeed: () => ({ model }),
-        Generating: () => ({ model }),
-        Ready: ready => {
+      Option.match(toReadyState(model.sheet), {
+        onNone: (): UpdateReturn => ({ model }),
+        onSome: ready => {
           if (model.viewMode === 'Focus') {
-            return Option.match(nextTextBoxInSameQuestion(ready, question, part), {
-              onSome: (id): UpdateReturn => ({
-                model,
-                commands: [FocusAnswer({ selector: `#${id}` })],
-              }),
-              onNone: (): UpdateReturn => {
-                if (question + 1 < ready.problems.length) {
-                  const nextIndex = question + 1
-                  const nextModel = modifyFields(model, {
-                    focusQuestion: () => nextIndex,
-                  })
-                  return Option.match(firstTextBoxIn(ready, nextIndex), {
-                    onNone: (): UpdateReturn => ({ model: nextModel }),
-                    onSome: (id): UpdateReturn => ({
-                      model: nextModel,
-                      commands: [FocusAnswer({ selector: `#${id}` })],
-                    }),
-                  })
-                }
-                return {
-                  model: setSheet(
-                    model,
-                    modifyFields(ready, { marking: (): Marking => 'Marked' }),
-                  ),
-                }
+            return Option.match(
+              nextTextBoxInSameQuestion(ready.problems, question, part),
+              {
+                onSome: (id): UpdateReturn => ({
+                  model,
+                  commands: [FocusAnswer({ selector: `#${id}` })],
+                }),
+                onNone: (): UpdateReturn => {
+                  if (question + 1 < ready.problems.length) {
+                    const nextIndex = question + 1
+                    const nextModel = modifyFields(model, {
+                      focusQuestion: () => nextIndex,
+                    })
+                    return Option.match(
+                      firstTextBoxIn(ready.problems, nextIndex),
+                      {
+                        onNone: (): UpdateReturn => ({ model: nextModel }),
+                        onSome: (id): UpdateReturn => ({
+                          model: nextModel,
+                          commands: [FocusAnswer({ selector: `#${id}` })],
+                        }),
+                      },
+                    )
+                  }
+                  return {
+                    model: modifyReadyState(model, current => ({
+                      responses: current.responses,
+                      marking: 'Marked',
+                    })),
+                  }
+                },
               },
-            })
+            )
           }
 
-          return Option.match(nextAnswerBox(ready, question, part), {
+          return Option.match(nextAnswerBox(ready.problems, question, part), {
             onNone: (): UpdateReturn => ({
-              model: setSheet(
-                model,
-                modifyFields(ready, { marking: (): Marking => 'Marked' }),
-              ),
+              model: modifyReadyState(model, current => ({
+                responses: current.responses,
+                marking: 'Marked',
+              })),
             }),
             onSome: (id): UpdateReturn => ({
               model,
@@ -618,27 +866,23 @@ export const update = (model: Model, message: Message) =>
     CompletedFocusAnswer: () => ({ model }),
 
     ClickedCheckAnswers: () => ({
-      model: modifyReady(model, ready =>
-        modifyFields(ready, { marking: (): Marking => 'Marked' }),
-      ),
+      model: modifyReadyState(model, ready => ({
+        responses: ready.responses,
+        marking: 'Marked',
+      })),
     }),
 
     ClickedClearAnswers: () => ({
-      model: modifyReady(model, ready =>
-        modifyFields(ready, {
-          marking: (): Marking => 'Unmarked',
-          responses: () => Array.map(ready.problems, Entry.emptyResponse),
-        }),
-      ),
+      model: modifyReadyState(model, ready => ({
+        marking: 'Unmarked',
+        responses: Array.map(ready.problems, Entry.emptyResponse),
+      })),
     }),
 
     ClickedRetryMissed: () =>
-      Sheet.match<UpdateReturn>(model.sheet, {
-        Idle: () => ({ model }),
-        UnknownTopic: () => ({ model }),
-        AwaitingSeed: () => ({ model }),
-        Generating: () => ({ model }),
-        Ready: ready => {
+      Option.match(toReadyState(model.sheet), {
+        onNone: (): UpdateReturn => ({ model }),
+        onSome: ready => {
           const nextResponses = Array.map(ready.problems, (problem, index) => {
             const verdict = verdictOf(ready, index)
             if (verdict._tag === 'Correct') {
@@ -657,21 +901,38 @@ export const update = (model: Model, message: Message) =>
             () => 0,
           )
           return {
-            model: modifyFields(model, {
-              focusQuestion: () => firstMissed,
-              sheet: () =>
-                modifyFields(ready, {
-                  marking: (): Marking => 'Unmarked',
-                  responses: () => nextResponses,
-                }),
-            }),
+            model: modifyFields(
+              modifyReadyState(model, () => ({
+                marking: 'Unmarked',
+                responses: nextResponses,
+              })),
+              { focusQuestion: () => firstMissed },
+            ),
           }
         },
       }),
 
+    ClickedToggleGuide: () => ({
+      model: modifyFields(model, {
+        exerciseGuide: current => (current === 'Shown' ? 'Hidden' : 'Shown'),
+      }),
+    }),
+
+    ClickedToggleMoreTools: () => ({
+      model: modifyFields(model, {
+        moreTools: current => (current === 'Shown' ? 'Hidden' : 'Shown'),
+      }),
+    }),
+
     ClickedToggleAnswerKey: () => ({
       model: modifyFields(model, {
         answerKey: answerKey => (answerKey === 'Shown' ? 'Hidden' : 'Shown'),
+      }),
+    }),
+
+    ClickedToggleWorkedSteps: () => ({
+      model: modifyFields(model, {
+        workedSteps: current => (current === 'Shown' ? 'Hidden' : 'Shown'),
       }),
     }),
 
@@ -708,14 +969,11 @@ export const update = (model: Model, message: Message) =>
     }),
 
     SelectedFocusQuestion: ({ question }) =>
-      Sheet.match<UpdateReturn>(model.sheet, {
-        Idle: () => ({ model }),
-        UnknownTopic: () => ({ model }),
-        AwaitingSeed: () => ({ model }),
-        Generating: () => ({ model }),
-        Ready: ready => ({
+      Option.match(toReadyState(model.sheet), {
+        onNone: (): UpdateReturn => ({ model }),
+        onSome: ready => ({
           model: modifyFields(model, {
-            focusQuestion: () => clampFocusIndex(ready, question),
+            focusQuestion: () => clampFocusIndex(ready.problems, question),
           }),
         }),
       }),
@@ -784,6 +1042,12 @@ export const update = (model: Model, message: Message) =>
 export const informRouteChanged = (model: Model, route: WorksheetRoute) =>
   update(model, Message.ChangedRoute({ route }))
 
+/** Tells the worksheet page that the mixed-worksheet route changed. */
+export const informMixedRouteChanged = (
+  model: Model,
+  route: MixedWorksheetRoute,
+) => update(model, Message.ChangedMixedRoute({ route }))
+
 // VIEW
 
 const SECONDARY_BUTTON =
@@ -792,12 +1056,12 @@ const SECONDARY_BUTTON =
 const PRIMARY_BUTTON =
   'inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 text-sm font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-const answeredCount = (ready: ReadySheet): number =>
+const answeredCount = (ready: ReadyState): number =>
   Array.filter(ready.responses, parts =>
     Array.some(parts, part => part.trim() !== ''),
   ).length
 
-const isQuestionAnswered = (ready: ReadySheet, question: number): boolean =>
+const isQuestionAnswered = (ready: ReadyState, question: number): boolean =>
   pipe(
     Array.get(ready.responses, question),
     Option.exists(parts => Array.some(parts, part => part.trim() !== '')),
@@ -1021,7 +1285,17 @@ const answerEntryView = (
   const [, views] = Array.mapAccum(slots, 0, (part, slot) =>
     Entry.Slot.match<Entry.Field, readonly [number, Html]>(slot, {
       Box: ({ field }) => [part + 1, boxView(field, part, false)],
-      Symbol: ({ text }) => [part, h.span([h.Class('text-muted')], [text])],
+      Symbol: ({ text }) => {
+        const trimmed = text.trim()
+        const hasLetters = /[A-Za-z]/.test(trimmed)
+        return [
+          part,
+          h.span(
+            [h.Class(hasLetters ? 'font-math text-ink' : 'font-math text-muted')],
+            hasLetters ? notationView(trimmed, h) : [trimmed],
+          ),
+        ]
+      },
       Stacked: ({ over, under }) => [
         part + 2,
         stackedView(
@@ -1237,41 +1511,327 @@ const problemBodyView = (
               ),
             ],
           )
-        : h.div(
+        : Problem.isEquation(problem.tokens)
+          ? h.div(
+              [h.Class(isFocus ? 'flex flex-col gap-5' : 'flex flex-col gap-3')],
+              [
+                h.div(
+                  [
+                    h.Class(
+                      isFocus
+                        ? 'flex flex-wrap items-center gap-x-3.5 gap-y-2 font-math text-[34px] font-medium text-ink sm:text-[42px]'
+                        : isPaper
+                          ? 'flex flex-wrap items-center gap-x-2 gap-y-1.5 font-math text-[20px] font-medium text-ink'
+                          : 'flex flex-wrap items-center gap-x-3 gap-y-1.5 font-math text-[26px] font-medium text-ink print:gap-x-2 print:text-[20px]',
+                    ),
+                  ],
+                  [number, ...tokensView(problem.tokens, h)],
+                ),
+                h.div(
+                  [
+                    h.Class(
+                      isFocus
+                        ? 'font-math text-[28px] font-medium text-ink'
+                        : isPaper
+                          ? 'ml-8 font-math text-lg font-medium text-ink'
+                          : 'ml-9 font-math text-2xl font-medium text-ink print:ml-8 print:text-lg',
+                    ),
+                  ],
+                  [entry],
+                ),
+              ],
+            )
+          : h.div(
+              [
+                h.Class(
+                  isFocus
+                    ? 'flex flex-wrap items-center gap-x-3.5 gap-y-3 font-math text-[34px] font-medium text-ink sm:text-[42px]'
+                    : isPaper
+                      ? 'flex flex-wrap items-center gap-x-2 gap-y-2 font-math text-[20px] font-medium text-ink'
+                      : 'flex flex-wrap items-center gap-x-3 gap-y-2 font-math text-[26px] font-medium text-ink print:gap-x-2 print:text-[20px]',
+                ),
+              ],
+              [
+                number,
+                ...Problem.withAnswer(
+                  problem.tokens,
+                  token => tokenView(token, h),
+                  h.span([h.Class('font-math text-muted')], ['=']),
+                  [entry],
+                ),
+              ],
+            ),
+  })
+
+type SheetEntry = Readonly<{
+  problem: Problem.Problem
+  topicSource: Option.Option<string>
+  key: string
+}>
+
+type ActiveSheet = Readonly<{
+  title: string
+  subtitle: string
+  answerKeyTitle: string
+  code: string
+  filename: string
+  problems: ReadonlyArray<Problem.Problem>
+  entries: ReadonlyArray<SheetEntry>
+  responses: ReadonlyArray<ReadonlyArray<string>>
+  marking: Marking
+  shortBy: number
+  topicSources: ReadonlyArray<Option.Option<string>>
+  singleTopic: Option.Option<
+    Readonly<{
+      topic: Topic
+      spec: Catalog.WorksheetSpec
+      description: string
+    }>
+  >
+  mixedSummary: ReadonlyArray<string>
+  guideTopics: ReadonlyArray<Topic>
+}>
+
+const itemKey = (
+  problem: Problem.Problem,
+  topicSource: Option.Option<string>,
+): string =>
+  Option.match(topicSource, {
+    onNone: () => Problem.questionText(problem),
+    onSome: source => `${source}::${Problem.questionText(problem)}`,
+  })
+
+const topicGuideCardView = (
+  topic: Topic,
+  showTopicHeading: boolean,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const guide = Guides.guideForTopic(topic.id)
+
+  return h.keyed('div')(
+    `guide-${topic.id}`,
+    [
+      h.Class(
+        'flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-4',
+      ),
+    ],
+    [
+      showTopicHeading
+        ? h.div(
+            [h.Class('flex flex-wrap items-baseline justify-between gap-2')],
             [
-              h.Class(
-                isFocus
-                  ? 'flex flex-wrap items-center gap-x-3.5 gap-y-3 font-math text-[34px] font-medium text-ink sm:text-[42px]'
-                  : isPaper
-                    ? 'flex flex-wrap items-center gap-x-2 gap-y-2 font-math text-[20px] font-medium text-ink'
-                    : 'flex flex-wrap items-center gap-x-3 gap-y-2 font-math text-[26px] font-medium text-ink print:gap-x-2 print:text-[20px]',
+              h.h3(
+                [h.Class('font-display text-sm font-semibold text-ink')],
+                [topic.title],
+              ),
+              h.span(
+                [h.Class('text-[11px] font-medium text-muted')],
+                [`${topic.strand} · ${topic.subStrand}`],
               ),
             ],
+          )
+        : h.empty,
+      h.p([h.Class('text-sm leading-relaxed text-ink')], [guide.summary]),
+      h.div(
+        [
+          h.Class(
+            'rounded-lg border border-accent/25 bg-accent-soft/65 px-3.5 py-2 font-mono text-xs font-medium text-ink sm:text-[13px]',
+          ),
+        ],
+        [
+          h.span(
             [
-              number,
-              ...Problem.withAnswer(
-                problem.tokens,
-                token => tokenView(token, h),
-                h.span([h.Class('font-math text-muted')], ['=']),
-                [entry],
+              h.Class(
+                'mr-2 font-sans text-[11px] font-semibold tracking-wide text-accent uppercase',
+              ),
+            ],
+            ['Key rule'],
+          ),
+          guide.formula,
+        ],
+      ),
+      h.div(
+        [h.Class('grid grid-cols-1 gap-4 md:grid-cols-2')],
+        [
+          h.div(
+            [h.Class('flex flex-col gap-2')],
+            [
+              h.h4(
+                [
+                  h.Class(
+                    'text-xs font-semibold tracking-wide text-muted uppercase',
+                  ),
+                ],
+                ['How to solve'],
+              ),
+              h.ol(
+                [h.Class('flex flex-col gap-1.5 text-xs leading-relaxed text-ink')],
+                guide.steps.map((step, index) =>
+                  h.keyed('li')(
+                    `guide-step-${topic.id}-${step}`,
+                    [h.Class('flex items-baseline gap-2')],
+                    [
+                      h.span(
+                        [
+                          h.Class(
+                            'flex size-4 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-[10px] font-semibold text-accent',
+                          ),
+                        ],
+                        [`${index + 1}`],
+                      ),
+                      h.span([], [step]),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-  })
+          h.div(
+            [h.Class('flex flex-col gap-2')],
+            [
+              h.h4(
+                [
+                  h.Class(
+                    'text-xs font-semibold tracking-wide text-muted uppercase',
+                  ),
+                ],
+                ['Hints & tricks'],
+              ),
+              h.ul(
+                [h.Class('flex flex-col gap-1.5 text-xs leading-relaxed text-ink')],
+                guide.tricks.map(trick =>
+                  h.keyed('li')(
+                    `guide-trick-${topic.id}-${trick}`,
+                    [h.Class('flex items-start gap-2')],
+                    [
+                      h.span(
+                        [h.Class('mt-0.5 shrink-0 font-bold text-accent')],
+                        ['•'],
+                      ),
+                      h.span([], [trick]),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      h.div(
+        [
+          h.Class(
+            'flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border border-line bg-paper px-3 py-2 text-xs leading-relaxed text-ink',
+          ),
+        ],
+        [
+          h.span([h.Class('font-semibold text-accent')], ['Worked example:']),
+          h.span([h.Class('font-medium text-ink')], [guide.example.prompt]),
+          h.span([h.Class('text-muted')], ['→']),
+          h.span([h.Class('font-mono text-ink')], [guide.example.solution]),
+        ],
+      ),
+    ],
+  )
+}
+
+const exerciseGuideView = (
+  active: ActiveSheet,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const isMultiTopic = active.guideTopics.length > 1
+  return h.section(
+    [
+      h.Role('region'),
+      h.AriaLabel('Exercise guide and tricks'),
+      h.Class(
+        'flex flex-col gap-3 rounded-2xl border border-accent/25 bg-accent-soft/35 p-4 sm:p-5 print:hidden',
+      ),
+    ],
+    [
+      h.div(
+        [h.Class('flex flex-wrap items-center justify-between gap-2')],
+        [
+          h.div(
+            [h.Class('flex items-center gap-2')],
+            [
+              h.span([h.Class('text-accent')], [iconView('lightbulb', h)]),
+              h.h2(
+                [h.Class('font-display text-base font-semibold text-ink')],
+                [
+                  isMultiTopic
+                    ? 'Exercise guides, hints & tricks'
+                    : `${active.title} — Guide & tricks`,
+                ],
+              ),
+            ],
+          ),
+          h.button(
+            [
+              h.Type('button'),
+              h.OnClick(Message.ClickedToggleGuide()),
+              h.Class(
+                'inline-flex h-8 items-center gap-1 rounded-lg border border-edge bg-surface px-2.5 text-xs font-medium text-muted transition-colors duration-150 hover:border-accent hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              ),
+            ],
+            ['Hide guide'],
+          ),
+        ],
+      ),
+      h.div(
+        [h.Class('flex flex-col gap-3')],
+        active.guideTopics.map(topic =>
+          topicGuideCardView(topic, isMultiTopic, h),
+        ),
+      ),
+    ],
+  )
+}
+
+const workedStepsView = (
+  problem: Problem.Problem,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const { steps } = Solutions.explainProblem(problem)
+  return h.ol(
+    [
+      h.Class(
+        'mt-1.5 flex flex-col gap-1 border-l-2 border-accent/35 pl-3 text-xs leading-relaxed text-muted print:border-ink/30 print:text-ink/80',
+      ),
+    ],
+    steps.map((step, index) =>
+      h.keyed('li')(
+        `step-${step}`,
+        [h.Class('flex items-baseline gap-1.5')],
+        [
+          h.span(
+            [
+              h.Class(
+                'shrink-0 font-mono text-[11px] font-medium text-accent print:text-ink',
+              ),
+            ],
+            [`${index + 1}.`],
+          ),
+          h.span([], [step]),
+        ],
+      ),
+    ),
+  )
+}
 
 const questionView = (
   model: Model,
-  ready: ReadySheet,
+  active: ActiveSheet,
   problem: Problem.Problem,
   question: number,
   isPaper: boolean,
   h: HtmlBuilder<Message>,
 ): Html => {
   const parts = Option.getOrElse(
-    Array.get(ready.responses, question),
+    Array.get(active.responses, question),
     (): ReadonlyArray<string> => [],
   )
-  const verdict = verdictOf(ready, question)
+  const topicSource = Option.flatten(Array.get(active.topicSources, question))
+  const verdict = verdictOf(active, question)
   const number = h.span(
     [
       h.Class(
@@ -1286,17 +1846,31 @@ const questionView = (
   const spaceClass = spacingClasses(model.printSpacing, isPaper)
   const cardClass = isPaper
     ? `flex break-inside-avoid flex-col gap-2 border-b border-line px-0 ${spaceClass}`
-    : `flex break-inside-avoid flex-col gap-2.5 rounded-xl border px-4 py-4 transition-colors duration-150 print:rounded-none print:border-0 print:border-b print:border-line print:bg-white print:px-0 ${spaceClass} ${questionTone(ready.marking, verdict)}`
+    : `flex break-inside-avoid flex-col gap-2.5 rounded-xl border px-4 py-4 transition-colors duration-150 print:rounded-none print:border-0 print:border-b print:border-line print:bg-white print:px-0 ${spaceClass} ${questionTone(active.marking, verdict)}`
 
   return h.keyed('li')(
-    Problem.questionText(problem),
+    itemKey(problem, topicSource),
     [h.Class(cardClass)],
     [
+      Option.match(topicSource, {
+        onNone: () => h.empty,
+        onSome: source =>
+          h.div(
+            [
+              h.Class(
+                isPaper
+                  ? 'ml-8 font-mono text-[11px] font-medium text-muted'
+                  : 'ml-9 font-mono text-[11px] font-medium text-muted print:ml-8',
+              ),
+            ],
+            [source],
+          ),
+      }),
       body,
       !isPaper && model.inlineLatex === 'Shown'
         ? inlineLatexView(problem, 'ml-9', h)
         : h.empty,
-      !isPaper && ready.marking === 'Marked'
+      !isPaper && active.marking === 'Marked'
         ? feedbackView(verdict, problem.answer, 'ml-9', h)
         : h.empty,
     ],
@@ -1310,7 +1884,7 @@ type Tally = Readonly<{
   empty: number
 }>
 
-const tallyOf = (ready: ReadySheet): Tally => {
+const tallyOf = (ready: ReadyState): Tally => {
   const verdicts = ready.problems.map((_, question) =>
     verdictOf(ready, question),
   )
@@ -1358,7 +1932,7 @@ const scoreBarSegmentView = (
   ])
 }
 
-const scoreView = (ready: ReadySheet, h: HtmlBuilder<Message>): Html => {
+const scoreView = (ready: ReadyState, h: HtmlBuilder<Message>): Html => {
   const tally = tallyOf(ready)
   const total = ready.problems.length
 
@@ -1437,106 +2011,107 @@ const printLayoutPanelView = (
   const isPreview = model.viewMode === 'PrintPreview'
 
   return h.div(
-    [
-      h.Class(
-        'flex flex-col gap-4 rounded-xl border border-line bg-surface p-5',
-      ),
-    ],
+    [h.Class('flex flex-col gap-4 border-t border-line pt-4')],
     [
       h.div(
-        [h.Class('flex items-center justify-between gap-2')],
+        [h.Class('flex flex-wrap items-center justify-between gap-2')],
         [
           h.h2(
-            [h.Class('font-display text-base font-semibold text-ink')],
-            ['Print layout'],
+            [h.Class('font-display text-sm font-semibold text-ink')],
+            ['Print & page layout'],
           ),
           h.span([h.Class('text-xs text-muted')], ['A4 / Letter']),
         ],
       ),
       h.div(
-        [h.Class('flex flex-col gap-1.5')],
+        [h.Class('grid grid-cols-1 gap-4 sm:grid-cols-2')],
         [
-          h.span(
+          h.div(
+            [h.Class('flex flex-col gap-1.5')],
             [
-              h.Id('print-columns-label'),
-              h.Class('text-xs font-medium text-muted'),
+              h.span(
+                [
+                  h.Id('print-columns-label'),
+                  h.Class('text-xs font-medium text-muted'),
+                ],
+                ['Columns'],
+              ),
+              h.div(
+                [
+                  h.Role('group'),
+                  h.AriaLabelledBy('print-columns-label'),
+                  h.Class('flex gap-1 rounded-[10px] bg-ground p-1'),
+                ],
+                [
+                  segmentedButton(
+                    'cols-one',
+                    '1 column',
+                    model.printColumns === 'One',
+                    Message.SelectedPrintColumns({ columns: 'One' }),
+                    h,
+                  ),
+                  segmentedButton(
+                    'cols-two',
+                    '2 columns',
+                    model.printColumns === 'Two',
+                    Message.SelectedPrintColumns({ columns: 'Two' }),
+                    h,
+                  ),
+                ],
+              ),
             ],
-            ['Columns'],
           ),
           h.div(
+            [h.Class('flex flex-col gap-1.5')],
             [
-              h.Role('group'),
-              h.AriaLabelledBy('print-columns-label'),
-              h.Class('flex gap-1 rounded-[10px] bg-ground p-1'),
-            ],
-            [
-              segmentedButton(
-                'cols-one',
-                '1 column',
-                model.printColumns === 'One',
-                Message.SelectedPrintColumns({ columns: 'One' }),
-                h,
+              h.span(
+                [
+                  h.Id('print-spacing-label'),
+                  h.Class('text-xs font-medium text-muted'),
+                ],
+                ['Work space'],
               ),
-              segmentedButton(
-                'cols-two',
-                '2 columns',
-                model.printColumns === 'Two',
-                Message.SelectedPrintColumns({ columns: 'Two' }),
-                h,
+              h.div(
+                [
+                  h.Role('group'),
+                  h.AriaLabelledBy('print-spacing-label'),
+                  h.Class('flex gap-1 rounded-[10px] bg-ground p-1'),
+                ],
+                [
+                  segmentedButton(
+                    'space-compact',
+                    'Compact',
+                    model.printSpacing === 'Compact',
+                    Message.SelectedPrintSpacing({ spacing: 'Compact' }),
+                    h,
+                  ),
+                  segmentedButton(
+                    'space-standard',
+                    'Standard',
+                    model.printSpacing === 'Standard',
+                    Message.SelectedPrintSpacing({ spacing: 'Standard' }),
+                    h,
+                  ),
+                  segmentedButton(
+                    'space-roomy',
+                    'Roomy',
+                    model.printSpacing === 'Roomy',
+                    Message.SelectedPrintSpacing({ spacing: 'Roomy' }),
+                    h,
+                  ),
+                ],
               ),
             ],
           ),
         ],
       ),
       h.div(
-        [h.Class('flex flex-col gap-1.5')],
-        [
-          h.span(
-            [
-              h.Id('print-spacing-label'),
-              h.Class('text-xs font-medium text-muted'),
-            ],
-            ['Work space'],
-          ),
-          h.div(
-            [
-              h.Role('group'),
-              h.AriaLabelledBy('print-spacing-label'),
-              h.Class('flex gap-1 rounded-[10px] bg-ground p-1'),
-            ],
-            [
-              segmentedButton(
-                'space-compact',
-                'Compact',
-                model.printSpacing === 'Compact',
-                Message.SelectedPrintSpacing({ spacing: 'Compact' }),
-                h,
-              ),
-              segmentedButton(
-                'space-standard',
-                'Standard',
-                model.printSpacing === 'Standard',
-                Message.SelectedPrintSpacing({ spacing: 'Standard' }),
-                h,
-              ),
-              segmentedButton(
-                'space-roomy',
-                'Roomy',
-                model.printSpacing === 'Roomy',
-                Message.SelectedPrintSpacing({ spacing: 'Roomy' }),
-                h,
-              ),
-            ],
-          ),
-        ],
-      ),
-      h.div(
-        [h.Class('flex flex-col gap-1 border-t border-line pt-3')],
+        [h.Class('flex flex-wrap items-center gap-x-6 gap-y-2')],
         [
           h.label(
             [
               h.Class(
-                'flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-ink',
+                'flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-ink',
               ),
             ],
             [
@@ -1552,7 +2127,7 @@ const printLayoutPanelView = (
           h.label(
             [
               h.Class(
-                'flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-ink',
+                'flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-ink',
               ),
             ],
             [
@@ -1565,10 +2140,26 @@ const printLayoutPanelView = (
               'Include the answer key when printing',
             ],
           ),
+          h.label(
+            [
+              h.Class(
+                'flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-ink',
+              ),
+            ],
+            [
+              h.input([
+                h.Type('checkbox'),
+                h.Checked(model.workedSteps === 'Shown'),
+                h.OnClick(Message.ClickedToggleWorkedSteps()),
+                h.Class('size-4 accent-accent'),
+              ]),
+              'Include worked steps in answer key',
+            ],
+          ),
         ],
       ),
       h.div(
-        [h.Class('flex flex-col gap-2.5 pt-1')],
+        [h.Class('flex flex-wrap items-center gap-2.5')],
         [
           h.button(
             [
@@ -1576,7 +2167,7 @@ const printLayoutPanelView = (
               h.AriaPressed(isPreview ? 'true' : 'false'),
               h.OnClick(Message.ClickedTogglePrintPreview()),
               h.Class(
-                `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isPreview ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
+                `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isPreview ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
               ),
             ],
             [
@@ -1588,7 +2179,11 @@ const printLayoutPanelView = (
             [
               h.Type('button'),
               h.OnClick(Message.ClickedPrint()),
-              h.Class(isPreview ? PRIMARY_BUTTON : SECONDARY_BUTTON),
+              h.Class(
+                isPreview
+                  ? 'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-4 text-xs font-semibold text-on-accent transition-colors duration-150 hover:bg-accent-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                  : 'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-edge bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-accent hover:text-accent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              ),
             ],
             [iconView('print', h), 'Print worksheet'],
           ),
@@ -1598,83 +2193,141 @@ const printLayoutPanelView = (
   )
 }
 
-const resultsView = (
+const moreToolsPanelView = (
   model: Model,
-  ready: ReadySheet,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
-): Html => {
-  const answered = answeredCount(ready)
-  const total = ready.problems.length
-  const progressPct = total > 0 ? Math.round((answered / total) * 100) : 0
-  const tally = tallyOf(ready)
-  const hasMissed = ready.marking === 'Marked' && tally.correct < total
-
-  return h.aside(
+): Html =>
+  h.section(
     [
-      h.AriaLabel('Results'),
+      h.Role('region'),
+      h.AriaLabel('More worksheet options'),
       h.Class(
-        'flex max-w-full flex-[1_1_280px] flex-col gap-4 lg:sticky lg:top-22 print:hidden',
+        'flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 print:hidden',
       ),
     ],
     [
-      model.viewMode !== 'PrintPreview' && model.viewMode !== 'Latex'
-        ? h.div(
-            [
-              h.Class(
-                'flex flex-col gap-3.5 rounded-xl border border-line bg-surface p-5',
-              ),
-            ],
-            [
-              ready.marking === 'Marked'
-                ? scoreView(ready, h)
-                : h.div(
-                    [h.Class('flex flex-col gap-2.5')],
+      h.div(
+        [h.Class('flex flex-wrap items-center justify-between gap-4')],
+        [
+          Option.match(active.singleTopic, {
+            onSome: ({ spec }) => countStepperView(spec, h),
+            onNone: () =>
+              h.div(
+                [h.Class('flex flex-wrap items-center gap-2 text-xs text-muted')],
+                [
+                  h.span([h.Class('font-semibold text-ink')], ['Topics:']),
+                  ...active.mixedSummary.map(label =>
+                    h.keyed('span')(
+                      label,
+                      [h.Class('text-muted')],
+                      [label],
+                    ),
+                  ),
+                  h.a(
                     [
-                      h.div(
-                        [h.Class('flex items-baseline justify-between gap-2')],
-                        [
-                          h.span(
-                            [
-                              h.Class(
-                                'font-display text-base font-semibold text-ink',
-                              ),
-                            ],
-                            ['Check your work'],
-                          ),
-                          h.span(
-                            [
-                              h.Class(
-                                'font-mono text-xs text-muted tabular-nums',
-                              ),
-                            ],
-                            [`${answered}/${total}`],
-                          ),
-                        ],
+                      h.Href(libraryRouter()),
+                      h.Class('font-semibold text-accent hover:underline'),
+                    ],
+                    ['Build another mix'],
+                  ),
+                ],
+              ),
+          }),
+          h.div(
+            [h.Class('flex flex-wrap items-center gap-2')],
+            [
+              model.viewMode === 'Interactive' || model.viewMode === 'Focus'
+                ? h.button(
+                    [
+                      h.Type('button'),
+                      h.AriaPressed(
+                        model.inlineLatex === 'Shown' ? 'true' : 'false',
                       ),
-                      h.div(
-                        [
-                          h.AriaHidden(true),
-                          h.Class(
-                            'h-1.5 w-full overflow-hidden rounded-full bg-ground',
-                          ),
-                        ],
-                        [
-                          h.div([
-                            h.Class(
-                              'h-full rounded-full bg-accent transition-[width] duration-150',
-                            ),
-                            h.Style({ width: `${progressPct}%` }),
-                          ]),
-                        ],
-                      ),
-                      h.p(
-                        [h.Class('text-sm leading-relaxed text-muted')],
-                        [
-                          'Fill in your answers, then check them. Press Enter to jump to the next box.',
-                        ],
+                      h.OnClick(Message.ClickedToggleInlineLatex()),
+                      h.Class(
+                        `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${model.inlineLatex === 'Shown' ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
                       ),
                     ],
+                    [iconView('code', h), 'Show LaTeX syntax'],
+                  )
+                : h.empty,
+              copyLinkButtonView(model.linkCopy, h),
+              h.span(
+                [h.Class('pl-1 font-mono text-xs text-muted tabular-nums')],
+                [active.code],
+              ),
+            ],
+          ),
+        ],
+      ),
+      printLayoutPanelView(model, h),
+    ],
+  )
+
+const actionBarView = (
+  model: Model,
+  active: ActiveSheet,
+  h: HtmlBuilder<Message>,
+): Html => {
+  if (model.viewMode === 'PrintPreview' || model.viewMode === 'Latex') {
+    return h.empty
+  }
+
+  const answered = answeredCount(active)
+  const total = active.problems.length
+  const progressPct = total > 0 ? Math.round((answered / total) * 100) : 0
+  const tally = tallyOf(active)
+  const hasMissed = active.marking === 'Marked' && tally.correct < total
+
+  return h.section(
+    [
+      h.AriaLabel('Results'),
+      h.Class(
+        'flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 print:hidden',
+      ),
+    ],
+    [
+      active.marking === 'Marked'
+        ? scoreView(active, h)
+        : h.div(
+            [h.Class('flex flex-col gap-2')],
+            [
+              h.div(
+                [h.Class('flex items-baseline justify-between gap-2')],
+                [
+                  h.span(
+                    [h.Class('text-xs font-medium text-muted')],
+                    ['Press Enter to jump to the next answer box.'],
                   ),
+                  h.span(
+                    [h.Class('font-mono text-xs text-muted tabular-nums')],
+                    [`${answered}/${total} answered`],
+                  ),
+                ],
+              ),
+              h.div(
+                [
+                  h.AriaHidden(true),
+                  h.Class('h-1.5 w-full overflow-hidden rounded-full bg-ground'),
+                ],
+                [
+                  h.div([
+                    h.Class(
+                      'h-full rounded-full bg-accent transition-[width] duration-150',
+                    ),
+                    h.Style({ width: `${progressPct}%` }),
+                  ]),
+                ],
+              ),
+            ],
+          ),
+      h.div(
+        [h.Class('flex flex-wrap items-center justify-between gap-3')],
+        [
+          h.div(
+            [h.Class('flex flex-wrap items-center gap-2.5')],
+            [
               h.button(
                 [
                   h.Type('button'),
@@ -1701,25 +2354,25 @@ const resultsView = (
                 ],
                 ['Clear answers'],
               ),
-              h.button(
-                [
-                  h.Type('button'),
-                  h.AriaPressed(model.answerKey === 'Shown' ? 'true' : 'false'),
-                  h.OnClick(Message.ClickedToggleAnswerKey()),
-                  h.Class(
-                    'h-10 rounded-lg text-sm font-medium text-accent transition-colors duration-150 hover:text-accent-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                  ),
-                ],
-                [
-                  model.answerKey === 'Shown'
-                    ? 'Hide answer key'
-                    : 'Show answer key',
-                ],
+            ],
+          ),
+          h.button(
+            [
+              h.Type('button'),
+              h.AriaPressed(model.answerKey === 'Shown' ? 'true' : 'false'),
+              h.OnClick(Message.ClickedToggleAnswerKey()),
+              h.Class(
+                'inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium text-accent transition-colors duration-150 hover:text-accent-strong cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
               ),
             ],
-          )
-        : h.empty,
-      printLayoutPanelView(model, h),
+            [
+              model.answerKey === 'Shown'
+                ? 'Hide answer key'
+                : 'Show answer key',
+            ],
+          ),
+        ],
+      ),
     ],
   )
 }
@@ -1887,10 +2540,7 @@ const paperScoreBoxView = (
 
 const paperHeaderView = (
   model: Model,
-  topic: Topic,
-  spec: Catalog.WorksheetSpec,
-  questionCount: number,
-  description: string,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html =>
   h.div(
@@ -1912,15 +2562,12 @@ const paperHeaderView = (
                     'font-display text-2xl leading-tight font-semibold tracking-tight text-ink',
                   ),
                 ],
-                [topic.title],
+                [active.title],
               ),
-              h.p(
-                [h.Class('text-sm text-muted')],
-                [`Level ${spec.level} · ${description}`],
-              ),
+              h.p([h.Class('text-sm text-muted')], [active.subtitle]),
             ],
           ),
-          paperScoreBoxView(questionCount, 'flex', h),
+          paperScoreBoxView(active.problems.length, 'flex', h),
         ],
       ),
       model.studentHeader === 'Shown'
@@ -1960,18 +2607,85 @@ const copyLinkButtonView = (
 
 const headingView = (
   model: Model,
-  topic: Topic,
-  spec: Catalog.WorksheetSpec,
-  questionCount: number,
-  description: string,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html => {
   const isPreview = model.viewMode === 'PrintPreview'
 
+  const breadcrumbChildren: ReadonlyArray<Html> = Option.match(
+    active.singleTopic,
+    {
+      onNone: () => [
+        h.a(
+          [
+            h.Href(libraryRouter()),
+            h.Class(
+              'text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+            ),
+          ],
+          ['All topics'],
+        ),
+        h.span([h.AriaHidden(true)], ['/']),
+        h.span([h.Class('text-ink')], [active.title]),
+      ],
+      onSome: ({ topic }) => [
+        h.a(
+          [
+            h.Href(libraryRouter()),
+            h.Class(
+              'text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+            ),
+          ],
+          ['All topics'],
+        ),
+        h.span([h.AriaHidden(true)], ['/']),
+        h.span([], [topic.strand]),
+        h.span([h.AriaHidden(true)], ['/']),
+        h.span([], [topic.subStrand]),
+        h.span([h.AriaHidden(true)], ['/']),
+        h.span([h.Class('text-ink')], [topic.title]),
+      ],
+    },
+  )
+
+  const toolbarLeading: ReadonlyArray<Html> = Option.match(active.singleTopic, {
+    onNone: () => [
+      h.span(
+        [
+          h.Class(
+            'inline-flex items-center gap-1.5 text-xs font-medium text-muted',
+          ),
+        ],
+        [
+          iconView('layers', h),
+          `${active.mixedSummary.length} ${active.mixedSummary.length === 1 ? 'topic' : 'topics'} combined`,
+        ],
+      ),
+    ],
+    onSome: ({ topic, spec }) => [levelPickerView(topic, spec, h)],
+  })
+
+  const sectionThumb = Option.match(active.singleTopic, {
+    onNone: () => h.empty,
+    onSome: ({ topic }) => {
+      const visual = STRAND_VISUALS[topic.strand]
+      return h.img([
+        h.Src(visual.image),
+        h.Alt(visual.alt),
+        h.Attribute('referrerpolicy', 'no-referrer'),
+        h.Class(
+          'hidden h-12 w-16 shrink-0 rounded-xl border border-line object-cover sm:block print:hidden',
+        ),
+      ])
+    },
+  })
+
+  const showOptionsActive = model.moreTools === 'Shown' || isPreview
+
   return h.div(
     [
       h.Class(
-        `flex flex-col gap-4 ${isPreview ? 'print:hidden' : 'print:mb-4'}`,
+        `flex flex-col gap-3.5 ${isPreview ? 'print:hidden' : 'print:mb-4'}`,
       ),
     ],
     [
@@ -1982,52 +2696,42 @@ const headingView = (
             'flex flex-wrap items-center gap-2 text-xs font-medium text-muted print:hidden',
           ),
         ],
-        [
-          h.a(
-            [
-              h.Href(libraryRouter()),
-              h.Class(
-                'text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-              ),
-            ],
-            ['All topics'],
-          ),
-          h.span([h.AriaHidden(true)], ['/']),
-          h.span([], [topic.strand]),
-          h.span([h.AriaHidden(true)], ['/']),
-          h.span([], [topic.subStrand]),
-          h.span([h.AriaHidden(true)], ['/']),
-          h.span([h.Class('text-ink')], [topic.title]),
-        ],
+        breadcrumbChildren,
       ),
       h.div(
         [
           h.Class(
-            'flex flex-wrap items-end justify-between gap-x-8 gap-y-4 print:border-b-2 print:border-ink print:pb-3.5',
+            'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 print:border-b-2 print:border-ink print:pb-3.5',
           ),
         ],
         [
           h.div(
-            [h.Class('flex min-w-0 flex-col gap-1.5')],
+            [h.Class('flex min-w-0 items-center gap-3.5')],
             [
-              h.h1(
+              sectionThumb,
+              h.div(
+                [h.Class('flex min-w-0 flex-col gap-1')],
                 [
-                  h.Class(
-                    'font-display text-[32px] leading-[1.12] font-semibold tracking-tight text-balance sm:text-[38px] print:text-2xl',
+                  h.h1(
+                    [
+                      h.Class(
+                        'font-display text-[28px] leading-[1.15] font-semibold tracking-tight text-balance sm:text-[34px] print:text-2xl',
+                      ),
+                    ],
+                    [active.title],
+                  ),
+                  h.p(
+                    [h.Class('text-sm text-muted')],
+                    [active.subtitle],
                   ),
                 ],
-                [topic.title],
-              ),
-              h.p(
-                [h.Class('text-base text-muted print:text-sm')],
-                [`Level ${spec.level} · ${description}`],
               ),
             ],
           ),
           modeSwitcherView(model, h),
           isPreview
             ? h.empty
-            : paperScoreBoxView(questionCount, 'hidden print:flex', h),
+            : paperScoreBoxView(active.problems.length, 'hidden print:flex', h),
         ],
       ),
       !isPreview && model.studentHeader === 'Shown'
@@ -2042,12 +2746,11 @@ const headingView = (
       h.div(
         [
           h.Class(
-            'flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3 print:hidden',
+            'flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-line bg-surface px-4 py-2.5 print:hidden',
           ),
         ],
         [
-          levelPickerView(topic, spec, h),
-          countStepperView(spec, h),
+          ...toolbarLeading,
           h.div(
             [h.Class('ml-auto flex flex-wrap items-center gap-2')],
             [
@@ -2056,14 +2759,14 @@ const headingView = (
                     [
                       h.Type('button'),
                       h.AriaPressed(
-                        model.inlineLatex === 'Shown' ? 'true' : 'false',
+                        model.exerciseGuide === 'Shown' ? 'true' : 'false',
                       ),
-                      h.OnClick(Message.ClickedToggleInlineLatex()),
+                      h.OnClick(Message.ClickedToggleGuide()),
                       h.Class(
-                        `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${model.inlineLatex === 'Shown' ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
+                        `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${model.exerciseGuide === 'Shown' ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
                       ),
                     ],
-                    [iconView('code', h), 'Show LaTeX syntax'],
+                    [iconView('lightbulb', h), 'Guide & tricks'],
                   )
                 : h.empty,
               h.button(
@@ -2076,14 +2779,16 @@ const headingView = (
                 ],
                 [iconView('refresh', h), 'New questions'],
               ),
-              copyLinkButtonView(model.linkCopy, h),
-              h.span(
+              h.button(
                 [
+                  h.Type('button'),
+                  h.AriaPressed(showOptionsActive ? 'true' : 'false'),
+                  h.OnClick(Message.ClickedToggleMoreTools()),
                   h.Class(
-                    'hidden pl-2 font-mono text-xs text-muted tabular-nums xl:inline',
+                    `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${showOptionsActive ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
                   ),
                 ],
-                [worksheetCode(spec)],
+                [iconView('sliders', h), 'More options'],
               ),
             ],
           ),
@@ -2094,7 +2799,7 @@ const headingView = (
 }
 
 const focusPillTone = (
-  ready: ReadySheet,
+  ready: ReadyState,
   index: number,
   isCurrent: boolean,
 ): string => {
@@ -2118,20 +2823,21 @@ const focusPillTone = (
 
 const focusDeckView = (
   model: Model,
-  ready: ReadySheet,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html => {
-  const index = clampFocusIndex(ready, model.focusQuestion)
-  const total = ready.problems.length
+  const index = clampFocusIndex(active.problems, model.focusQuestion)
+  const total = active.problems.length
 
-  return Option.match(Array.get(ready.problems, index), {
+  return Option.match(Array.get(active.problems, index), {
     onNone: () => h.empty,
     onSome: problem => {
       const parts = Option.getOrElse(
-        Array.get(ready.responses, index),
+        Array.get(active.responses, index),
         (): ReadonlyArray<string> => [],
       )
-      const verdict = verdictOf(ready, index)
+      const topicSource = Option.flatten(Array.get(active.topicSources, index))
+      const verdict = verdictOf(active, index)
       const entry = answerEntryView(problem, index, parts, false, true, h)
       const body = problemBodyView(problem, h.empty, entry, false, true, h)
       const isFirst = index === 0
@@ -2160,7 +2866,7 @@ const focusDeckView = (
                   ),
                   h.span(
                     [h.Class('font-mono text-xs text-muted tabular-nums')],
-                    [`${answeredCount(ready)} of ${total} answered`],
+                    [`${answeredCount(active)} of ${total} answered`],
                   ),
                 ],
               ),
@@ -2170,20 +2876,24 @@ const focusDeckView = (
                   h.AriaLabel('Question navigator'),
                   h.Class('flex flex-wrap gap-1.5'),
                 ],
-                ready.problems.map((navProblem, questionIndex) =>
-                  h.keyed('button')(Problem.questionText(navProblem), [
-                    h.Type('button'),
-                    h.AriaLabel(`Question ${questionIndex + 1}`),
-                    h.AriaCurrent(questionIndex === index ? 'step' : 'false'),
-                    h.OnClick(
-                      Message.SelectedFocusQuestion({
-                        question: questionIndex,
-                      }),
-                    ),
-                    h.Class(
-                      `flex size-9 items-center justify-center rounded-lg border font-mono text-xs tabular-nums transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${focusPillTone(ready, questionIndex, questionIndex === index)}`,
-                    ),
-                  ], [`${questionIndex + 1}`]),
+                active.entries.map((navItem, questionIndex) =>
+                  h.keyed('button')(
+                    navItem.key,
+                    [
+                      h.Type('button'),
+                      h.AriaLabel(`Question ${questionIndex + 1}`),
+                      h.AriaCurrent(questionIndex === index ? 'step' : 'false'),
+                      h.OnClick(
+                        Message.SelectedFocusQuestion({
+                          question: questionIndex,
+                        }),
+                      ),
+                      h.Class(
+                        `flex size-9 items-center justify-center rounded-lg border font-mono text-xs tabular-nums transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${focusPillTone(active, questionIndex, questionIndex === index)}`,
+                      ),
+                    ],
+                    [`${questionIndex + 1}`],
+                  ),
                 ),
               ),
             ],
@@ -2191,26 +2901,52 @@ const focusDeckView = (
           h.div(
             [
               h.Class(
-                `flex min-h-[260px] flex-col justify-between gap-8 rounded-2xl border p-7 transition-colors duration-150 sm:p-10 ${questionTone(ready.marking, verdict)}`,
+                `flex min-h-[260px] flex-col justify-between gap-8 rounded-2xl border p-7 transition-colors duration-150 sm:p-10 ${questionTone(active.marking, verdict)}`,
               ),
             ],
             [
               h.div(
                 [h.Class('flex flex-col gap-5')],
                 [
-                  h.span(
+                  h.div(
                     [
                       h.Class(
-                        'font-mono text-xs font-medium text-muted tabular-nums',
+                        'flex flex-wrap items-center justify-between gap-2',
                       ),
                     ],
-                    [`Question ${index + 1}`],
+                    [
+                      h.div(
+                        [h.Class('flex flex-wrap items-center gap-2')],
+                        [
+                          h.span(
+                            [
+                              h.Class(
+                                'font-mono text-xs font-medium text-muted tabular-nums',
+                              ),
+                            ],
+                            [`Question ${index + 1}`],
+                          ),
+                          Option.match(topicSource, {
+                            onNone: () => h.empty,
+                            onSome: source =>
+                              h.span(
+                                [
+                                  h.Class(
+                                    'rounded-md border border-line bg-paper px-2 py-0.5 font-mono text-[11px] font-medium text-muted',
+                                  ),
+                                ],
+                                [source],
+                              ),
+                          }),
+                        ],
+                      ),
+                    ],
                   ),
                   body,
                   model.inlineLatex === 'Shown'
                     ? inlineLatexView(problem, '', h)
                     : h.empty,
-                  ready.marking === 'Marked'
+                  active.marking === 'Marked'
                     ? feedbackView(verdict, problem.answer, '', h)
                     : h.empty,
                 ],
@@ -2272,6 +3008,8 @@ const focusDeckView = (
 const answerKeyItemView = (
   problem: Problem.Problem,
   question: number,
+  topicSource: Option.Option<string>,
+  showWorkedSteps: boolean,
   h: HtmlBuilder<Message>,
 ): Html => {
   const answerTokens = Problem.answerTokens(problem.answer)
@@ -2279,88 +3017,117 @@ const answerKeyItemView = (
     [h.Class('w-7 shrink-0 font-mono text-xs text-muted tabular-nums')],
     [`${question + 1}.`],
   )
-  return Option.match(
+  const sourceBadge = Option.match(topicSource, {
+    onNone: () => h.empty,
+    onSome: source =>
+      h.span(
+        [h.Class('font-mono text-[11px] font-medium text-muted')],
+        [source],
+      ),
+  })
+  const stepsBlock = showWorkedSteps ? workedStepsView(problem, h) : h.empty
+
+  const content = Option.match(
     Array.findFirst(problem.tokens, Problem.Token.guards.Table),
     {
       onSome: ({ rows }) =>
-        h.keyed('li')(
-          Problem.questionText(problem),
-          [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
+        h.div(
+          [h.Class('flex min-w-0 flex-1 flex-col gap-2')],
           [
-            number,
-            h.div(
-              [h.Class('flex flex-col gap-2')],
-              [
-                h.p(
-                  [h.Class('text-sm leading-snug text-muted')],
-                  proseView(wordsOf(problem.tokens), h),
-                ),
-                tableView(
-                  rows,
-                  h.span(
-                    [h.Class('font-semibold text-ink')],
-                    tokensView(answerTokens, h),
-                  ),
-                  h,
-                ),
-              ],
+            sourceBadge,
+            h.p(
+              [h.Class('text-sm leading-snug text-muted')],
+              proseView(wordsOf(problem.tokens), h),
             ),
+            tableView(
+              rows,
+              h.span(
+                [h.Class('font-semibold text-ink')],
+                tokensView(answerTokens, h),
+              ),
+              h,
+            ),
+            stepsBlock,
           ],
         ),
       onNone: () =>
         Problem.isProse(problem.tokens)
-          ? h.keyed('li')(
-              Problem.questionText(problem),
-              [h.Class('flex items-baseline gap-2.5 break-inside-avoid')],
+          ? h.div(
+              [h.Class('flex min-w-0 flex-1 flex-col gap-1')],
               [
-                number,
-                h.div(
-                  [h.Class('flex flex-col gap-1')],
+                sourceBadge,
+                h.p(
+                  [h.Class('text-sm leading-snug text-muted')],
+                  proseView(problem.tokens, h),
+                ),
+                h.p(
                   [
-                    h.p(
-                      [h.Class('text-sm leading-snug text-muted')],
-                      proseView(problem.tokens, h),
-                    ),
-                    h.p(
-                      [
-                        h.Class(
-                          'font-math text-lg font-medium text-ink tabular-nums',
-                        ),
-                      ],
-                      proseView([Problem.text('Answer:'), ...answerTokens], h),
+                    h.Class(
+                      'font-math text-lg font-medium text-ink tabular-nums',
                     ),
                   ],
+                  proseView([Problem.text('Answer:'), ...answerTokens], h),
                 ),
+                stepsBlock,
               ],
             )
-          : h.keyed('li')(
-              Problem.questionText(problem),
-              [
-                h.Class(
-                  'flex min-h-11 break-inside-avoid items-center gap-2.5 font-math text-lg font-medium text-ink tabular-nums',
-                ),
-              ],
-              [
-                number,
-                ...Problem.withAnswer(
-                  problem.tokens,
-                  token => tokenView(token, h),
-                  h.span([h.Class('font-math text-muted')], ['=']),
-                  tokensView(answerTokens, h),
-                ),
-              ],
-            ),
+          : Problem.isEquation(problem.tokens)
+            ? h.div(
+                [h.Class('flex min-w-0 flex-1 flex-col gap-1')],
+                [
+                  sourceBadge,
+                  h.div(
+                    [
+                      h.Class(
+                        'flex flex-wrap items-center gap-x-2.5 gap-y-1 font-math text-lg font-medium text-ink tabular-nums',
+                      ),
+                    ],
+                    [
+                      ...tokensView(problem.tokens, h),
+                      h.span([h.Class('px-1 font-math text-muted')], ['⇒']),
+                      ...tokensView(answerTokens, h),
+                    ],
+                  ),
+                  stepsBlock,
+                ],
+              )
+            : h.div(
+                [h.Class('flex min-w-0 flex-1 flex-col gap-1')],
+                [
+                  sourceBadge,
+                  h.div(
+                    [
+                      h.Class(
+                        'flex flex-wrap items-center gap-2.5 font-math text-lg font-medium text-ink tabular-nums',
+                      ),
+                    ],
+                    Problem.withAnswer(
+                      problem.tokens,
+                      token => tokenView(token, h),
+                      h.span([h.Class('font-math text-muted')], ['=']),
+                      tokensView(answerTokens, h),
+                    ),
+                  ),
+                  stepsBlock,
+                ],
+              ),
     },
+  )
+
+  return h.keyed('li')(
+    itemKey(problem, topicSource),
+    [h.Class('flex min-h-11 items-baseline gap-2.5 break-inside-avoid')],
+    [number, content],
   )
 }
 
 const answerKeyView = (
   model: Model,
-  topic: Topic,
-  ready: ReadySheet,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html => {
   const isPreview = model.viewMode === 'PrintPreview'
+  const showWorkedSteps = model.workedSteps === 'Shown'
   const showOnScreen = isPreview
     ? model.printedKey === 'Included'
     : model.answerKey === 'Shown'
@@ -2374,9 +3141,13 @@ const answerKeyView = (
     ? 'print-sheet rounded-md border border-line px-7 py-8 shadow-lg sm:px-11 sm:py-10 print:rounded-none print:border-0 print:p-0 print:shadow-none'
     : 'rounded-xl border border-line bg-surface p-6 print:rounded-none print:border-0 print:bg-white print:p-0'
 
-  const keyCols = isPreview
-    ? 'mt-5 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 print:grid-cols-2'
-    : 'mt-5 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-8 gap-y-3 print:grid-cols-2'
+  const keyCols = showWorkedSteps
+    ? isPreview
+      ? 'mt-5 grid grid-cols-1 gap-x-8 gap-y-5 print:grid-cols-1'
+      : 'mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))] gap-x-8 gap-y-5 print:grid-cols-1'
+    : isPreview
+      ? 'mt-5 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 print:grid-cols-2'
+      : 'mt-5 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-8 gap-y-3 print:grid-cols-2'
 
   return h.section(
     [
@@ -2387,7 +3158,7 @@ const answerKeyView = (
       h.div(
         [
           h.Class(
-            'flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-3',
+            'flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink pb-3',
           ),
         ],
         [
@@ -2397,18 +3168,43 @@ const answerKeyView = (
                 'font-display text-xl font-semibold tracking-tight text-ink',
               ),
             ],
-            [`Answer key: ${topic.title}, level ${ready.spec.level}`],
+            [active.answerKeyTitle],
           ),
-          h.span(
-            [h.Class('font-mono text-xs text-muted tabular-nums')],
-            [worksheetCode(ready.spec)],
+          h.div(
+            [h.Class('flex flex-wrap items-center gap-3')],
+            [
+              h.button(
+                [
+                  h.Type('button'),
+                  h.AriaPressed(showWorkedSteps ? 'true' : 'false'),
+                  h.OnClick(Message.ClickedToggleWorkedSteps()),
+                  h.Class(
+                    `inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent print:hidden ${showWorkedSteps ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
+                  ),
+                ],
+                [
+                  iconView('steps', h),
+                  showWorkedSteps ? 'Hide worked steps' : 'Show worked steps',
+                ],
+              ),
+              h.span(
+                [h.Class('font-mono text-xs text-muted tabular-nums')],
+                [active.code],
+              ),
+            ],
           ),
         ],
       ),
       h.ol(
         [h.Class(keyCols)],
-        ready.problems.map((problem, question) =>
-          answerKeyItemView(problem, question, h),
+        active.problems.map((problem, question) =>
+          answerKeyItemView(
+            problem,
+            question,
+            Option.flatten(Array.get(active.topicSources, question)),
+            showWorkedSteps,
+            h,
+          ),
         ),
       ),
       h.p(
@@ -2417,7 +3213,7 @@ const answerKeyView = (
             'mt-6 border-t border-line pt-3 text-right font-mono text-xs text-muted tabular-nums',
           ),
         ],
-        [worksheetCode(ready.spec)],
+        [active.code],
       ),
     ],
   )
@@ -2427,7 +3223,7 @@ const pageView = (children: ReadonlyArray<Html>, h: HtmlBuilder<Message>) =>
   h.div(
     [
       h.Class(
-        'mx-auto flex max-w-[1320px] flex-col gap-6 px-4 py-7 sm:px-8 sm:py-8 print:max-w-none print:gap-0 print:p-0',
+        'mx-auto flex max-w-[1040px] flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8 print:max-w-none print:gap-0 print:p-0',
       ),
     ],
     children,
@@ -2499,28 +3295,29 @@ const printPreviewBannerView = (h: HtmlBuilder<Message>): Html =>
 
 const latexStudioView = (
   model: Model,
-  topic: Topic,
-  ready: ReadySheet,
-  description: string,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html => {
-  const texDocument = Latex.worksheetDocument({
-    topic,
-    spec: ready.spec,
-    description,
-    problems: ready.problems,
+  const showWorkedSteps = model.workedSteps === 'Shown'
+  const texDocument = Latex.customWorksheetDocument({
+    title: active.title,
+    subtitle: active.subtitle,
+    answerKeyTitle: active.answerKeyTitle,
+    code: active.code,
+    problems: active.problems,
     columns: model.printColumns,
     spacing: model.printSpacing,
     includeStudentHeader: model.studentHeader === 'Shown',
     includeAnswerKey: model.printedKey === 'Included',
+    includeWorkedSteps: showWorkedSteps,
   })
   const snippets = Latex.questionsListLatex(
-    ready.problems,
+    active.problems,
     model.latexAnswers === 'Included',
+    showWorkedSteps,
   )
   const isDocument = model.latexFormat === 'Document'
   const source = isDocument ? texDocument : snippets
-  const filename = `${ready.spec.topicId}-level-${ready.spec.level}-${ready.spec.seed}.tex`
   const copyLabel =
     model.latexCopy === 'Copied'
       ? 'LaTeX copied'
@@ -2587,6 +3384,24 @@ const latexStudioView = (
                     ],
                   )
                 : h.empty,
+              !isDocument && model.latexAnswers === 'Included'
+                ? h.label(
+                    [
+                      h.Class(
+                        'inline-flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-ink',
+                      ),
+                    ],
+                    [
+                      h.input([
+                        h.Type('checkbox'),
+                        h.Checked(showWorkedSteps),
+                        h.OnClick(Message.ClickedToggleWorkedSteps()),
+                        h.Class('size-4 accent-accent'),
+                      ]),
+                      'Include worked steps',
+                    ],
+                  )
+                : h.empty,
             ],
           ),
           h.div(
@@ -2610,7 +3425,7 @@ const latexStudioView = (
                   h.Href(
                     `data:application/x-tex;charset=utf-8,${encodeURIComponent(texDocument)}`,
                   ),
-                  h.Attribute('download', filename),
+                  h.Attribute('download', active.filename),
                   h.Class(PRIMARY_BUTTON),
                 ],
                 [iconView('download', h), 'Download .tex'],
@@ -2631,7 +3446,7 @@ const latexStudioView = (
         [h.Class('text-xs leading-relaxed text-muted')],
         [
           isDocument
-            ? 'Ready to compile with pdflatex, XeLaTeX, or Overleaf (amsmath, amssymb, enumitem). Print layout controls on the right update columns, spacing, header, and answer key live.'
+            ? 'Ready to compile with pdflatex, XeLaTeX, or Overleaf (amsmath, amssymb, enumitem, tikz for diagrams). Print layout controls on the right update columns, spacing, header, answer key, and worked steps live.'
             : 'Numbered LaTeX math expressions ready to paste into exams, slides, or Markdown.',
         ],
       ),
@@ -2639,20 +3454,87 @@ const latexStudioView = (
   )
 }
 
-const readyView = (
-  model: Model,
-  topic: Topic,
-  ready: ReadySheet,
-  h: HtmlBuilder<Message>,
-): Html => {
-  const shortBy = ready.spec.count - ready.problems.length
-  const isPreview = model.viewMode === 'PrintPreview'
-  const isFocus = model.viewMode === 'Focus'
-  const isLatex = model.viewMode === 'Latex'
+const fromReady = (topic: Topic, ready: ReadySheet): ActiveSheet => {
   const description = pipe(
     Catalog.findLevel(topic, ready.spec.level),
     Option.match({ onNone: () => '', onSome: level => level.description }),
   )
+  return {
+    title: topic.title,
+    subtitle: `Level ${ready.spec.level} · ${description}`,
+    answerKeyTitle: `Answer key: ${topic.title}, level ${ready.spec.level}`,
+    code: worksheetCode(ready.spec),
+    filename: `${ready.spec.topicId}-level-${ready.spec.level}-${ready.spec.seed}.tex`,
+    problems: ready.problems,
+    entries: Array.map(ready.problems, problem => ({
+      problem,
+      topicSource: Option.none(),
+      key: Problem.questionText(problem),
+    })),
+    responses: ready.responses,
+    marking: ready.marking,
+    shortBy: ready.spec.count - ready.problems.length,
+    topicSources: Array.map(ready.problems, () => Option.none()),
+    singleTopic: Option.some({ topic, spec: ready.spec, description }),
+    mixedSummary: [],
+    guideTopics: [topic],
+  }
+}
+
+const fromReadyMixed = (ready: ReadyMixedSheet): ActiveSheet => {
+  const requestedCount = ready.spec.items.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  )
+  const mixedSummary = Array.getSomes(
+    Array.map(ready.spec.items, item =>
+      Option.map(
+        Catalog.findTopic(item.topicId),
+        topic => `${topic.title} (L${item.level} × ${item.count})`,
+      ),
+    ),
+  )
+  const uniqueTopicIds = Array.dedupe(
+    Array.map(ready.spec.items, item => item.topicId),
+  )
+  const guideTopics = Array.getSomes(Array.map(uniqueTopicIds, Catalog.findTopic))
+  const entries: ReadonlyArray<SheetEntry> = Array.map(
+    ready.mixedProblems,
+    item => {
+      const topicSource = Option.some(`${item.topicTitle} · Level ${item.level}`)
+      return {
+        problem: item.problem,
+        topicSource,
+        key: itemKey(item.problem, topicSource),
+      }
+    },
+  )
+  return {
+    title: 'Mixed Practice Worksheet',
+    subtitle: `${ready.spec.items.length} ${ready.spec.items.length === 1 ? 'topic' : 'topics'} · ${ready.mixedProblems.length} questions`,
+    answerKeyTitle: 'Answer key: Mixed Practice Worksheet',
+    code: `Mixed sheet mix-${ready.spec.seed}`,
+    filename: `mixed-worksheet-${ready.spec.seed}.tex`,
+    problems: Array.map(ready.mixedProblems, item => item.problem),
+    entries,
+    responses: ready.responses,
+    marking: ready.marking,
+    shortBy: requestedCount - ready.mixedProblems.length,
+    topicSources: Array.map(entries, entry => entry.topicSource),
+    singleTopic: Option.none(),
+    mixedSummary,
+    guideTopics,
+  }
+}
+
+const readyView = (
+  model: Model,
+  active: ActiveSheet,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const isPreview = model.viewMode === 'PrintPreview'
+  const isFocus = model.viewMode === 'Focus'
+  const isLatex = model.viewMode === 'Latex'
 
   const sheetBody = (isPaper: boolean, extraClass: string): Html =>
     h.div(
@@ -2664,20 +3546,11 @@ const readyView = (
         ),
       ],
       [
-        isPreview
-          ? paperHeaderView(
-              model,
-              topic,
-              ready.spec,
-              ready.problems.length,
-              description,
-              h,
-            )
-          : h.empty,
+        isPreview ? paperHeaderView(model, active, h) : h.empty,
         h.ol(
           [h.Class(columnClasses(model.printColumns, isPaper))],
-          ready.problems.map((problem, question) =>
-            questionView(model, ready, problem, question, isPaper, h),
+          active.problems.map((problem, question) =>
+            questionView(model, active, problem, question, isPaper, h),
           ),
         ),
         h.p(
@@ -2688,7 +3561,7 @@ const readyView = (
                 : 'mt-6 hidden border-t border-line pt-3 text-right font-mono text-xs text-muted tabular-nums print:block',
             ),
           ],
-          [worksheetCode(ready.spec)],
+          [active.code],
         ),
       ],
     )
@@ -2715,7 +3588,7 @@ const readyView = (
                     ],
                     ['Page break · Answer key'],
                   ),
-                  answerKeyView(model, topic, ready, h),
+                  answerKeyView(model, active, h),
                 ],
               )
             : h.empty,
@@ -2724,13 +3597,16 @@ const readyView = (
     : isFocus
       ? h.div(
           [],
-          [focusDeckView(model, ready, h), sheetBody(true, 'hidden print:block')],
+          [
+            focusDeckView(model, active, h),
+            sheetBody(true, 'hidden print:block'),
+          ],
         )
       : isLatex
         ? h.div(
             [],
             [
-              latexStudioView(model, topic, ready, description, h),
+              latexStudioView(model, active, h),
               sheetBody(true, 'hidden print:block'),
             ],
           )
@@ -2738,15 +3614,15 @@ const readyView = (
 
   return pageView(
     [
-      headingView(
-        model,
-        topic,
-        ready.spec,
-        ready.problems.length,
-        description,
-        h,
-      ),
-      shortBy > 0
+      headingView(model, active, h),
+      model.moreTools === 'Shown' || isPreview
+        ? moreToolsPanelView(model, active, h)
+        : h.empty,
+      model.exerciseGuide === 'Shown' &&
+      (model.viewMode === 'Interactive' || model.viewMode === 'Focus')
+        ? exerciseGuideView(active, h)
+        : h.empty,
+      active.shortBy > 0
         ? h.p(
             [
               h.Class(
@@ -2754,18 +3630,15 @@ const readyView = (
               ),
             ],
             [
-              `This level only has ${ready.problems.length} different questions, so the sheet is ${shortBy} short.`,
+              Option.isSome(active.singleTopic)
+                ? `This level only has ${active.problems.length} different questions, so the sheet is ${active.shortBy} short.`
+                : `Some selected levels had fewer unique questions available, so the sheet is ${active.shortBy} short.`,
             ],
           )
         : h.empty,
-      h.div(
-        [h.Class('flex flex-wrap items-start gap-6 print:block')],
-        [
-          h.div([h.Class('min-w-0 flex-[999_1_580px]')], [primaryWorkspace]),
-          resultsView(model, ready, h),
-        ],
-      ),
-      isPreview ? h.empty : answerKeyView(model, topic, ready, h),
+      primaryWorkspace,
+      actionBarView(model, active, h),
+      isPreview ? h.empty : answerKeyView(model, active, h),
     ],
     h,
   )
@@ -2776,10 +3649,18 @@ export const view = Submodel.defineView<Model, Message>((model, h): Html =>
     Idle: () => preparingView(h),
     AwaitingSeed: () => preparingView(h),
     Generating: () => preparingView(h),
+    AwaitingMixedSeed: () => preparingView(h),
+    GeneratingMixed: () => preparingView(h),
     UnknownTopic: ({ topicId }) =>
       statusView(
         'Topic not found',
         `There is no topic called “${topicId}”.`,
+        h,
+      ),
+    InvalidMix: () =>
+      statusView(
+        'No topics selected',
+        'Pick one or more topics in the library to build a mixed worksheet.',
         h,
       ),
     Ready: ready =>
@@ -2790,8 +3671,9 @@ export const view = Submodel.defineView<Model, Message>((model, h): Html =>
             `There is no topic called “${ready.spec.topicId}”.`,
             h,
           ),
-        onSome: topic => readyView(model, topic, ready, h),
+        onSome: topic => readyView(model, fromReady(topic, ready), h),
       }),
+    ReadyMixed: ready => readyView(model, fromReadyMixed(ready), h),
   }),
 )
 
@@ -2799,10 +3681,14 @@ export const title = (model: Model): Option.Option<string> =>
   Sheet.match(model.sheet, {
     Idle: () => Option.none(),
     UnknownTopic: () => Option.none(),
+    InvalidMix: () => Option.none(),
     AwaitingSeed: ({ topicId }) =>
       Option.map(Catalog.findTopic(topicId), topic => topic.title),
     Generating: ({ spec }) =>
       Option.map(Catalog.findTopic(spec.topicId), topic => topic.title),
     Ready: ({ spec }) =>
       Option.map(Catalog.findTopic(spec.topicId), topic => topic.title),
+    AwaitingMixedSeed: () => Option.some('Mixed Practice Worksheet'),
+    GeneratingMixed: () => Option.some('Mixed Practice Worksheet'),
+    ReadyMixed: () => Option.some('Mixed Practice Worksheet'),
   })

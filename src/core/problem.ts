@@ -5,17 +5,19 @@ import * as Boxes from './answers/boxes'
 import type { FractionForm, FractionSign } from './answers/fraction'
 import type { RatioForm } from './answers/ratio'
 import type * as Rational from './rational'
-import { Token, tokenText, tokensText } from './token'
+import { Token, isProse, tokenText, tokensText } from './token'
 
 export {
   Cell,
   MINUS,
   ROOT_SIGNS,
   Token,
+  angleFigure,
   blank,
   blankCell,
   cell,
   frac,
+  integral,
   isProse,
   isSpacedFromPrevious,
   mixed,
@@ -25,6 +27,8 @@ export {
   pi,
   power,
   prose,
+  rectangle,
+  rightTriangle,
   root,
   signed,
   subscript,
@@ -36,7 +40,12 @@ export {
 } from './token'
 export { Answer } from './answer'
 export { Diagram, diagramText } from './diagram'
-export type { NumberLine } from './diagram'
+export type {
+  AngleFigureDiagram,
+  NumberLine,
+  RectangleDiagram,
+  RightTriangleDiagram,
+} from './diagram'
 export { CheckRule, Piece } from './answers/boxes'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
@@ -63,6 +72,18 @@ export const numberSetAnswer = (values: ReadonlyArray<number>): Answer =>
 export const pointAnswer = (x: number, y: number): Answer =>
   Answer.Boxes(Boxes.point(x, y))
 
+/** The value of an unknown variable, entered as `x = ☐`. */
+export const equationAnswer = (variableName: string, value: number): Answer =>
+  Answer.Boxes(Boxes.equation(variableName, value))
+
+/** The solution to simultaneous equations in x and y, entered as `x = ☐ , y = ☐`. */
+export const simultaneousAnswer = (x: number, y: number): Answer =>
+  Answer.Boxes(Boxes.simultaneous(x, y))
+
+/** Two distinct roots of a quadratic equation, entered in any order as `x = ☐ , ☐`. */
+export const quadraticRootsAnswer = (first: number, second: number): Answer =>
+  Answer.Boxes(Boxes.quadraticRoots(first, second))
+
 /** A ratio `left : right`, entered as `☐ : ☐`. Its form says whether it must
  *  be in simplest form or any equivalent ratio will do. */
 export const ratioAnswer = (
@@ -76,6 +97,8 @@ export const ratioAnswer = (
 export const Problem = Schema.Struct({
   tokens: Schema.Array(Token),
   answer: Answer,
+  hint: Schema.optional(Schema.String),
+  steps: Schema.optional(Schema.Array(Schema.String)),
 })
 export type Problem = typeof Problem.Type
 
@@ -91,6 +114,13 @@ export const formatDecimal = (value: number, scale: number): string => {
 /** Plain-text form of a question, also used to detect duplicates. */
 export const questionText = (problem: Problem): string =>
   tokensText(problem.tokens)
+
+/** Whether a question is a standalone equation (already contains `=`) whose
+ *  answer is written beneath it rather than after another `=`. */
+export const isEquation = (tokens: ReadonlyArray<Token>): boolean =>
+  !isProse(tokens) &&
+  !Array.some(tokens, Token.guards.Blank) &&
+  Array.some(tokens, token => Token.guards.Op(token) && token.symbol === '=')
 
 /** The model answer, drawn the way we would like a student to write it. */
 export const answerTokens = (answer: Answer): ReadonlyArray<Token> =>
