@@ -138,6 +138,65 @@ describe('Statistics topics', () => {
       })
     }
   })
+
+  test('standard-deviation computes exact population variance, exact σ, rounded σ, and sample s', () => {
+    const computeVariance = (
+      values: ReadonlyArray<number>,
+      divisor: number,
+    ): number => {
+      const mean = values.reduce((acc, n) => acc + n, 0) / values.length
+      return (
+        values.reduce((acc, n) => acc + (n - mean) * (n - mean), 0) / divisor
+      )
+    }
+
+    draw('standard-deviation', 1, 20, 'sd1').forEach(problem => {
+      const values = signedNumbers(Problem.questionText(problem))
+      const variance = computeVariance(values, values.length)
+      expect(parseAnswer(problem.answer)).toBeCloseTo(variance, 6)
+    })
+
+    draw('standard-deviation', 2, 20, 'sd2').forEach(problem => {
+      const values = signedNumbers(Problem.questionText(problem))
+      const sigma = Math.sqrt(computeVariance(values, values.length))
+      expect(Number.isInteger(sigma)).toBe(true)
+      expect(parseAnswer(problem.answer)).toBe(sigma)
+    })
+
+    draw('standard-deviation', 3, 20, 'sd3').forEach(problem => {
+      const prompt = Problem.questionText(problem)
+      const dataPart = prompt.split('to 2 decimal places')[0] ?? prompt
+      const values = signedNumbers(dataPart)
+      const sigma = Math.sqrt(computeVariance(values, values.length))
+      expect(parseAnswer(problem.answer)).toBeCloseTo(sigma, 2)
+    })
+
+    draw('standard-deviation', 4, 20, 'sd4').forEach(problem => {
+      const prompt = Problem.questionText(problem)
+      const dataPart = prompt.split('to 2 decimal places')[0] ?? prompt
+      const values = signedNumbers(dataPart)
+      const sampleSd = Math.sqrt(computeVariance(values, values.length - 1))
+      expect(parseAnswer(problem.answer)).toBeCloseTo(sampleSd, 2)
+    })
+  })
+
+  test('basic-probability generates valid simplified fractions and exact expected frequencies', () => {
+    for (const level of [1, 2, 4]) {
+      draw('basic-probability', level, 15, 'prob').forEach(problem => {
+        expect(problem.answer._tag).toBe('Fraction')
+        expect(
+          Check.check(problem.answer, Problem.answerText(problem.answer))._tag,
+        ).toBe('Correct')
+      })
+    }
+
+    draw('basic-probability', 3, 15, 'prob3').forEach(problem => {
+      expect(problem.answer._tag).toBe('Decimal')
+      const expected = parseAnswer(problem.answer)
+      expect(Number.isInteger(expected)).toBe(true)
+      expect(expected).toBeGreaterThan(0)
+    })
+  })
 })
 
 describe('New stretch levels on existing topics', () => {

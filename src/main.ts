@@ -7,23 +7,16 @@ import { Transition } from 'foldkit/route'
 import { modifyFields } from 'foldkit/struct'
 import { Url, toString as urlToString } from 'foldkit/url'
 
-import { Catalog, Problem, Strand, type Topic } from './core'
+import { Catalog, Strand } from './core'
 import { Worksheet } from './page'
 import {
   AppRoute,
   libraryRouter,
   mixedWorksheetRouter,
   urlToAppRoute,
-  worksheetRouter,
 } from './route'
-import {
-  blankView,
-  iconView,
-  proseView,
-  tableView,
-  tokensView,
-} from './view/math'
-import { STRAND_VISUALS } from './view/strand-art'
+import { mainMatView } from './view/main-mat'
+import { iconView } from './view/math'
 
 export { AppRoute } from './route'
 
@@ -33,6 +26,8 @@ export { AppRoute } from './route'
 const ComingSoon = Schema.Literals(['Hidden', 'Shown'])
 const MixBuilder = Schema.Literals(['Closed', 'Open'])
 type MixBuilder = typeof MixBuilder.Type
+const MatDrawer = Schema.Literals(['Closed', 'Open'])
+type MatDrawer = typeof MatDrawer.Type
 
 export const Model = Schema.Struct({
   route: AppRoute,
@@ -46,6 +41,9 @@ export const Model = Schema.Struct({
   comingSoon: ComingSoon,
   mixBuilder: MixBuilder.pipe(
     Schema.withConstructorDefault(Effect.succeed<MixBuilder>('Closed')),
+  ),
+  matDrawer: MatDrawer.pipe(
+    Schema.withConstructorDefault(Effect.succeed<MatDrawer>('Closed')),
   ),
   mixDraft: Schema.Array(Catalog.MixedItem).pipe(
     Schema.withConstructorDefault(
@@ -69,6 +67,7 @@ export const Message = defineMessageUnion({
   SelectedSubStrand: { maybeSubStrand: Schema.Option(Schema.String) },
   ClickedToggleComingSoon: {},
   ClickedToggleMixBuilder: {},
+  ClickedToggleMatDrawer: {},
   ClickedAddToMix: { topicId: Schema.String },
   SelectedMixItemLevel: { topicId: Schema.String, level: Schema.Number },
   ChangedMixItemCount: { topicId: Schema.String, delta: Schema.Number },
@@ -102,6 +101,7 @@ export const init: Runtime.RoutingApplicationInit<Model, Message> = (
       maybeSubStrand: Option.none(),
       comingSoon: 'Hidden',
       mixBuilder: 'Closed',
+      matDrawer: 'Closed',
       mixDraft: [],
       worksheetPage,
     }),
@@ -156,7 +156,12 @@ const foldMixedRouteChanged = foldWorksheetEntry(
 
 const setRoute =
   (nextRoute: AppRoute): Step =>
-  model => ({ model: modifyFields(model, { route: () => nextRoute }) })
+  model => ({
+    model: modifyFields(model, {
+      route: () => nextRoute,
+      matDrawer: (): MatDrawer => 'Closed',
+    }),
+  })
 
 const keepModel: Step = model => ({ model })
 
@@ -255,6 +260,12 @@ export const update = (model: Model, message: Message) =>
       }),
     }),
 
+    ClickedToggleMatDrawer: () => ({
+      model: modifyFields(model, {
+        matDrawer: current => (current === 'Open' ? 'Closed' : 'Open'),
+      }),
+    }),
+
     ClickedAddToMix: ({ topicId }) => {
       const exists = Array.some(
         model.mixDraft,
@@ -333,6 +344,17 @@ export const update = (model: Model, message: Message) =>
 
 // VIEW
 
+const shownItems = (
+  model: Model,
+  items: ReadonlyArray<Catalog.LibraryItem>,
+): ReadonlyArray<Catalog.LibraryItem> =>
+  model.comingSoon === 'Shown'
+    ? items
+    : Array.filter(items, item => item._tag === 'Ready')
+
+const allVisibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
+  Catalog.arrangeLibrary(shownItems(model, Catalog.library))
+
 const logoView = (h: HtmlBuilder<Message>): Html =>
   h.a(
     [
@@ -348,9 +370,7 @@ const logoView = (h: HtmlBuilder<Message>): Html =>
         h.AriaHidden(true),
         h.Width('32'),
         h.Height('32'),
-        h.Class(
-          'size-8 shrink-0 rounded-lg border border-line object-cover',
-        ),
+        h.Class('size-8 shrink-0 rounded-lg border border-line object-cover'),
       ]),
       h.span(
         [h.Class('font-display text-lg font-semibold tracking-tight')],
@@ -403,7 +423,7 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html => {
   return h.header(
     [
       h.Class(
-        'sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm print:hidden',
+        'vt-header sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-sm print:hidden',
       ),
     ],
     [
@@ -433,651 +453,44 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html => {
                   mixCount > 0 ? `Mix (${mixCount})` : 'Build mixed sheet',
                 ],
               )
-            : h.a(
+            : h.div(
+                [h.Class('flex items-center gap-3 shrink-0')],
                 [
-                  h.Href(libraryRouter()),
-                  h.Class(
-                    'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-muted transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                  h.button(
+                    [
+                      h.Type('button'),
+                      h.AriaPressed(
+                        model.matDrawer === 'Open' ? 'true' : 'false',
+                      ),
+                      h.OnClick(Message.ClickedToggleMatDrawer()),
+                      h.Class(
+                        `inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm ${model.matDrawer === 'Open' ? 'border-accent bg-accent-soft text-accent' : 'border-edge bg-surface text-ink hover:border-accent hover:text-accent'}`,
+                      ),
+                    ],
+                    [iconView('grid', h), 'Math mat'],
+                  ),
+                  h.a(
+                    [
+                      h.Href(libraryRouter()),
+                      h.Class(
+                        'inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-muted transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm',
+                      ),
+                    ],
+                    [iconView('chevronLeft', h), 'All topics'],
                   ),
                 ],
-                [iconView('chevronLeft', h), 'All topics'],
               ),
         ],
       ),
     ],
   )
 }
-
-const levelUrl = (topic: Topic, level: number): string =>
-  worksheetRouter({
-    topicId: topic.id,
-    level,
-    count: Option.none(),
-    seed: Option.none(),
-  })
 
 const mixedSheetUrl = (items: ReadonlyArray<Catalog.MixedItem>): string =>
   mixedWorksheetRouter({
     items: Option.some(Catalog.encodeMixedItems(items)),
     seed: Option.none(),
   })
-
-const tableSamplePreviewView = (
-  rows: ReadonlyArray<ReadonlyArray<Problem.Cell>>,
-  h: HtmlBuilder<Message>,
-): Html =>
-  h.div(
-    [
-      h.AriaHidden(true),
-      h.Class(
-        'graph-paper flex h-[104px] items-center justify-center border-b border-line px-3',
-      ),
-    ],
-    [tableView(rows, blankView(h), h)],
-  )
-
-const textSamplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
-  if (Problem.isProse(topic.sample)) {
-    return h.div(
-      [
-        h.AriaHidden(true),
-        h.Class(
-          'graph-paper flex h-[104px] items-center border-b border-line px-4',
-        ),
-      ],
-      [
-        h.p(
-          [h.Class('line-clamp-3 text-[13px] leading-relaxed text-ink')],
-          proseView(topic.sample, h),
-        ),
-      ],
-    )
-  }
-
-  const isSingleValue = topic.sample.length === 1
-
-  return h.div(
-    [
-      h.AriaHidden(true),
-      h.Class(
-        'graph-paper flex h-[104px] items-center justify-center gap-2 border-b border-line px-3 font-math text-[22px] font-medium text-ink tabular-nums',
-      ),
-    ],
-    [
-      ...tokensView(topic.sample, h),
-      isSingleValue ? h.span([h.Class('font-math text-muted')], ['=']) : h.empty,
-      isSingleValue
-        ? h.span([
-            h.Class(
-              'inline-block h-7 w-8 rounded-md border-2 border-accent bg-surface',
-            ),
-          ])
-        : h.empty,
-    ],
-  )
-}
-
-const diagramSamplePreviewView = (
-  diagrams: ReadonlyArray<Problem.Token>,
-  h: HtmlBuilder<Message>,
-): Html =>
-  h.div(
-    [
-      h.AriaHidden(true),
-      h.Class(
-        'graph-paper flex h-[104px] items-center justify-center overflow-hidden border-b border-line px-4 py-2',
-      ),
-    ],
-    [
-      h.div(
-        [
-          h.Class(
-            'flex max-h-[88px] w-full items-center justify-center [&>svg]:max-h-[86px] [&>svg]:w-auto',
-          ),
-        ],
-        tokensView(diagrams, h),
-      ),
-    ],
-  )
-
-const samplePreviewView = (topic: Topic, h: HtmlBuilder<Message>): Html => {
-  const diagrams = Array.filter(topic.sample, Problem.Token.guards.Diagram)
-  if (Array.isArrayNonEmpty(diagrams)) {
-    return diagramSamplePreviewView(diagrams, h)
-  }
-  return Option.match(
-    Array.findFirst(topic.sample, Problem.Token.guards.Table),
-    {
-      onSome: ({ rows }) => tableSamplePreviewView(rows, h),
-      onNone: () => textSamplePreviewView(topic, h),
-    },
-  )
-}
-
-const topicCardView = (
-  model: Model,
-  topic: Topic,
-  h: HtmlBuilder<Message>,
-): Html => {
-  const inMix = Array.some(model.mixDraft, item => item.topicId === topic.id)
-
-  return h.keyed('li')(
-    topic.id,
-    [h.Class('flex')],
-    [
-      h.article(
-        [
-          h.Class(
-            `group flex flex-1 flex-col overflow-hidden rounded-xl border bg-surface transition-[border-color,transform] duration-150 hover:-translate-y-0.5 ${inMix ? 'border-accent ring-1 ring-accent/25' : 'border-line hover:border-accent/70'}`,
-          ),
-        ],
-        [
-          h.a(
-            [
-              h.Href(levelUrl(topic, 1)),
-              h.Class(
-                'flex flex-1 flex-col text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
-              ),
-            ],
-            [
-              samplePreviewView(topic, h),
-              h.div(
-                [h.Class('flex flex-1 flex-col gap-1 px-4 pt-3 pb-2.5')],
-                [
-                  h.span(
-                    [
-                      h.Class(
-                        'font-display text-[16px] leading-snug font-semibold text-ink transition-colors duration-150 group-hover:text-accent',
-                      ),
-                    ],
-                    [topic.title],
-                  ),
-                ],
-              ),
-            ],
-          ),
-          h.div(
-            [
-              h.Class(
-                'flex items-center justify-between gap-2 px-4 pb-3 pt-0.5 text-xs text-muted',
-              ),
-            ],
-            [
-              h.span(
-                [h.Class('tabular-nums')],
-                [
-                  `${topic.levels.length} ${topic.levels.length === 1 ? 'level' : 'levels'}`,
-                ],
-              ),
-              h.button(
-                [
-                  h.Type('button'),
-                  h.AriaPressed(inMix ? 'true' : 'false'),
-                  h.AriaLabel(
-                    inMix
-                      ? `Remove ${topic.title} from mixed sheet`
-                      : `Add ${topic.title} to mixed sheet`,
-                  ),
-                  h.OnClick(Message.ClickedAddToMix({ topicId: topic.id })),
-                  h.Class(
-                    `inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${inMix ? 'bg-accent text-on-accent' : 'text-muted hover:bg-ground hover:text-accent'}`,
-                  ),
-                ],
-                [iconView(inMix ? 'check' : 'plus', h), inMix ? 'In mix' : 'Mix'],
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
-  )
-}
-
-const comingSoonCardView = (
-  topic: Catalog.PlannedTopic,
-  h: HtmlBuilder<Message>,
-): Html =>
-  h.keyed('li')(
-    `soon/${topic.title}`,
-    [h.Class('flex')],
-    [
-      h.div(
-        [
-          h.Class(
-            'flex flex-1 cursor-not-allowed flex-col gap-1.5 rounded-xl border border-dashed border-edge bg-surface/50 p-4 text-muted',
-          ),
-        ],
-        [
-          h.span(
-            [
-              h.Class(
-                'font-display text-[15px] leading-snug font-semibold text-ink/75',
-              ),
-            ],
-            [topic.title],
-          ),
-          h.span(
-            [h.Class('line-clamp-2 text-xs leading-relaxed')],
-            [topic.description],
-          ),
-          h.span(
-            [
-              h.Class(
-                'mt-auto flex items-center gap-2 pt-2 text-xs text-muted tabular-nums',
-              ),
-            ],
-            [
-              topic.grades,
-              h.span([h.AriaHidden(true)], ['·']),
-              h.span([h.Class('font-medium')], ['Coming soon']),
-            ],
-          ),
-        ],
-      ),
-    ],
-  )
-
-const libraryItemView = (
-  model: Model,
-  item: Catalog.LibraryItem,
-  h: HtmlBuilder<Message>,
-): Html =>
-  item._tag === 'Ready'
-    ? topicCardView(model, item.topic, h)
-    : comingSoonCardView(item.topic, h)
-
-const shownItems = (
-  model: Model,
-  items: ReadonlyArray<Catalog.LibraryItem>,
-): ReadonlyArray<Catalog.LibraryItem> =>
-  model.comingSoon === 'Shown'
-    ? items
-    : Array.filter(items, item => item._tag === 'Ready')
-
-const allVisibleStrands = (model: Model): ReadonlyArray<Catalog.Strand> =>
-  Catalog.arrangeLibrary(shownItems(model, Catalog.library))
-
-const exerciseCountLabel = (strand: Catalog.Strand, showSoon: boolean): string =>
-  showSoon && strand.comingSoonCount > 0
-    ? `${strand.readyCount} ready · ${strand.comingSoonCount} coming soon`
-    : `${strand.readyCount} ${strand.readyCount === 1 ? 'exercise' : 'exercises'}`
-
-const strandArtworkView = (
-  strand: Strand,
-  containerClass: string,
-  imgClass: string,
-  h: HtmlBuilder<Message>,
-): Html => {
-  const visual = STRAND_VISUALS[strand]
-  return h.div(
-    [
-      h.Class(
-        `relative overflow-hidden bg-paper ${containerClass}`,
-      ),
-    ],
-    [
-      h.img([
-        h.Src(visual.image),
-        h.Alt(visual.alt),
-        h.Attribute('referrerpolicy', 'no-referrer'),
-        h.Class(
-          `h-full w-full object-cover transition-transform duration-200 ${imgClass}`,
-        ),
-      ]),
-    ],
-  )
-}
-
-/** Main Hub: one clean, single-viewport grid of math sections with bespoke imagery. */
-const strandHubCardView = (
-  model: Model,
-  strand: Catalog.Strand,
-  h: HtmlBuilder<Message>,
-): Html => {
-  const visual = STRAND_VISUALS[strand.title]
-  const subCount = strand.subStrands.length
-
-  return h.keyed('button')(
-    strand.title,
-    [
-      h.Type('button'),
-      h.OnClick(
-        Message.SelectedStrand({ maybeStrand: Option.some(strand.title) }),
-      ),
-      h.Class(
-        'group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface text-left transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/70 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-      ),
-    ],
-    [
-      strandArtworkView(
-        strand.title,
-        'aspect-[4/3] w-full border-b border-line',
-        'group-hover:scale-[1.03]',
-        h,
-      ),
-      h.div(
-        [h.Class('flex flex-1 flex-col gap-1.5 p-4 sm:p-5')],
-        [
-          h.div(
-            [h.Class('flex items-center justify-between gap-2')],
-            [
-              h.h2(
-                [
-                  h.Class(
-                    'font-display text-xl leading-snug font-semibold tracking-tight text-ink transition-colors duration-150 group-hover:text-accent',
-                  ),
-                ],
-                [strand.title],
-              ),
-              h.span(
-                [
-                  h.Class(
-                    'shrink-0 text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-accent',
-                  ),
-                ],
-                [iconView('chevronRight', h)],
-              ),
-            ],
-          ),
-          h.p(
-            [h.Class('text-xs leading-relaxed text-muted')],
-            [visual.tagline],
-          ),
-          h.p(
-            [
-              h.Class(
-                'mt-auto flex items-center gap-1.5 pt-2 text-xs font-medium text-muted tabular-nums',
-              ),
-            ],
-            [
-              exerciseCountLabel(strand, model.comingSoon === 'Shown'),
-              h.span([h.AriaHidden(true)], ['·']),
-              `${subCount} ${subCount === 1 ? 'group' : 'groups'}`,
-            ],
-          ),
-        ],
-      ),
-    ],
-  )
-}
-
-/** Top horizontal tab strip for switching between math sections with one click. */
-const mainTabsView = (
-  model: Model,
-  strands: ReadonlyArray<Catalog.Strand>,
-  h: HtmlBuilder<Message>,
-): Html =>
-  h.nav(
-    [
-      h.AriaLabel('Math sections'),
-      h.Class(
-        'flex items-center gap-1.5 overflow-x-auto pb-1',
-      ),
-    ],
-    [
-      h.button(
-        [
-          h.Type('button'),
-          h.AriaPressed(Option.isNone(model.maybeStrand) ? 'true' : 'false'),
-          h.OnClick(Message.SelectedStrand({ maybeStrand: Option.none() })),
-          h.Class(
-            `inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3.5 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${Option.isNone(model.maybeStrand) ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-muted hover:border-edge hover:text-ink'}`,
-          ),
-        ],
-        [iconView('grid', h), 'All sections'],
-      ),
-      ...Array.map(strands, strand => {
-        const visual = STRAND_VISUALS[strand.title]
-        const isSelected = Option.contains(model.maybeStrand, strand.title)
-        return h.keyed('button')(
-          `tab-${strand.title}`,
-          [
-            h.Type('button'),
-            h.AriaPressed(isSelected ? 'true' : 'false'),
-            h.AriaLabel(strand.title),
-            h.OnClick(
-              Message.SelectedStrand({
-                maybeStrand: Option.some(strand.title),
-              }),
-            ),
-            h.Class(
-              `inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 text-sm transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isSelected ? 'border-accent bg-accent font-semibold text-on-accent' : 'border-line bg-surface font-medium text-ink hover:border-accent/60 hover:text-accent'}`,
-            ),
-          ],
-          [
-            visual.shortLabel,
-            h.span(
-              [
-                h.Class(
-                  `font-mono text-xs tabular-nums ${isSelected ? 'text-on-accent/80' : 'text-muted'}`,
-                ),
-              ],
-              [`${strand.readyCount + strand.comingSoonCount}`],
-            ),
-          ],
-        )
-      }),
-    ],
-  )
-
-/** Drill-down view for one selected math strand: visual banner + inner sub-topic tabs + exercise grid. */
-const strandDetailView = (
-  model: Model,
-  strand: Catalog.Strand,
-  h: HtmlBuilder<Message>,
-): Html => {
-  const visual = STRAND_VISUALS[strand.title]
-  const hasMultipleSubStrands = strand.subStrands.length > 1
-  const activeSubStrand = Option.flatMap(model.maybeSubStrand, selected =>
-    Array.findFirst(strand.subStrands, sub => sub.title === selected),
-  )
-
-  const itemsToDisplay: ReadonlyArray<Catalog.LibraryItem> = Option.match(
-    activeSubStrand,
-    {
-      onSome: sub => sub.items,
-      onNone: () => Array.flatMap(strand.subStrands, sub => sub.items),
-    },
-  )
-
-  return h.div(
-    [h.Class('flex flex-col gap-6')],
-    [
-      h.section(
-        [
-          h.Class(
-            'flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5',
-          ),
-        ],
-        [
-          strandArtworkView(
-            strand.title,
-            'aspect-[4/3] w-full shrink-0 rounded-xl border border-line sm:w-44',
-            '',
-            h,
-          ),
-          h.div(
-            [h.Class('flex min-w-0 flex-1 flex-col gap-2')],
-            [
-              h.div(
-                [h.Class('flex flex-wrap items-baseline justify-between gap-2')],
-                [
-                  h.h1(
-                    [
-                      h.Class(
-                        'font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl',
-                      ),
-                    ],
-                    [strand.title],
-                  ),
-                  h.span(
-                    [h.Class('text-xs font-medium text-muted tabular-nums')],
-                    [exerciseCountLabel(strand, model.comingSoon === 'Shown')],
-                  ),
-                ],
-              ),
-              h.p(
-                [h.Class('text-sm leading-relaxed text-muted')],
-                [visual.tagline],
-              ),
-              hasMultipleSubStrands
-                ? h.div(
-                    [
-                      h.Role('group'),
-                      h.AriaLabel(`${strand.title} topics`),
-                      h.Class('flex flex-wrap items-center gap-1.5 pt-1.5'),
-                    ],
-                    [
-                      h.button(
-                        [
-                          h.Type('button'),
-                          h.AriaPressed(
-                            Option.isNone(activeSubStrand) ? 'true' : 'false',
-                          ),
-                          h.OnClick(
-                            Message.SelectedSubStrand({
-                              maybeSubStrand: Option.none(),
-                            }),
-                          ),
-                          h.Class(
-                            `inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${Option.isNone(activeSubStrand) ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-paper text-muted hover:border-edge hover:text-ink'}`,
-                          ),
-                        ],
-                        ['All'],
-                      ),
-                      ...Array.map(strand.subStrands, sub => {
-                        const isSubActive = Option.exists(
-                          activeSubStrand,
-                          current => current.title === sub.title,
-                        )
-                        return h.keyed('button')(
-                          `sub-${sub.title}`,
-                          [
-                            h.Type('button'),
-                            h.AriaPressed(isSubActive ? 'true' : 'false'),
-                            h.OnClick(
-                              Message.SelectedSubStrand({
-                                maybeSubStrand: Option.some(sub.title),
-                              }),
-                            ),
-                            h.Class(
-                              `inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${isSubActive ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line bg-paper text-muted hover:border-edge hover:text-ink'}`,
-                            ),
-                          ],
-                          [
-                            sub.title,
-                            h.span(
-                              [h.Class('font-mono text-[11px] opacity-75 tabular-nums')],
-                              [`${sub.items.length}`],
-                            ),
-                          ],
-                        )
-                      }),
-                    ],
-                  )
-                : h.empty,
-            ],
-          ),
-        ],
-      ),
-      h.ul(
-        [h.Class('grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4')],
-        Array.map(itemsToDisplay, item => libraryItemView(model, item, h)),
-      ),
-    ],
-  )
-}
-
-/** Search results view across all strands when the user types in the search box. */
-const searchResultsView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const matches = shownItems(model, Catalog.searchLibrary(model.searchText))
-  const trimmed = model.searchText.trim()
-
-  return h.div(
-    [h.Class('flex flex-col gap-5')],
-    [
-      h.div(
-        [h.Class('flex flex-wrap items-baseline justify-between gap-2')],
-        [
-          h.h1(
-            [h.Class('font-display text-2xl font-semibold tracking-tight text-ink')],
-            [`Results for “${trimmed}”`],
-          ),
-          h.span(
-            [h.Class('text-xs font-medium text-muted tabular-nums')],
-            [`${matches.length} ${matches.length === 1 ? 'exercise' : 'exercises'}`],
-          ),
-        ],
-      ),
-      matches.length > 0
-        ? h.ul(
-            [
-              h.Class(
-                'grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4',
-              ),
-            ],
-            Array.map(matches, item => libraryItemView(model, item, h)),
-          )
-        : h.div(
-            [
-              h.Class(
-                'flex flex-col items-start gap-3 rounded-xl border border-line bg-surface px-6 py-7',
-              ),
-              h.AriaLive('polite'),
-            ],
-            [
-              h.p(
-                [h.Class('text-sm text-muted')],
-                [`No exercises match “${trimmed}”.`],
-              ),
-              h.button(
-                [
-                  h.Type('button'),
-                  h.OnClick(Message.UpdatedSearchText({ value: '' })),
-                  h.Class(
-                    'text-sm font-semibold text-accent hover:underline cursor-pointer',
-                  ),
-                ],
-                ['Clear search'],
-              ),
-            ],
-          ),
-    ],
-  )
-}
-
-const comingSoonSwitchView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const isShown = model.comingSoon === 'Shown'
-  return h.button(
-    [
-      h.Type('button'),
-      h.Role('switch'),
-      h.AriaChecked(isShown),
-      h.OnClick(Message.ClickedToggleComingSoon()),
-      h.Class(
-        'inline-flex min-h-10 w-fit shrink-0 cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl text-xs font-medium text-muted transition-colors duration-150 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-      ),
-    ],
-    [
-      h.span(
-        [
-          h.AriaHidden(true),
-          h.Class(
-            `relative inline-flex h-5 w-9 shrink-0 rounded-full border-[1.5px] transition-colors duration-150 ${isShown ? 'border-accent bg-accent' : 'border-edge bg-surface'}`,
-          ),
-        ],
-        [
-          h.span([
-            h.Class(
-              `absolute top-[2px] size-[13px] rounded-full transition-transform duration-150 ${isShown ? 'translate-x-[17px] bg-on-accent' : 'translate-x-[2px] bg-field'}`,
-            ),
-          ]),
-        ],
-      ),
-      'Show coming soon',
-    ],
-  )
-}
 
 const mixBuilderRowView = (
   item: Catalog.MixedItem,
@@ -1216,7 +629,7 @@ const mixBuilderPanelView = (model: Model, h: HtmlBuilder<Message>): Html => {
     [
       h.AriaLabel('Mixed-topic sheet builder'),
       h.Class(
-        'flex flex-col gap-4 rounded-2xl border border-accent/40 bg-surface p-5',
+        'vt-mix-panel flex flex-col gap-4 rounded-2xl border border-accent/40 bg-surface p-5',
       ),
     ],
     [
@@ -1245,7 +658,7 @@ const mixBuilderPanelView = (model: Model, h: HtmlBuilder<Message>): Html => {
                   h.p(
                     [h.Class('text-xs text-muted')],
                     [
-                      'Open any math section and click “+ Mix” on exercises to combine them into one shareable sheet.',
+                      'Open any tile on the mat and click “+ Mix” on exercises to combine them into one shareable sheet.',
                     ],
                   ),
                 ],
@@ -1270,7 +683,7 @@ const mixBuilderPanelView = (model: Model, h: HtmlBuilder<Message>): Html => {
               ),
             ],
             [
-              'No exercises selected yet. Open a section below and click “+ Mix” on any exercise card.',
+              'No exercises selected yet. Open a section tile below and click “+ Mix” on any exercise.',
             ],
           ),
       h.div(
@@ -1323,108 +736,74 @@ const mixBuilderPanelView = (model: Model, h: HtmlBuilder<Message>): Html => {
   )
 }
 
-const libraryView = (model: Model, h: HtmlBuilder<Message>): Html => {
-  const strands = allVisibleStrands(model)
-  const isSearching = model.searchText.trim() !== ''
-  const selectedStrand = Option.flatMap(model.maybeStrand, chosen =>
-    Array.findFirst(strands, strand => strand.title === chosen),
-  )
+const matPropsOf = (model: Model, mode: 'page' | 'drawer') => ({
+  strands: allVisibleStrands(model),
+  maybeStrand: model.maybeStrand,
+  maybeSubStrand: model.maybeSubStrand,
+  searchText: mode === 'page' ? model.searchText : '',
+  comingSoonShown: model.comingSoon === 'Shown',
+  mixTopicIds: Array.map(model.mixDraft, item => item.topicId),
+  mode,
+  onSelectStrand: (maybeStrand: Option.Option<Strand>) =>
+    Message.SelectedStrand({ maybeStrand }),
+  onSelectSubStrand: (maybeSubStrand: Option.Option<string>) =>
+    Message.SelectedSubStrand({ maybeSubStrand }),
+  onClearSearch: Message.UpdatedSearchText({ value: '' }),
+  onToggleComingSoon: Message.ClickedToggleComingSoon(),
+  onToggleMixTopic: (topicId: string) => Message.ClickedAddToMix({ topicId }),
+})
 
-  return h.main(
+const matDrawerView = (model: Model, h: HtmlBuilder<Message>): Html => {
+  if (model.route._tag === 'Library' || model.matDrawer !== 'Open') {
+    return h.empty
+  }
+
+  return h.div(
+    [
+      h.Role('dialog'),
+      h.AriaModal(true),
+      h.AriaLabel('Math navigation mat drawer'),
+      h.Class(
+        'fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-4 pt-16 sm:p-8 sm:pt-20 print:hidden',
+      ),
+    ],
+    [
+      h.button([
+        h.Type('button'),
+        h.AriaLabel('Dismiss math mat'),
+        h.OnClick(Message.ClickedToggleMatDrawer()),
+        h.Class(
+          'vt-mat-backdrop fixed inset-0 cursor-default bg-ink/45 backdrop-blur-[2px]',
+        ),
+      ]),
+      h.div(
+        [h.Class('vt-mat-drawer relative z-10 w-full max-w-[1120px] shadow-xl')],
+        [
+          mainMatView(
+            {
+              ...matPropsOf(model, 'drawer'),
+              onCloseDrawer: Message.ClickedToggleMatDrawer(),
+            },
+            h,
+          ),
+        ],
+      ),
+    ],
+  )
+}
+
+const libraryView = (model: Model, h: HtmlBuilder<Message>): Html =>
+  h.main(
     [
       h.Class(
-        'mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8',
+        'mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7',
       ),
     ],
     [
       mixBuilderPanelView(model, h),
-      isSearching
-        ? h.div(
-            [h.Class('flex flex-col gap-5')],
-            [mainTabsView(model, strands, h), searchResultsView(model, h)],
-          )
-        : Option.match(selectedStrand, {
-            onSome: strand =>
-              h.div(
-                [h.Class('flex flex-col gap-5')],
-                [
-                  mainTabsView(model, strands, h),
-                  strandDetailView(model, strand, h),
-                ],
-              ),
-            onNone: () =>
-              h.div(
-                [h.Class('flex flex-col gap-6')],
-                [
-                  h.div(
-                    [
-                      h.Class(
-                        'flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between',
-                      ),
-                    ],
-                    [
-                      h.div(
-                        [h.Class('flex flex-col gap-1')],
-                        [
-                          h.h1(
-                            [
-                              h.Class(
-                                'font-display text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-[36px]',
-                              ),
-                            ],
-                            ['Choose a branch of math'],
-                          ),
-                          h.p(
-                            [h.Class('text-sm text-muted')],
-                            [
-                              'Select a section to explore its exercises, guides, and printable sheets.',
-                            ],
-                          ),
-                        ],
-                      ),
-                      comingSoonSwitchView(model, h),
-                    ],
-                  ),
-                  h.div(
-                    [
-                      h.Class(
-                        'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3',
-                      ),
-                    ],
-                    Array.map(strands, strand =>
-                      strandHubCardView(model, strand, h),
-                    ),
-                  ),
-                ],
-              ),
-          }),
-      Option.isSome(selectedStrand) || isSearching
-        ? h.div(
-            [
-              h.Class(
-                'flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4',
-              ),
-            ],
-            [
-              h.button(
-                [
-                  h.Type('button'),
-                  h.OnClick(
-                    Message.SelectedStrand({ maybeStrand: Option.none() }),
-                  ),
-                  h.Class(
-                    'inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-accent cursor-pointer',
-                  ),
-                ],
-                [iconView('chevronLeft', h), 'Back to all sections'],
-              ),
-              comingSoonSwitchView(model, h),
-            ],
-          )
-        : h.empty,
+      mainMatView(matPropsOf(model, 'page'), h),
     ],
   )
-}
 
 const notFoundView = (path: string, h: HtmlBuilder<Message>): Html =>
   h.main(
@@ -1496,7 +875,7 @@ export const view = (model: Model, h: HtmlBuilder<Message>): Document => {
     title: routeTitle(model),
     body: h.div(
       [h.Class('min-h-screen bg-ground text-[15px] print:bg-white')],
-      [headerView(model, h), routeContent],
+      [headerView(model, h), routeContent, matDrawerView(model, h)],
     ),
   }
 }

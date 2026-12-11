@@ -35,6 +35,7 @@ import {
   tokensView,
 } from '../view/math'
 import { STRAND_VISUALS } from '../view/strand-art'
+import { strandArtTransitionClass } from '../view/transitions'
 
 // MODEL
 
@@ -2639,7 +2640,7 @@ const headingView = (
           ['All topics'],
         ),
         h.span([h.AriaHidden(true)], ['/']),
-        h.span([], [topic.strand]),
+        h.span([], [STRAND_VISUALS[topic.strand].displayTitle]),
         h.span([h.AriaHidden(true)], ['/']),
         h.span([], [topic.subStrand]),
         h.span([h.AriaHidden(true)], ['/']),
@@ -2674,7 +2675,7 @@ const headingView = (
         h.Alt(visual.alt),
         h.Attribute('referrerpolicy', 'no-referrer'),
         h.Class(
-          'hidden h-12 w-16 shrink-0 rounded-xl border border-line object-cover sm:block print:hidden',
+          `hidden h-12 w-16 shrink-0 rounded-xl border border-line object-cover sm:block print:hidden ${strandArtTransitionClass(topic.strand)}`,
         ),
       ])
     },
@@ -2901,7 +2902,7 @@ const focusDeckView = (
           h.div(
             [
               h.Class(
-                `flex min-h-[260px] flex-col justify-between gap-8 rounded-2xl border p-7 transition-colors duration-150 sm:p-10 ${questionTone(active.marking, verdict)}`,
+                `vt-focus-card flex min-h-[260px] flex-col justify-between gap-8 rounded-2xl border p-7 transition-colors duration-150 sm:p-10 ${questionTone(active.marking, verdict)}`,
               ),
             ],
             [
@@ -3636,7 +3637,7 @@ const readyView = (
             ],
           )
         : h.empty,
-      primaryWorkspace,
+      h.div([h.Class('vt-worksheet-stage')], [primaryWorkspace]),
       actionBarView(model, active, h),
       isPreview ? h.empty : answerKeyView(model, active, h),
     ],

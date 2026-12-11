@@ -117,7 +117,350 @@ body {
   color: #111827;
 }
 
+/* View Transitions API: shared-element morphing and directional motion. */
+:root {
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-duration: 260ms;
+}
+
+.vt-header {
+  view-transition-name: app-header;
+}
+
+.vt-mat-stage {
+  view-transition-name: mat-stage;
+}
+
+.vt-drawer-stage {
+  view-transition-name: drawer-stage;
+}
+
+.vt-mat-backdrop {
+  view-transition-name: mat-backdrop;
+}
+
+.vt-mat-drawer {
+  view-transition-name: mat-drawer;
+}
+
+.vt-mix-panel {
+  view-transition-name: mix-panel;
+}
+
+.vt-worksheet-stage {
+  view-transition-name: worksheet-stage;
+}
+
+.vt-focus-card {
+  view-transition-name: focus-card;
+}
+
+.vt-strand-art-number {
+  view-transition-name: strand-art-number;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-art-algebra {
+  view-transition-name: strand-art-algebra;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-art-geometry {
+  view-transition-name: strand-art-geometry;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-art-statistics {
+  view-transition-name: strand-art-statistics;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-art-calculus {
+  view-transition-name: strand-art-calculus;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-art-mechanics {
+  view-transition-name: strand-art-mechanics;
+  view-transition-class: strand-art;
+}
+
+.vt-strand-title-number {
+  view-transition-name: strand-title-number;
+  view-transition-class: strand-title;
+}
+
+.vt-strand-title-algebra {
+  view-transition-name: strand-title-algebra;
+  view-transition-class: strand-title;
+}
+
+.vt-strand-title-geometry {
+  view-transition-name: strand-title-geometry;
+  view-transition-class: strand-title;
+}
+
+.vt-strand-title-statistics {
+  view-transition-name: strand-title-statistics;
+  view-transition-class: strand-title;
+}
+
+.vt-strand-title-calculus {
+  view-transition-name: strand-title-calculus;
+  view-transition-class: strand-title;
+}
+
+.vt-strand-title-mechanics {
+  view-transition-name: strand-title-mechanics;
+  view-transition-class: strand-title;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-drill-in-new {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@keyframes vt-drill-in-old {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes vt-drill-out-new {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+}
+
+@keyframes vt-drill-out-old {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+@keyframes vt-tab-new {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes vt-tab-old {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vt-slide-forward-new {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+
+@keyframes vt-slide-forward-old {
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes vt-slide-back-new {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+}
+
+@keyframes vt-slide-back-old {
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+@keyframes vt-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.975);
+  }
+}
+
+@keyframes vt-drawer-out {
+  to {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.98);
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--vt-duration);
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-group(app-header) {
+  z-index: 30;
+}
+
+::view-transition-group(mat-backdrop) {
+  z-index: 40;
+}
+
+::view-transition-group(mat-drawer) {
+  z-index: 50;
+}
+
+::view-transition-group(.strand-art) {
+  overflow: clip;
+  border-radius: 0.75rem;
+  animation-duration: 300ms;
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-old(.strand-art),
+::view-transition-new(.strand-art) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+::view-transition-group(.strand-title) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-old(.strand-title),
+::view-transition-new(.strand-title) {
+  height: 100%;
+  width: auto;
+}
+
+html:active-view-transition-type(drill-in) {
+  &::view-transition-old(mat-stage),
+  &::view-transition-old(drawer-stage),
+  &::view-transition-old(worksheet-stage) {
+    animation: 180ms var(--vt-ease) both vt-drill-in-old;
+  }
+
+  &::view-transition-new(mat-stage),
+  &::view-transition-new(drawer-stage),
+  &::view-transition-new(worksheet-stage) {
+    animation: 260ms var(--vt-ease) both vt-drill-in-new;
+  }
+}
+
+html:active-view-transition-type(drill-out) {
+  &::view-transition-old(mat-stage),
+  &::view-transition-old(drawer-stage),
+  &::view-transition-old(worksheet-stage) {
+    animation: 180ms var(--vt-ease) both vt-drill-out-old;
+  }
+
+  &::view-transition-new(mat-stage),
+  &::view-transition-new(drawer-stage),
+  &::view-transition-new(worksheet-stage) {
+    animation: 260ms var(--vt-ease) both vt-drill-out-new;
+  }
+}
+
+html:active-view-transition-type(tab-switch),
+html:active-view-transition-type(sheet-refresh) {
+  &::view-transition-old(mat-stage),
+  &::view-transition-old(drawer-stage),
+  &::view-transition-old(worksheet-stage) {
+    animation: 150ms var(--vt-ease) both vt-tab-old;
+  }
+
+  &::view-transition-new(mat-stage),
+  &::view-transition-new(drawer-stage),
+  &::view-transition-new(worksheet-stage) {
+    animation: 210ms var(--vt-ease) both vt-tab-new;
+  }
+}
+
+html:active-view-transition-type(panel-toggle) {
+  &::view-transition-old(mix-panel),
+  &::view-transition-old(worksheet-stage) {
+    animation: 150ms var(--vt-ease) both vt-fade-out;
+  }
+
+  &::view-transition-new(mix-panel),
+  &::view-transition-new(worksheet-stage) {
+    animation: 200ms var(--vt-ease) both vt-fade-in;
+  }
+}
+
+html:active-view-transition-type(slide-forward) {
+  &::view-transition-old(focus-card) {
+    animation: 170ms var(--vt-ease) both vt-slide-forward-old;
+  }
+
+  &::view-transition-new(focus-card) {
+    animation: 220ms var(--vt-ease) both vt-slide-forward-new;
+  }
+}
+
+html:active-view-transition-type(slide-back) {
+  &::view-transition-old(focus-card) {
+    animation: 170ms var(--vt-ease) both vt-slide-back-old;
+  }
+
+  &::view-transition-new(focus-card) {
+    animation: 220ms var(--vt-ease) both vt-slide-back-new;
+  }
+}
+
+html:active-view-transition-type(drawer-open) {
+  &::view-transition-new(mat-backdrop) {
+    animation: 200ms var(--vt-ease) both vt-fade-in;
+  }
+
+  &::view-transition-new(mat-drawer) {
+    animation: 250ms var(--vt-ease) both vt-drawer-in;
+  }
+}
+
+html:active-view-transition-type(drawer-close) {
+  &::view-transition-old(mat-backdrop) {
+    animation: 170ms var(--vt-ease) both vt-fade-out;
+  }
+
+  &::view-transition-old(mat-drawer) {
+    animation: 190ms var(--vt-ease) both vt-drawer-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
 @media print {
+  * {
+    view-transition-name: none !important;
+  }
+
   @page {
     size: auto;
     margin: 14mm 15mm;

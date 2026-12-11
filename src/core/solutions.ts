@@ -58,6 +58,18 @@ const fallbackForAnswer = (problem: Problem.Problem): WorkedSolution => {
           ],
         }
       }
+      if (
+        question.includes('standard deviation') ||
+        question.includes('variance')
+      ) {
+        return {
+          hint: 'Find the mean first, square each distance from the mean, average the squares to get variance, then take the square root for standard deviation.',
+          steps: [
+            'Compute the mean, sum the squared deviations (x − mean)², and divide by n (or n − 1 for a sample).',
+            `Result = ${answer}`,
+          ],
+        }
+      }
       if (Array.some(problem.tokens, Problem.Token.guards.Table)) {
         return {
           hint: 'Substitute the x-value from that column into the rule to find the missing y-value.',

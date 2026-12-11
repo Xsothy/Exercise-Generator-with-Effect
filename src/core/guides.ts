@@ -752,6 +752,47 @@ export const topicGuides: Readonly<Record<string, TopicGuide>> = {
     },
   },
 
+  'standard-deviation': {
+    summary:
+      'Standard deviation measures how far data values spread out from their mean: find the mean, square each deviation, average those squares to get variance, then take the square root.',
+    formula: 'σ = √( ∑(x − μ)² / n )   |   Sample: s = √( ∑(x − x̄)² / (n − 1) )',
+    steps: [
+      'Calculate the mean μ (sum of all values divided by n).',
+      'Subtract the mean from each value to get the deviations (x − μ), and square each deviation so all terms are non-negative.',
+      'Add the squared deviations and divide by n for population variance σ², or by (n − 1) for sample variance s².',
+      'Take the square root of the variance to get the standard deviation, rounding only at the very last step.',
+    ],
+    tricks: [
+      'Quick check before squaring: the signed deviations (x − μ) MUST always add up to 0!',
+      'Adding or subtracting the same constant to every number shifts the mean but leaves standard deviation completely unchanged.',
+      'Sample standard deviation s is always slightly larger than population σ because dividing by (n − 1) gives a bigger variance.',
+    ],
+    example: {
+      prompt: 'Population σ of 7, 9, 10, 11, 13',
+      solution: 'μ = 10 → deviations −3, −1, 0, 1, 3 → squares 9+1+0+1+9 = 20 → σ² = 20 ÷ 5 = 4 → σ = √4 = 2',
+    },
+  },
+
+  'basic-probability': {
+    summary:
+      'Probability compares favourable outcomes to all equally likely outcomes, giving a fraction between 0 (impossible) and 1 (certain).',
+    formula: 'P(A) = favourable / total   |   P(not A) = 1 − P(A)   |   P(A and B) = P(A) × P(B)',
+    steps: [
+      'Add all items to find the total number of equally likely outcomes.',
+      'Write P(A) as (favourable count) / (total count) and divide top and bottom by their HCF to simplify.',
+      'For “not A”, subtract P(A) from 1; for expected frequency multiply p × trials; for two independent draws multiply P(A) × P(B).',
+    ],
+    tricks: [
+      'A probability can NEVER be greater than 1 or negative — if your fraction is top-heavy, re-check the total!',
+      'Cancel common factors diagonally BEFORE multiplying independent probabilities to keep the arithmetic tiny.',
+      'For expected frequency (a/b) × N, divide N by b first and then multiply by a.',
+    ],
+    example: {
+      prompt: 'Bag with 4 red and 6 blue marbles: find P(red)',
+      solution: 'Total = 4 + 6 = 10 → P(red) = 4/10 = 2/5',
+    },
+  },
+
   derivatives: {
     summary:
       'Differentiate polynomials term by term using the power rule, then substitute the given x-value.',
