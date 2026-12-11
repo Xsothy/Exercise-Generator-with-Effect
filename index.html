@@ -24,6 +24,20 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <title>Math Exercise Generator</title>
+    <!-- Google Analytics (GA4, property "lorsothy.app"); loads only on *.lorsothy.app -->
+    <script>
+      (function (id) {
+        if (!/(^|\.)lorsothy\.app$/.test(location.hostname)) return;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+        document.head.appendChild(s);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date());
+        window.gtag("config", id);
+      })("G-1Z2KFM55CP");
+    </script>
   </head>
   <body>
     <div id="root"></div>
