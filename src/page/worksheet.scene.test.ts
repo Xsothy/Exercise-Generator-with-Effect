@@ -861,3 +861,289 @@ describe('mixed-topic worksheet', () => {
     )
   })
 })
+
+describe('statistics difficulty toolbar and adaptive layout', () => {
+  test('shows Easy/Medium/Hard difficulty controls, Auto 1-col layout, and two-way table answer key', () => {
+    const condSpec: Catalog.WorksheetSpec = {
+      topicId: 'conditional-probability',
+      level: 2,
+      count: 2,
+      seed: 'cond02',
+    }
+    const condProblems = Effect.runSync(Catalog.generateWorksheet(condSpec))
+    const [firstCond] = condProblems
+    if (firstCond === undefined) {
+      throw new Error('Expected a conditional probability question')
+    }
+    const condModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: condSpec,
+        problems: condProblems,
+        responses: condProblems.map(() => ['', '']),
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(condModel),
+      expect(role('link', { name: 'Easy difficulty' })).toExist(),
+      expect(role('link', { name: 'Medium difficulty' })).toHaveAttr(
+        'aria-current',
+        'true',
+      ),
+      expect(role('link', { name: 'Hard difficulty' })).toExist(),
+      click(role('button', { name: 'More options' })),
+      expect(text('Columns · Auto (1 col)')).toExist(),
+      expect(role('button', { name: 'Auto' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      click(role('button', { name: '3 columns' })),
+      expect(role('button', { name: '3 columns' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text('Answer:', { exact: false }),
+        ),
+      ).toExist(),
+    )
+  })
+
+  test('marks linear inequality answers using sign choice buttons and number input', () => {
+    const ineqSpec: Catalog.WorksheetSpec = {
+      topicId: 'linear-inequalities',
+      level: 1,
+      count: 1,
+      seed: 'ineq01',
+    }
+    const ineqProblems = Effect.runSync(Catalog.generateWorksheet(ineqSpec))
+    const [firstIneq] = ineqProblems
+    if (firstIneq === undefined) {
+      throw new Error('Expected a linear inequality question')
+    }
+    const match = /^x (<|≤|>|≥) (−?\d+)$/.exec(
+      Problem.answerText(firstIneq.answer),
+    )
+    if (match === null) {
+      throw new Error('Expected inequality answer text')
+    }
+    const signSymbol = match[1] ?? '<'
+    const numValue = (match[2] ?? '0').replace('−', '-')
+    const signLabelMap: Readonly<Record<string, string>> = {
+      '<': 'is less than',
+      '≤': 'is less than or equal to',
+      '>': 'is greater than',
+      '≥': 'is greater than or equal to',
+    }
+    const ineqModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: ineqSpec,
+        problems: ineqProblems,
+        responses: [['', '']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(ineqModel),
+      click(
+        role('button', {
+          name: signLabelMap[signSymbol] ?? 'less than',
+        }),
+      ),
+      type(label('Question 1: value of x'), numValue),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+})
+
+describe('Grade 1–6 baseline worksheets', () => {
+  test('fractions-of-shapes renders its FractionShape SVG diagram and marks a correct fraction entry', () => {
+    const fracSpec: Catalog.WorksheetSpec = {
+      topicId: 'fractions-of-shapes',
+      level: 1,
+      count: 1,
+      seed: 'shape01',
+    }
+    const fracProblems = Effect.runSync(Catalog.generateWorksheet(fracSpec))
+    const [firstShape] = fracProblems
+    if (firstShape === undefined || firstShape.answer._tag !== 'Fraction') {
+      throw new Error('Expected a fractions-of-shapes question')
+    }
+    const shapeModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: fracSpec,
+        problems: fracProblems,
+        responses: [['', '']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(shapeModel),
+      expect(
+        role('img', { name: /divided into \d+ equal (parts|slices)/i }),
+      ).toExist(),
+      type(label('Question 1: numerator'), `${firstShape.answer.n}`),
+      type(label('Question 1: denominator'), `${firstShape.answer.d}`),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+
+  test('missing-number-equations renders an inline answer box and fills the blank in the answer key', () => {
+    const missSpec: Catalog.WorksheetSpec = {
+      topicId: 'missing-number-equations',
+      level: 1,
+      count: 1,
+      seed: 'miss01',
+    }
+    const missProblems = Effect.runSync(Catalog.generateWorksheet(missSpec))
+    const [firstMiss] = missProblems
+    if (firstMiss === undefined) {
+      throw new Error('Expected a missing-number equation')
+    }
+    const expected = Problem.answerText(firstMiss.answer)
+    const missModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: missSpec,
+        problems: missProblems,
+        responses: [['']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(missModel),
+      type(label('Question 1: answer'), expected),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      click(role('button', { name: 'Show answer key' })),
+      expect(
+        within(
+          role('region', { name: 'Answer key' }),
+          text(expected, { exact: false }),
+        ),
+      ).toExist(),
+    )
+  })
+
+  test('renders analog clock worksheet, checks time entry, and shows completion percentage and Try level 2 nudge', () => {
+    const clockSpec: Catalog.WorksheetSpec = {
+      topicId: 'analog-clock',
+      level: 1,
+      count: 1,
+      seed: 'clksc1',
+    }
+    const clockProblems = Effect.runSync(Catalog.generateWorksheet(clockSpec))
+    const [firstClock] = clockProblems
+    if (!firstClock || firstClock.answer._tag !== 'Boxes') {
+      throw new Error('Expected a Boxes time answer for analog clock')
+    }
+    const boxValues = firstClock.answer.pieces
+      .filter(piece => piece._tag === 'Box')
+      .map(piece => piece.value)
+    const [hourVal = '', minVal = ''] = boxValues
+    const clockModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: clockSpec,
+        problems: clockProblems,
+        responses: [['', '']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(clockModel),
+      expect(role('heading', { name: 'Telling time (analog clock)' })).toExist(),
+      expect(selector('svg[role="img"]')).toExist(),
+      type(label('Question 1: hours'), hourVal),
+      type(label('Question 1: minutes'), minVal),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+      expect(text('1 of 1 correct · 100%')).toExist(),
+      expect(role('link', { name: 'Try level 2' })).toExist(),
+      expect(role('button', { name: 'New set' })).toExist(),
+    )
+  })
+
+  test('renders bar chart SVG and checks counting-money-change exact dollars and cents', () => {
+    const chartSpec: Catalog.WorksheetSpec = {
+      topicId: 'bar-charts-pictograms',
+      level: 1,
+      count: 1,
+      seed: 'chtsc1',
+    }
+    const chartProblems = Effect.runSync(Catalog.generateWorksheet(chartSpec))
+    const chartModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: chartSpec,
+        problems: chartProblems,
+        responses: [['']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(chartModel),
+      expect(role('heading', { name: 'Bar charts & pictograms' })).toExist(),
+      expect(selector('svg[role="img"]')).toExist(),
+    )
+
+    const moneySpec: Catalog.WorksheetSpec = {
+      topicId: 'counting-money-change',
+      level: 1,
+      count: 1,
+      seed: 'mnysc1',
+    }
+    const moneyProblems = Effect.runSync(Catalog.generateWorksheet(moneySpec))
+    const [firstMoney] = moneyProblems
+    if (!firstMoney) {
+      throw new Error('Expected a money problem')
+    }
+    const moneyExpected = Problem.answerText(firstMoney.answer)
+    const moneyModel = Model.make({
+      sheet: Sheet.Ready({
+        spec: moneySpec,
+        problems: moneyProblems,
+        responses: [['']],
+        marking: 'Unmarked',
+      }),
+      answerKey: 'Hidden',
+      printedKey: 'Included',
+    })
+
+    scene(
+      { update, view },
+      given(moneyModel),
+      type(label('Question 1: answer'), moneyExpected),
+      click(role('button', { name: 'Check answers' })),
+      expect(text('Correct')).toExist(),
+    )
+  })
+})
+
+

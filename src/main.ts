@@ -7,7 +7,7 @@ import { Transition } from 'foldkit/route'
 import { modifyFields } from 'foldkit/struct'
 import { Url, toString as urlToString } from 'foldkit/url'
 
-import { Catalog, Strand } from './core'
+import { Catalog, Difficulty, History, Strand } from './core'
 import { Worksheet } from './page'
 import {
   AppRoute,
@@ -28,6 +28,8 @@ const MixBuilder = Schema.Literals(['Closed', 'Open'])
 type MixBuilder = typeof MixBuilder.Type
 const MatDrawer = Schema.Literals(['Closed', 'Open'])
 type MatDrawer = typeof MatDrawer.Type
+const ClearHistoryConfirm = Schema.Literals(['Idle', 'Confirming'])
+type ClearHistoryConfirm = typeof ClearHistoryConfirm.Type
 
 export const Model = Schema.Struct({
   route: AppRoute,
@@ -50,6 +52,24 @@ export const Model = Schema.Struct({
       Effect.succeed<ReadonlyArray<Catalog.MixedItem>>([]),
     ),
   ),
+  statsDifficulty: Difficulty.StatsDifficulty.pipe(
+    Schema.withConstructorDefault(
+      Effect.succeed<Difficulty.StatsDifficulty>('Easy'),
+    ),
+  ),
+  history: History.HistoryState.pipe(
+    Schema.withConstructorDefault(
+      Effect.succeed<History.HistoryState>(History.emptyHistory),
+    ),
+  ),
+  todayKey: Schema.String.pipe(
+    Schema.withConstructorDefault(Effect.succeed('')),
+  ),
+  clearHistoryConfirm: ClearHistoryConfirm.pipe(
+    Schema.withConstructorDefault(
+      Effect.succeed<ClearHistoryConfirm>('Idle'),
+    ),
+  ),
   worksheetPage: Worksheet.Model,
 })
 
@@ -65,6 +85,7 @@ export const Message = defineMessageUnion({
   UpdatedSearchText: { value: Schema.String },
   SelectedStrand: { maybeStrand: Schema.Option(Strand) },
   SelectedSubStrand: { maybeSubStrand: Schema.Option(Schema.String) },
+  SelectedStatsDifficulty: { difficulty: Difficulty.StatsDifficulty },
   ClickedToggleComingSoon: {},
   ClickedToggleMixBuilder: {},
   ClickedToggleMatDrawer: {},
@@ -73,6 +94,16 @@ export const Message = defineMessageUnion({
   ChangedMixItemCount: { topicId: Schema.String, delta: Schema.Number },
   ClickedRemoveFromMix: { topicId: Schema.String },
   ClickedClearMix: {},
+  CompletedRecordSession: { record: History.SessionRecord },
+  CompletedLoadHistory: {
+    history: History.HistoryState,
+    todayKey: Schema.String,
+  },
+  CompletedSaveHistory: {},
+  CompletedClearHistory: {},
+  ClickedClearHistory: {},
+  ClickedConfirmClearHistory: {},
+  ClickedCancelClearHistory: {},
   GotWorksheetMessage: { message: Worksheet.Message },
 })
 
@@ -93,8 +124,8 @@ export const init: Runtime.RoutingApplicationInit<Model, Message> = (
     })),
   )
 
-  return Update.foldChildInit(worksheetInit, {
-    toParentModel: worksheetPage => ({
+  const folded = Update.foldChildInit(worksheetInit, {
+    toParentModel: (worksheetPage): Model => ({
       route,
       searchText: '',
       maybeStrand: Option.none(),
@@ -103,10 +134,18 @@ export const init: Runtime.RoutingApplicationInit<Model, Message> = (
       mixBuilder: 'Closed',
       matDrawer: 'Closed',
       mixDraft: [],
+      statsDifficulty: 'Easy',
+      history: History.emptyHistory,
+      todayKey: '',
+      clearHistoryConfirm: 'Idle',
       worksheetPage,
     }),
     toParentMessage: message => Message.GotWorksheetMessage({ message }),
   })
+  return {
+    model: folded.model,
+    commands: [...(folded.commands ?? []), LoadHistory()],
+  }
 }
 
 // COMMAND
@@ -125,6 +164,62 @@ const LoadExternal = Command.define('LoadExternal', {
     load(href).pipe(Effect.as(Message.CompletedLoadExternal())),
 })
 
+const LoadHistory = Command.define('LoadHistory', {
+  messages: [Message.CompletedLoadHistory],
+  execute: Effect.sync(() => {
+    const history = History.loadHistoryFromStorage()
+    const todayKey = History.localDateKey(Date.now())
+    return Message.CompletedLoadHistory({ history, todayKey })
+  }),
+})
+
+const RecordSession = Command.define('RecordSession', {
+  args: {
+    topicId: Schema.String,
+    topicTitle: Schema.String,
+    level: Schema.Number,
+    seed: Schema.String,
+    correct: Schema.Number,
+    total: Schema.Number,
+  },
+  messages: [Message.CompletedRecordSession],
+  execute: ({ topicId, topicTitle, level, seed, correct, total }) =>
+    Effect.sync(() => {
+      const completedAt = Date.now()
+      const dateKey = History.localDateKey(completedAt)
+      const record: History.SessionRecord = {
+        id: `${topicId}-${level}-${seed}-${completedAt}`,
+        topicId,
+        topicTitle,
+        level,
+        seed,
+        correct,
+        total,
+        completedAt,
+        dateKey,
+      }
+      return Message.CompletedRecordSession({ record })
+    }),
+})
+
+const SaveHistory = Command.define('SaveHistory', {
+  args: { history: History.HistoryState },
+  messages: [Message.CompletedSaveHistory],
+  execute: ({ history }) =>
+    Effect.sync(() => {
+      History.saveHistoryToStorage(history)
+      return Message.CompletedSaveHistory()
+    }),
+})
+
+export const ClearHistory = Command.define('ClearHistory', {
+  messages: [Message.CompletedClearHistory],
+  execute: Effect.sync(() => {
+    History.clearHistoryFromStorage()
+    return Message.CompletedClearHistory()
+  }),
+})
+
 // UPDATE
 
 type UpdateReturn = Update.Return<Model, Message>
@@ -134,14 +229,21 @@ const foldWorksheetEntry = <Input>(
   update: (
     worksheetPage: Worksheet.Model,
     input: Input,
-  ) => Worksheet.UpdateReturn,
+  ) => Worksheet.UpdateReturnWithOut,
 ): Update.Fold<Model, Message, Input> =>
   Update.foldChild({
     update,
-    read: model => Option.some(model.worksheetPage),
-    write: (model, nextWorksheetPage) =>
+    read: (model: Model) => Option.some(model.worksheetPage),
+    write: (model: Model, nextWorksheetPage) =>
       modifyFields(model, { worksheetPage: () => nextWorksheetPage }),
     toParentMessage: message => Message.GotWorksheetMessage({ message }),
+    foldOutMessage: outMessage =>
+      Worksheet.OutMessage.match<Step>(outMessage, {
+        CheckedWorksheet: payload => model => ({
+          model,
+          commands: [RecordSession(payload)],
+        }),
+      }),
   })
 
 const foldWorksheet = foldWorksheetEntry(Worksheet.update)
@@ -237,6 +339,12 @@ export const update = (model: Model, message: Message) =>
       }),
     }),
 
+    SelectedStatsDifficulty: ({ difficulty }) => ({
+      model: modifyFields(model, {
+        statsDifficulty: () => difficulty,
+      }),
+    }),
+
     ClickedToggleComingSoon: () => {
       const nextComingSoon =
         model.comingSoon === 'Shown' ? 'Hidden' : 'Shown'
@@ -287,10 +395,20 @@ export const update = (model: Model, message: Message) =>
         }
       }
       const nextCount = Math.min(DEFAULT_MIX_SLICE, remaining)
+      const defaultLevel = Option.match(Catalog.findTopic(topicId), {
+        onNone: () => 1,
+        onSome: topic =>
+          topic.strand === 'Statistics and probability'
+            ? Difficulty.levelForDifficulty(topic, model.statsDifficulty)
+            : 1,
+      })
       return {
         model: modifyFields(model, {
           mixBuilder: (): MixBuilder => 'Open',
-          mixDraft: items => [...items, { topicId, level: 1, count: nextCount }],
+          mixDraft: items => [
+            ...items,
+            { topicId, level: defaultLevel, count: nextCount },
+          ],
         }),
       }
     },
@@ -338,6 +456,47 @@ export const update = (model: Model, message: Message) =>
       model: modifyFields(model, { mixDraft: () => [] }),
     }),
 
+    CompletedRecordSession: ({ record }) => {
+      const nextHistory = History.recordSession(model.history, record)
+      return {
+        model: modifyFields(model, {
+          history: () => nextHistory,
+          todayKey: () => record.dateKey,
+        }),
+        commands: [SaveHistory({ history: nextHistory })],
+      }
+    },
+
+    CompletedLoadHistory: ({ history, todayKey }) => ({
+      model: modifyFields(model, {
+        history: () => history,
+        todayKey: () => todayKey,
+      }),
+    }),
+
+    CompletedSaveHistory: () => ({ model }),
+    CompletedClearHistory: () => ({ model }),
+
+    ClickedClearHistory: () => ({
+      model: modifyFields(model, {
+        clearHistoryConfirm: (): ClearHistoryConfirm => 'Confirming',
+      }),
+    }),
+
+    ClickedConfirmClearHistory: () => ({
+      model: modifyFields(model, {
+        history: () => History.emptyHistory,
+        clearHistoryConfirm: (): ClearHistoryConfirm => 'Idle',
+      }),
+      commands: [ClearHistory()],
+    }),
+
+    ClickedCancelClearHistory: () => ({
+      model: modifyFields(model, {
+        clearHistoryConfirm: (): ClearHistoryConfirm => 'Idle',
+      }),
+    }),
+
     GotWorksheetMessage: ({ message: worksheetMessage }) =>
       foldWorksheet(model, worksheetMessage),
   })
@@ -383,7 +542,7 @@ const searchView = (searchText: string, h: HtmlBuilder<Message>): Html =>
   h.search(
     [
       h.Class(
-        'flex h-10 w-full max-w-[360px] items-center gap-2 rounded-xl border border-edge bg-ground px-3 text-muted transition-colors duration-150 focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/15',
+        'order-3 flex h-10 w-full max-w-none items-center gap-2 rounded-xl border border-edge bg-ground px-3 text-muted transition-colors duration-150 focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent/15 sm:order-none sm:max-w-[360px]',
       ),
     ],
     [
@@ -430,7 +589,7 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html => {
       h.div(
         [
           h.Class(
-            'mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:gap-8 sm:px-8',
+            'mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-3 gap-y-2.5 px-4 py-2.5 sm:flex-nowrap sm:gap-8 sm:px-8',
           ),
         ],
         [
@@ -450,7 +609,14 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html => {
                 ],
                 [
                   iconView('layers', h),
-                  mixCount > 0 ? `Mix (${mixCount})` : 'Build mixed sheet',
+                  h.span(
+                    [h.Class('hidden sm:inline')],
+                    [mixCount > 0 ? `Mix (${mixCount})` : 'Build mixed sheet'],
+                  ),
+                  h.span(
+                    [h.Class('sm:hidden')],
+                    [mixCount > 0 ? `Mix (${mixCount})` : 'Mix'],
+                  ),
                 ],
               )
             : h.div(
@@ -473,7 +639,7 @@ const headerView = (model: Model, h: HtmlBuilder<Message>): Html => {
                     [
                       h.Href(libraryRouter()),
                       h.Class(
-                        'inline-flex min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-muted transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm',
+                        'hidden min-h-9 shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-muted transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:inline-flex sm:text-sm',
                       ),
                     ],
                     [iconView('chevronLeft', h), 'All topics'],
@@ -742,15 +908,23 @@ const matPropsOf = (model: Model, mode: 'page' | 'drawer') => ({
   maybeSubStrand: model.maybeSubStrand,
   searchText: mode === 'page' ? model.searchText : '',
   comingSoonShown: model.comingSoon === 'Shown',
+  statsDifficulty: model.statsDifficulty,
   mixTopicIds: Array.map(model.mixDraft, item => item.topicId),
+  historySummary: History.summarizeHistory(model.history, model.todayKey),
+  clearHistoryConfirming: model.clearHistoryConfirm === 'Confirming',
   mode,
   onSelectStrand: (maybeStrand: Option.Option<Strand>) =>
     Message.SelectedStrand({ maybeStrand }),
   onSelectSubStrand: (maybeSubStrand: Option.Option<string>) =>
     Message.SelectedSubStrand({ maybeSubStrand }),
+  onSelectStatsDifficulty: (difficulty: Difficulty.StatsDifficulty) =>
+    Message.SelectedStatsDifficulty({ difficulty }),
   onClearSearch: Message.UpdatedSearchText({ value: '' }),
   onToggleComingSoon: Message.ClickedToggleComingSoon(),
   onToggleMixTopic: (topicId: string) => Message.ClickedAddToMix({ topicId }),
+  onClickClearHistory: Message.ClickedClearHistory(),
+  onConfirmClearHistory: Message.ClickedConfirmClearHistory(),
+  onCancelClearHistory: Message.ClickedCancelClearHistory(),
 })
 
 const matDrawerView = (model: Model, h: HtmlBuilder<Message>): Html => {

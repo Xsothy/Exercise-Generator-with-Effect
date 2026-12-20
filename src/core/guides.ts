@@ -832,6 +832,526 @@ export const topicGuides: Readonly<Record<string, TopicGuide>> = {
       solution: 'F(x) = x² + x ⇒ F(3) − F(0) = (9 + 3) − 0 = 12',
     },
   },
+
+  combinatorics: {
+    summary:
+      'Decide first whether order matters: multiply independent choices, use nPr when order matters, and nCr when order does not.',
+    formula: 'n! = n×(n−1)×…×1   |   nPr = n! / (n−r)!   |   nCr = nPr / r!',
+    steps: [
+      'Check if you are combining independent stages (multiply counts) or selecting r items from n distinct items.',
+      'Ask “does swapping the chosen items create a different outcome?” — Yes means Permutation (nPr), No means Combination (nCr).',
+      'Cancel factorial factors before multiplying so the numbers stay small.',
+    ],
+    tricks: [
+      'Memory hook: Permutations = Positions matter (podiums, passcodes); Combinations = Committees (order does not matter).',
+      'To compute nPr quickly, start at n and multiply r consecutive decreasing integers (e.g. 7P3 = 7 × 6 × 5).',
+      'For nCr, just divide nPr by r! — and notice nCr always equals nC(n−r)!',
+    ],
+    example: {
+      prompt: 'Choose a team of 3 from 7 students: C(7, 3)',
+      solution: '(7 × 6 × 5) ÷ (3 × 2 × 1) = 210 ÷ 6 = 35',
+    },
+  },
+
+  'conditional-probability': {
+    summary:
+      'Read two-way tables carefully to choose the right denominator: the grand total for unconditional probabilities, or the given row/column total for conditional probability P(A | B).',
+    formula: 'P(A and B) = cell / grand total   |   P(A | B) = cell(A and B) / total(B)',
+    steps: [
+      'Locate the exact cell or cells described by the event.',
+      'For P(A or B), add the row total and column total and subtract the overlap cell once.',
+      'For conditional probability P(A | B), restrict yourself ONLY to the row or column of the given condition B, then simplify the fraction.',
+    ],
+    tricks: [
+      'Read the vertical bar “|” as “GIVEN THAT” — whatever comes AFTER the bar decides your denominator!',
+      'Sanity check: P(A | B) is almost never equal to P(B | A) because their denominators come from different totals.',
+      'Every probability from a frequency table must simplify to a fraction between 0 and 1.',
+    ],
+    example: {
+      prompt: 'Year 9 row has 12 Bus, 8 Walk (row total 20): find P(Bus | Year 9)',
+      solution: 'Restrict to Year 9 row (20): P(Bus | Year 9) = 12/20 = 3/5',
+    },
+  },
+
+  'trigonometry-right-triangle': {
+    summary:
+      'Label the sides relative to the marked acute angle θ — Opposite, Adjacent, and Hypotenuse — then apply SOHCAHTOA.',
+    formula: 'sin θ = Opp / Hyp   |   cos θ = Adj / Hyp   |   tan θ = Opp / Adj',
+    steps: [
+      'Find the Hypotenuse first (longest side, across from 90°), then Opposite (across from θ), then Adjacent (next to θ).',
+      'Pick the ratio (sin, cos, or tan) that links the side you know and the side you want.',
+      'Substitute values, solve for the unknown side, or simplify the exact fraction.',
+    ],
+    tricks: [
+      'Remember SOH-CAH-TOA: Sine = Opp/Hyp, Cosine = Adj/Hyp, Tangent = Opp/Adj.',
+      'Memorize exact landmarks: sin 30° = cos 60° = 1/2, and tan 45° = 1.',
+      'If a third side is missing on a Pythagorean triple triangle, use a² + b² = c² first, then read off the trig ratio.',
+    ],
+    example: {
+      prompt: 'Right triangle with opposite 3, adjacent 4, hypotenuse 5: find sin θ',
+      solution: 'sin θ = Opposite ÷ Hypotenuse = 3/5',
+    },
+  },
+
+  circles: {
+    summary:
+      'Use radius r (half the diameter d) with π = 3.14 to calculate circumference around the edge or area inside.',
+    formula: 'C = 2πr = πd   |   A = πr²   |   Semicircle: A = ½πr²,  P = πr + 2r',
+    steps: [
+      'Check whether the diagram shows the radius r (centre to edge) or the full diameter d (edge to edge through the centre).',
+      'If given diameter d and finding area, halve it first to get r = d ÷ 2.',
+      'Substitute π = 3.14 and multiply carefully, keeping track of decimal places.',
+    ],
+    tricks: [
+      'Square the radius FIRST before multiplying by 3.14 — never square 3.14!',
+      'Don’t forget the straight bottom diameter (+ 2r) when finding the TOTAL perimeter of a semicircle.',
+      'Memory rhyme: “Cherry pie is delicious (C = πd); apple pies are too (A = πr²).”',
+    ],
+    example: {
+      prompt: 'Area of a circle with radius 5 cm (π = 3.14)',
+      solution: 'A = 3.14 × 5² = 3.14 × 25 = 78.5 cm²',
+    },
+  },
+
+  'linear-inequalities': {
+    summary:
+      'Solve linear inequalities just like equations, with one golden rule: flip the inequality sign whenever you multiply or divide by a negative number.',
+    formula: 'If a < 0 and ax < b, then x > b / a   (sign reverses!)',
+    steps: [
+      'Move variable terms to one side and constants to the other by adding or subtracting (the sign never flips on add/subtract).',
+      'Divide both sides by the coefficient of x.',
+      'If that divisor was NEGATIVE, reverse the sign (< ↔ > and ≤ ↔ ≥).',
+    ],
+    tricks: [
+      'Test a quick number that satisfies your answer (like x = 0) in the original inequality to catch any missed sign flip!',
+      'Subtracting a negative or getting a negative right-hand side does NOT flip the sign — ONLY multiplying or dividing both sides by a negative does.',
+      'Keep strict (<, >) strict and inclusive (≤, ≥) inclusive when flipping.',
+    ],
+    example: {
+      prompt: 'Solve −2x + 5 ≤ 13',
+      solution: 'Subtract 5: −2x ≤ 8 → Divide by −2 & flip: x ≥ −4',
+    },
+  },
+
+  logarithms: {
+    summary:
+      'A logarithm asks “what power of the base gives this number?” — switching between log form and exponential form solves almost every question.',
+    formula: 'log_b(y) = x  ⇔  bˣ = y   |   log(mn) = log m + log n   |   log(m/n) = log m − log n',
+    steps: [
+      'Read log_b(N) as “b to what power equals N?”.',
+      'For fractions 1/bᵏ, recall negative exponents: 1/bᵏ = b⁻ᵏ, so log_b(1/bᵏ) = −k.',
+      'When two logs of the same base are added or subtracted, merge them into one log using multiplication or division first.',
+    ],
+    tricks: [
+      'Log of 1 is ALWAYS 0 in any valid base (since b⁰ = 1), and log_b(b) is ALWAYS 1.',
+      'To solve log_b(x) = k, “bump the base over” to turn it into x = bᵏ.',
+      'Only combine logs with the exact same base!',
+    ],
+    example: {
+      prompt: 'Evaluate log₂(12) + log₂(1/3) or log₂(32)',
+      solution: 'Since 2⁵ = 32, log₂(32) = 5',
+    },
+  },
+
+  sequences: {
+    summary:
+      'Identify whether a sequence adds a constant difference d (arithmetic) or multiplies by a constant ratio r (geometric), then apply the nth-term or sum formula.',
+    formula: 'Arithmetic: aₙ = a₁ + (n−1)d,  Sₙ = (n/2)(a₁ + aₙ)   |   Geometric: aₙ = a₁·rⁿ⁻¹',
+    steps: [
+      'Check differences between adjacent terms (a₂ − a₁); if constant, it is arithmetic with difference d.',
+      'If ratios (a₂ ÷ a₁) are constant, it is geometric with ratio r.',
+      'Substitute a₁, d (or r), and n carefully — note the exponent/multiplier is (n − 1), not n!',
+    ],
+    tricks: [
+      'Why (n − 1)? Because to get from term 1 to term n, you only take (n − 1) jumps!',
+      'Gauss’s sum shortcut: average the first and last term, then multiply by how many terms there are.',
+      'Watch alternating signs in geometric sequences with negative ratio r: even powers of r are positive, odd powers are negative.',
+    ],
+    example: {
+      prompt: 'Find a₁₀ for arithmetic sequence 3, 7, 11, 15, …',
+      solution: 'a₁ = 3, d = 4 ⇒ a₁₀ = 3 + 9 × 4 = 39',
+    },
+  },
+
+  'chain-product-rule': {
+    summary:
+      'Use the chain rule for nested powers (differentiate outside × derivative of inside) and the product rule for two multiplied factors.',
+    formula: 'Chain: d/dx[uⁿ] = n·uⁿ⁻¹·u′   |   Product: (u·v)′ = u′·v + u·v′',
+    steps: [
+      'For (ax + b)ⁿ: bring power n down, reduce power to n − 1, and multiply by the inner derivative a.',
+      'For a product u(x)·v(x): write out u, u′, v, and v′ explicitly before combining u′v + uv′.',
+      'Substitute the given x-value after differentiating (or evaluate u, u′, v, v′ at x first to keep arithmetic simple).',
+    ],
+    tricks: [
+      'Forgetting the inner derivative (× a) is the #1 chain-rule mistake — always pause and ask “what is the derivative of what’s inside?”.',
+      'Never multiply derivatives directly: (u·v)′ is u′v + uv′, NOT u′·v′!',
+      'When evaluating at a number x = k, plugging k into u, u′, v, v′ avoids messy algebraic expansion.',
+    ],
+    example: {
+      prompt: 'f(x) = (2x + 1)³; find f′(1)',
+      solution: 'f′(x) = 3(2x + 1)² × 2 = 6(2x + 1)² ⇒ f′(1) = 6 × 3² = 54',
+    },
+  },
+
+  'tangents-and-areas': {
+    summary:
+      'Derivatives give the gradient of a tangent line at a point, while definite integrals compute the exact area under or between curves.',
+    formula: 'Tangent: y − y₀ = m(x − x₀), m = f′(x₀)   |   Area = ∫ₐᵇ (top − bottom) dx',
+    steps: [
+      'For a tangent line at x₀: differentiate to get gradient m = f′(x₀), evaluate y₀ = f(x₀), then find c = y₀ − m·x₀.',
+      'For area under a positive curve y = f(x) on [0, b]: integrate term by term and evaluate F(b) − F(0).',
+      'For area between two curves f(x) ≥ g(x): subtract (f(x) − g(x)) first, then integrate from a to b.',
+    ],
+    tricks: [
+      'Remember: f(x₀) gives the HEIGHT (y₀), while f′(x₀) gives the SLOPE (m) — never mix them up!',
+      'Area between curves is always positive: integrate (upper curve − lower curve).',
+      'Differentiate your antiderivative mentally to verify every coefficient before plugging in the limits.',
+    ],
+    example: {
+      prompt: 'Gradient of tangent to y = 2x² + 3x + 1 at x = 2',
+      solution: 'dy/dx = 4x + 3 ⇒ at x = 2, m = 4(2) + 3 = 11',
+    },
+  },
+
+  'place-value-and-rounding': {
+    summary:
+      'Every digit’s value depends on its column (ones, tens, hundreds, thousands), and rounding looks at the single digit immediately to the right of the target place.',
+    formula: 'Place columns: Th | H | T | O   |   0–4 round down, 5–9 round up',
+    steps: [
+      'Identify the column of the target digit (ones = ×1, tens = ×10, hundreds = ×100, thousands = ×1,000).',
+      'To round, circle the target place and underline the deciding digit directly to its right.',
+      'If the deciding digit is 5 or more, add 1 to the target digit; otherwise keep it, then turn every digit to the right into 0.',
+    ],
+    tricks: [
+      'Rhyme for rounding: “Five or more, raise the score; four or less, let it rest.”',
+      'Zeroes after the target place are essential — rounding 467 to the nearest 100 gives 500, not 5!',
+      'When expanding a number like 3,408, skip zero columns or write + 0 so digits stay in the right place.',
+    ],
+    example: {
+      prompt: 'Round 467 to the nearest 100',
+      solution: 'Hundreds digit is 4, tens digit is 6 (≥ 5) ⇒ round up to 500',
+    },
+  },
+
+  'comparing-whole-numbers': {
+    summary:
+      'Compare whole numbers from left to right starting at the greatest place value, and evaluate any arithmetic expression on either side before choosing <, =, or >.',
+    formula: 'a < b (less than)   |   a = b (equal)   |   a > b (greater than)',
+    steps: [
+      'If either side is an addition, subtraction, or multiplication, calculate its value first.',
+      'A whole number with more digits is always greater (as long as there are no leading zeros).',
+      'With the same number of digits, scan left to right until you reach the first column where the digits differ.',
+    ],
+    tricks: [
+      'The wide open mouth of < or > always points toward the LARGER number (e.g. 428 < 482).',
+      'Read the statement aloud left to right to check: “428 is less than 482.”',
+      'Watch out for close pairs like 4,090 and 4,900 — compare column by column!',
+    ],
+    example: {
+      prompt: 'Compare 428 ☐ 482',
+      solution: 'Same hundreds (4), compare tens: 2 < 8 ⇒ 428 < 482',
+    },
+  },
+
+  'missing-number-equations': {
+    summary:
+      'An equals sign means both sides balance — use inverse operations (addition undoes subtraction, subtraction undoes addition) to find the missing number in any slot.',
+    formula: 'a + ☐ = c ⇒ ☐ = c − a   |   a − ☐ = c ⇒ ☐ = a − c   |   ☐ − b = c ⇒ ☐ = c + b',
+    steps: [
+      'Look at where the blank sits: is it a part being added/subtracted, or the whole starting amount?',
+      'For a + ☐ = c or ☐ + b = c, subtract the known part from the total.',
+      'For ☐ − b = c, add b + c to rebuild the whole; for a − ☐ = c, subtract a − c to find the missing part.',
+    ],
+    tricks: [
+      'Always plug your answer back into the blank and check if the left side equals the right side!',
+      'Notice the tricky case: in 15 − ☐ = 9, you SUBTRACT (15 − 9 = 6), whereas in ☐ − 9 = 6, you ADD (6 + 9 = 15).',
+      'For balanced equations like 8 + 7 = ☐ + 9, work out the complete side first (8 + 7 = 15), then find 15 − 9 = 6.',
+    ],
+    example: {
+      prompt: '14 − ☐ = 6',
+      solution: '14 − 6 = 8 (check: 14 − 8 = 6 ✓)',
+    },
+  },
+
+  'fractions-of-shapes': {
+    summary:
+      'Count the total equal parts in the bar or circle for the denominator, count the shaded parts for the numerator, and simplify when asked.',
+    formula: 'Fraction shaded = (Shaded equal parts) / (Total equal parts)',
+    steps: [
+      'Count ALL equal sections of the shape first — that number is the denominator (bottom).',
+      'Count how many sections are shaded (or unshaded, if the question asks for unshaded!) — that is the numerator (top).',
+      'When asked for simplest form, divide both top and bottom by their highest common factor.',
+    ],
+    tricks: [
+      'Read carefully whether the prompt asks for the SHADED or UNSHADED fraction — shaded + unshaded always equals 1 whole!',
+      'Shortcut for unshaded parts: subtract shaded parts from total parts.',
+      'If both numerator and denominator are even, you can immediately halve both to start simplifying.',
+    ],
+    example: {
+      prompt: 'Bar split into 6 equal parts with 4 shaded (simplest form)',
+      solution: '4/6 → divide top & bottom by 2 ⇒ 2/3',
+    },
+  },
+
+  'decimals-add-subtract': {
+    summary:
+      'Line up the decimal points vertically so tenths sit under tenths and hundredths under hundredths, pad shorter decimals with trailing zeros, then add or subtract as normal.',
+    formula: 'Align decimal points   |   Pad trailing zeros (e.g. 6.4 = 6.40)',
+    steps: [
+      'Write the numbers with their decimal points stacked directly above one another.',
+      'Add trailing zeros if one number has fewer decimal places (e.g. write 6.4 as 6.40 before subtracting 2.75).',
+      'Add or subtract from right to left, carrying or borrowing across the decimal point just like whole numbers, and bring the decimal point straight down.',
+    ],
+    tricks: [
+      'Quick sense check: round each decimal to the nearest whole number to estimate the answer (2.4 + 1.8 ≈ 2 + 2 = 4).',
+      'Think in money! 6.4 − 2.75 is just $6.40 − $2.75 = $3.65.',
+      'Trailing zeros after the decimal point never change a number’s value (4.50 = 4.5).',
+    ],
+    example: {
+      prompt: '6.4 − 2.75',
+      solution: '6.40 − 2.75 = 3.65',
+    },
+  },
+
+  'decimals-compare-round': {
+    summary:
+      'Round decimals by checking the digit right after the target decimal place, and multiply or divide by 10, 100, or 1,000 by shifting the decimal point.',
+    formula: '×10/100/1000 → shift point RIGHT 1/2/3   |   ÷10/100/1000 → shift LEFT 1/2/3',
+    steps: [
+      'To round to n decimal places, look at the (n + 1)-th digit after the decimal point: 5–9 rounds up, 0–4 rounds down.',
+      'To multiply by 10, 100, or 1,000, shift the decimal point right by 1, 2, or 3 places (append zeros if needed).',
+      'To divide by 10, 100, or 1,000, shift the decimal point left by 1, 2, or 3 places (add leading zeros if needed).',
+    ],
+    tricks: [
+      'Count the zeros in 10 (1), 100 (2), and 1,000 (3) — that tells you exactly how many places the decimal point jumps!',
+      'Sanity check: multiplying by 10/100/1,000 makes the number BIGGER; dividing makes it SMALLER.',
+      'Don’t confuse “nearest whole number” (0 decimal places) with “1 decimal place” (nearest tenth).',
+    ],
+    example: {
+      prompt: 'Round 3.68 to 1 decimal place',
+      solution: 'Hundredths digit is 8 (≥ 5) ⇒ round up to 3.7',
+    },
+  },
+
+  'hcf-and-lcm': {
+    summary:
+      'HCF (GCF) is the greatest whole number dividing both numbers with no remainder, while LCM is the smallest positive multiple both numbers share.',
+    formula: 'LCM(a, b) = (a × b) ÷ HCF(a, b)',
+    steps: [
+      'For HCF: list factor pairs of both numbers (or divide out common prime factors) and pick the largest shared factor.',
+      'For LCM: list multiples of the larger number until you hit one divisible by the smaller number — or use (a × b) ÷ HCF(a, b).',
+      'In word problems, splitting into the greatest number of equal packs uses HCF; finding when repeating events align again uses LCM.',
+    ],
+    tricks: [
+      'Size check: HCF is ALWAYS ≤ the smaller number; LCM is ALWAYS ≥ the larger number!',
+      'To avoid multiplying huge numbers in LCM = (a × b) ÷ HCF, divide one number by the HCF FIRST, then multiply.',
+      'If two numbers share no common factor besides 1 (coprime, like 8 and 9), their HCF is 1 and their LCM is simply a × b.',
+    ],
+    example: {
+      prompt: 'Find HCF and LCM of 12 and 18',
+      solution: 'HCF(12, 18) = 6; LCM(12, 18) = (12 ÷ 6) × 18 = 36',
+    },
+  },
+
+  'metric-unit-conversions': {
+    summary:
+      'Metric units scale by powers of 10: multiply when converting from a larger unit to a smaller unit, and divide when converting from a smaller unit to a larger unit.',
+    formula: '1 cm = 10 mm  |  1 m = 100 cm  |  1 km = 1,000 m  |  1 kg = 1,000 g  |  1 L = 1,000 mL',
+    steps: [
+      'Identify the conversion factor (10 for cm↔mm, 100 for m↔cm, 1,000 for km↔m, kg↔g, and L↔mL).',
+      'Big unit → Small unit: MULTIPLY (you get more of the smaller unit). Small unit → Big unit: DIVIDE.',
+      'In mixed-unit word problems, convert both quantities into the requested target unit BEFORE adding or subtracting.',
+    ],
+    tricks: [
+      'Prefix clues: “milli-” = thousandth (1,000 in 1), “centi-” = hundredth (100 in 1), “kilo-” = thousand (1,000 of the base unit).',
+      'Sanity check: 2.5 m in cm MUST be a bigger number (250 cm), because centimetres are much smaller than metres!',
+      'Never add 2 kg + 400 g as 402 — convert to 2,000 g + 400 g = 2,400 g first.',
+    ],
+    example: {
+      prompt: 'Convert 2.5 km to m',
+      solution: '1 km = 1,000 m ⇒ 2.5 × 1,000 = 2,500 m',
+    },
+  },
+
+  'analog-clock': {
+    summary:
+      'Read the short hour hand first to find the hour, then read the long minute hand around the dial—each big number stands for 5 minutes.',
+    formula: 'Minute mark n  ⇒  n × 5 minutes past the hour   |   60 minutes = 1 hour',
+    steps: [
+      'Check the short hour hand: if it sits between two numbers, always pick the smaller number it has just passed (e.g. between 3 and 4 means hour 3).',
+      'Read the long minute hand: 12 = :00, 3 = :15, 6 = :30, 9 = :45, or multiply the number by 5.',
+      'For exact minutes, count the small tick marks forward from the nearest 5-minute number just before the hand.',
+    ],
+    tricks: [
+      'Remember: short word “HOUR” = short hand; longer word “MINUTE” = long hand!',
+      'Always write minutes with two digits — write 3:05, not 3:5.',
+      'At quarter to (when the minute hand points to 9), the hour hand is very close to the NEXT number, so double-check you pick the earlier hour!',
+    ],
+    example: {
+      prompt: 'Hour hand just past 3, minute hand pointing to 6',
+      solution: 'Hour = 3, Minute = 6 × 5 = 30 ⇒ 3:30 (half past 3)',
+    },
+  },
+
+  'bar-charts-pictograms': {
+    summary:
+      'Always check the scale or pictogram key before reading any value—then compare bars by subtracting or find totals by adding every category.',
+    formula: 'Pictogram value = (Symbols) × (Key)   |   Difference = Taller − Shorter',
+    steps: [
+      'Read the chart title and check the vertical scale step (e.g. 2, 5, 10) or the pictogram key first.',
+      'For a single value, trace straight across from the top of the bar (or multiply the symbol count by the key).',
+      'For “how many more”, subtract the smaller value from the larger; for “total”, add all categories together.',
+    ],
+    tricks: [
+      'Skipping the pictogram key is the #1 mistake — 4 circles with “1 circle = 5” means 20, not 4!',
+      'On a total question for a pictogram, count ALL circles first and multiply by the key once to save time.',
+      'Double-check your labels carefully so you read the bar the question actually asks about.',
+    ],
+    example: {
+      prompt: 'Pictogram key: 1 circle = 5 books. Leo has 3 circles, Maya has 1.',
+      solution: 'Leo = 3 × 5 = 15; Maya = 5; difference = 15 − 5 = 10 books',
+    },
+  },
+
+  'shapes-2d-properties': {
+    summary:
+      'Classify 2-D polygons by counting straight sides and corners (vertices), spotting square right-angle corners, and checking equal-side tick marks.',
+    formula: 'Vertices = Sides   |   Regular polygon perimeter = (Number of sides) × (Side length)',
+    steps: [
+      'Count each straight edge once to find the number of sides (3 = triangle, 4 = quadrilateral, 5 = pentagon, 6 = hexagon, 8 = octagon).',
+      'Check corner markers for 90° right angles and side tick marks for equal lengths.',
+      'For a regular polygon, multiply side length by the number of sides to get perimeter—or divide perimeter by sides to find one side.',
+    ],
+    tricks: [
+      'Prefix clues: tri = 3, quad = 4, penta = 5, hexa = 6, octa = 8 (like an octopus with 8 arms!).',
+      'A rhombus has 4 equal sides like a square, just slanted without 90° corners.',
+      'Remember every square is also a rectangle AND a quadrilateral!',
+    ],
+    example: {
+      prompt: 'Perimeter of a regular hexagon with side length 7 cm',
+      solution: 'Hexagon has 6 equal sides ⇒ 6 × 7 = 42 cm',
+    },
+  },
+
+  'counting-money-change': {
+    summary:
+      'Total bills first and coins second (in cents), then find change by subtracting the total cost from the amount paid—or counting up to the bill.',
+    formula: 'Quarter = 25¢  |  Dime = 10¢  |  Nickel = 5¢  |  Penny = 1¢  |  Change = Paid − Total',
+    steps: [
+      'Group identical bills and coins (start with the largest value first so mental addition stays easy).',
+      'Convert total cents to dollars and cents (100¢ = $1.00).',
+      'To find change, add all items first if there are multiple, then subtract from the bill paid.',
+    ],
+    tricks: [
+      'Count-up trick for change from $10 on $6.45: +$0.05 → $6.50, +$0.50 → $7.00, +$3.00 → $10.00 ⇒ $3.55!',
+      'Check your change by adding it back to the price: $6.45 + $3.55 = $10.00 ✓',
+      '4 quarters always make $1.00, and 10 dimes always make $1.00.',
+    ],
+    example: {
+      prompt: 'Pay $10 for an item costing $6.45',
+      solution: '$10.00 − $6.45 = $3.55',
+    },
+  },
+
+  'money-word-problems': {
+    summary:
+      'Break shopping stories into clear steps: multiply for multiple identical items, divide for unit price or bill splitting, and subtract for discounts or spending.',
+    formula: 'Total = Qty × Unit price   |   Unit price = Total ÷ Qty   |   Sale = Price − Discount',
+    steps: [
+      'Underline the money amounts and whether the question asks for a total, one item, a sale price, or each person’s share.',
+      'For two-step bills, multiply the repeated item first, then add the other item.',
+      'For discounts, find the percentage off first and subtract it from the original price.',
+    ],
+    tricks: [
+      'Sanity check: a unit price must be SMALLER than the pack price, and a sale price must be LESS than the original price.',
+      '10% off is simply dividing the price by 10; 25% off is dividing by 4; 50% off is halving!',
+      'You can enter 4.5 or 4.50 — both are exact equal dollar values.',
+    ],
+    example: {
+      prompt: '3 notebooks cost $2.25 each. Find the total cost.',
+      solution: '3 × $2.25 = $6.75',
+    },
+  },
+
+  'multiply-divide-word-problems': {
+    summary:
+      'Equal groups and rows mean multiplication; fair sharing or packing into equal boxes means division—and two-step stories combine both in order.',
+    formula: 'Total = Groups × Each   |   Each = Total ÷ Groups   |   Full groups = quotient',
+    steps: [
+      'Spot the structure: are you finding the total of equal groups (×), or splitting a total equally (÷)?',
+      'Write the matching number sentence and compute carefully.',
+      'When asked for “full boxes” or “full packs” with a remainder, keep the whole-number quotient and leave the leftover items out.',
+    ],
+    tricks: [
+      'Use the inverse check: after dividing 48 ÷ 6 = 8, quickly check 8 × 6 = 48.',
+      'Watch words like “each”, “every”, and “per” — they flag equal-sized groups.',
+      'In two-step problems, write down the intermediate total before starting step 2.',
+    ],
+    example: {
+      prompt: '4 boxes with 7 pencils in each. How many pencils in total?',
+      solution: '4 × 7 = 28 pencils',
+    },
+  },
+
+  'comparing-decimals': {
+    summary:
+      'Line up the decimal points and pad shorter decimals with trailing zeros (so 0.4 becomes 0.40), then compare digits from left to right.',
+    formula: '0.4 = 0.40   |   Compare: Ones → Tenths → Hundredths',
+    steps: [
+      'If either side is an addition or subtraction, evaluate it first.',
+      'Write both decimals with the same number of decimal places by adding trailing zeros on the right.',
+      'Compare the whole-number part first, then tenths, then hundredths until one digit differs.',
+    ],
+    tricks: [
+      'Don’t fall for “longer means bigger”! 0.4 (0.40) is GREATER than 0.38 because 40 hundredths > 38 hundredths.',
+      'Think in money: $0.40 > $0.38 makes decimal comparisons instant!',
+      'The wide open mouth of < or > always faces the larger value.',
+    ],
+    example: {
+      prompt: 'Compare 0.4 ☐ 0.38',
+      solution: '0.4 = 0.40, and 0.40 > 0.38 ⇒ 0.4 > 0.38',
+    },
+  },
+
+  'fraction-decimal-percent': {
+    summary:
+      'Fractions, decimals, and percentages are three ways to write the exact same part of a whole—percent literally means “out of 100”.',
+    formula: 'Decimal → % : × 100   |   % → Decimal : ÷ 100   |   Fraction → Decimal : n ÷ d',
+    steps: [
+      'Fraction to decimal: divide numerator by denominator (or scale the bottom to 10, 100, or 1,000).',
+      'Decimal to percent: multiply by 100 (shift decimal point 2 places right); percent to decimal: divide by 100.',
+      'Decimal or percent to fraction: write over 10 or 100, then divide top and bottom by their HCF to simplify.',
+    ],
+    tricks: [
+      'Memorize anchor trio facts: 1/2 = 0.5 = 50%, 1/4 = 0.25 = 25%, 3/4 = 0.75 = 75%, 1/5 = 0.2 = 20%, 1/8 = 0.125 = 12.5%.',
+      'Quick check: for any fraction less than 1, its decimal is between 0 and 1 and its percent is under 100%.',
+      'If a fraction has denominator 20 or 25, just multiply top and bottom by 5 or 4 to reach /100 instantly!',
+    ],
+    example: {
+      prompt: 'Convert 3/4 to a decimal and a percentage',
+      solution: '3/4 = 75/100 = 0.75 = 75%',
+    },
+  },
+
+  'decimals-multiply-divide': {
+    summary:
+      'To multiply decimals, multiply as whole numbers and put back the total count of decimal places; to divide by a whole number, keep the decimal point straight above.',
+    formula: 'Count decimal places in factors → put the same total in the product',
+    steps: [
+      'Multiply: ignore decimal points, multiply the whole numbers, then count total digits after the decimal point across both factors.',
+      'Count that same number of places from the right in your product to place the decimal point.',
+      'Divide by a whole number: divide digit by digit from left to right and place the decimal point straight above the dividend’s point.',
+    ],
+    tricks: [
+      'Estimate first! 2.4 × 3 is close to 2 × 3 = 6, so 7.2 makes sense (not 72 or 0.72).',
+      'Multiplying two tenths numbers (like 1.4 × 0.6) ALWAYS gives hundredths (1 + 1 = 2 decimal places → 0.84).',
+      'Use multiplication to check division: if 7.2 ÷ 3 = 2.4, check 2.4 × 3 = 7.2 ✓',
+    ],
+    example: {
+      prompt: '1.4 × 0.6',
+      solution: '14 × 6 = 84; 1 + 1 = 2 decimal places ⇒ 0.84',
+    },
+  },
 }
 
 const fallbackGuide: TopicGuide = {

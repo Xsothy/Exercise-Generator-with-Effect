@@ -1,5 +1,5 @@
 import { Array, Effect, Option, Random, Schema, String, pipe } from 'effect'
-import { Command, Dom, Submodel, type Update } from 'foldkit'
+import { Command, Dom, Submodel, Update } from 'foldkit'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 import { defineMessageUnion } from 'foldkit/message'
 import { pushUrl, replaceUrl } from 'foldkit/navigation'
@@ -9,10 +9,12 @@ import { modifyFields } from 'foldkit/struct'
 import {
   Catalog,
   Check,
+  Difficulty,
   Entry,
   Guides,
   Latex,
   Problem,
+  SheetLayout,
   Solutions,
   type Topic,
 } from '../core'
@@ -54,8 +56,8 @@ type ExerciseGuide = typeof ExerciseGuide.Type
 const MoreTools = Schema.Literals(['Hidden', 'Shown'])
 type MoreTools = typeof MoreTools.Type
 
-const PrintColumns = Schema.Literals(['One', 'Two'])
-type PrintColumns = typeof PrintColumns.Type
+const PrintColumns = SheetLayout.SheetColumns
+type PrintColumns = SheetLayout.SheetColumns
 
 const PrintSpacing = Schema.Literals(['Compact', 'Standard', 'Roomy'])
 type PrintSpacing = typeof PrintSpacing.Type
@@ -130,7 +132,7 @@ export const Model = Schema.Struct({
     Schema.withConstructorDefault(Effect.succeed<MoreTools>('Hidden')),
   ),
   printColumns: PrintColumns.pipe(
-    Schema.withConstructorDefault(Effect.succeed<PrintColumns>('Two')),
+    Schema.withConstructorDefault(Effect.succeed<PrintColumns>('Auto')),
   ),
   printSpacing: PrintSpacing.pipe(
     Schema.withConstructorDefault(Effect.succeed<PrintSpacing>('Standard')),
@@ -169,7 +171,7 @@ export const initialModel: Model = {
   workedSteps: 'Hidden',
   exerciseGuide: 'Hidden',
   moreTools: 'Hidden',
-  printColumns: 'Two',
+  printColumns: 'Auto',
   printSpacing: 'Standard',
   studentHeader: 'Shown',
   viewMode: 'Interactive',
@@ -239,6 +241,20 @@ export const Message = defineMessageUnion({
   CompletedPrintPage: {},
 })
 export type Message = typeof Message.Type
+
+// OUT MESSAGE
+
+export const OutMessage = defineMessageUnion({
+  CheckedWorksheet: {
+    topicId: Schema.String,
+    topicTitle: Schema.String,
+    level: Schema.Number,
+    seed: Schema.String,
+    correct: Schema.Number,
+    total: Schema.Number,
+  },
+})
+export type OutMessage = typeof OutMessage.Type
 
 // COMMAND
 
@@ -348,6 +364,11 @@ export const PrintPage = Command.define('PrintPage', {
 // UPDATE
 
 export type UpdateReturn = Update.Return<Model, Message>
+export type UpdateReturnWithOut = Update.ReturnWithOutMessage<
+  Model,
+  Message,
+  OutMessage
+>
 
 const specUrl = (spec: Catalog.WorksheetSpec): string =>
   worksheetRouter({
@@ -722,8 +743,35 @@ const verdictOf = (ready: ReadyState, question: number): Check.Verdict =>
     }),
   )
 
-export const update = (model: Model, message: Message) =>
-  Message.match<UpdateReturn>(message, {
+const checkedOutMessage = (sheet: Sheet): OutMessage | undefined => {
+  if (sheet._tag !== 'Ready') {
+    return undefined
+  }
+  const readyState: ReadyState = {
+    problems: sheet.problems,
+    responses: sheet.responses,
+    marking: 'Marked',
+  }
+  if (answeredCount(readyState) === 0 || sheet.problems.length === 0) {
+    return undefined
+  }
+  const tally = tallyOf(readyState)
+  const topicTitle = Option.match(Catalog.findTopic(sheet.spec.topicId), {
+    onNone: () => sheet.spec.topicId,
+    onSome: topic => topic.title,
+  })
+  return OutMessage.CheckedWorksheet({
+    topicId: sheet.spec.topicId,
+    topicTitle,
+    level: sheet.spec.level,
+    seed: sheet.spec.seed,
+    correct: tally.correct,
+    total: sheet.problems.length,
+  })
+}
+
+export const update = (model: Model, message: Message): UpdateReturnWithOut =>
+  Message.match<UpdateReturnWithOut>(message, {
     ChangedRoute: ({ route }) => enter(model, route),
 
     ChangedMixedRoute: ({ route }) => enterMixed(model, route),
@@ -811,17 +859,17 @@ export const update = (model: Model, message: Message) =>
 
     PressedEnterInAnswer: ({ question, part }) =>
       Option.match(toReadyState(model.sheet), {
-        onNone: (): UpdateReturn => ({ model }),
+        onNone: (): UpdateReturnWithOut => ({ model }),
         onSome: ready => {
           if (model.viewMode === 'Focus') {
             return Option.match(
               nextTextBoxInSameQuestion(ready.problems, question, part),
               {
-                onSome: (id): UpdateReturn => ({
+                onSome: (id): UpdateReturnWithOut => ({
                   model,
                   commands: [FocusAnswer({ selector: `#${id}` })],
                 }),
-                onNone: (): UpdateReturn => {
+                onNone: (): UpdateReturnWithOut => {
                   if (question + 1 < ready.problems.length) {
                     const nextIndex = question + 1
                     const nextModel = modifyFields(model, {
@@ -830,33 +878,41 @@ export const update = (model: Model, message: Message) =>
                     return Option.match(
                       firstTextBoxIn(ready.problems, nextIndex),
                       {
-                        onNone: (): UpdateReturn => ({ model: nextModel }),
-                        onSome: (id): UpdateReturn => ({
+                        onNone: (): UpdateReturnWithOut => ({
+                          model: nextModel,
+                        }),
+                        onSome: (id): UpdateReturnWithOut => ({
                           model: nextModel,
                           commands: [FocusAnswer({ selector: `#${id}` })],
                         }),
                       },
                     )
                   }
-                  return {
-                    model: modifyReadyState(model, current => ({
-                      responses: current.responses,
-                      marking: 'Marked',
-                    })),
-                  }
+                  const nextModel = modifyReadyState(model, current => ({
+                    responses: current.responses,
+                    marking: 'Marked',
+                  }))
+                  return Update.withOutMessage(
+                    { model: nextModel },
+                    checkedOutMessage(nextModel.sheet),
+                  )
                 },
               },
             )
           }
 
           return Option.match(nextAnswerBox(ready.problems, question, part), {
-            onNone: (): UpdateReturn => ({
-              model: modifyReadyState(model, current => ({
+            onNone: (): UpdateReturnWithOut => {
+              const nextModel = modifyReadyState(model, current => ({
                 responses: current.responses,
                 marking: 'Marked',
-              })),
-            }),
-            onSome: (id): UpdateReturn => ({
+              }))
+              return Update.withOutMessage(
+                { model: nextModel },
+                checkedOutMessage(nextModel.sheet),
+              )
+            },
+            onSome: (id): UpdateReturnWithOut => ({
               model,
               commands: [FocusAnswer({ selector: `#${id}` })],
             }),
@@ -866,12 +922,16 @@ export const update = (model: Model, message: Message) =>
 
     CompletedFocusAnswer: () => ({ model }),
 
-    ClickedCheckAnswers: () => ({
-      model: modifyReadyState(model, ready => ({
+    ClickedCheckAnswers: () => {
+      const nextModel = modifyReadyState(model, ready => ({
         responses: ready.responses,
         marking: 'Marked',
-      })),
-    }),
+      }))
+      return Update.withOutMessage(
+        { model: nextModel },
+        checkedOutMessage(nextModel.sheet),
+      )
+    },
 
     ClickedClearAnswers: () => ({
       model: modifyReadyState(model, ready => ({
@@ -1081,14 +1141,28 @@ const spacingClasses = (
   return isPaper ? 'pt-2.5 pb-6' : 'print:pt-2.5 print:pb-6'
 }
 
-const columnClasses = (columns: PrintColumns, isPaper: boolean): string => {
+const columnClasses = (
+  columns: PrintColumns,
+  problems: ReadonlyArray<Problem.Problem>,
+  isPaper: boolean,
+): string => {
+  const resolved = SheetLayout.resolveSheetColumns(columns, problems)
   if (isPaper) {
-    return columns === 'One'
-      ? 'grid grid-cols-1 gap-y-0'
-      : 'grid grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2 print:grid-cols-2'
+    if (resolved === 'One') {
+      return 'grid grid-cols-1 gap-y-0 print:grid-cols-1'
+    }
+    if (resolved === 'Three') {
+      return 'grid grid-cols-1 gap-x-6 gap-y-0 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3'
+    }
+    return 'grid grid-cols-1 gap-x-8 gap-y-0 sm:grid-cols-2 print:grid-cols-2'
   }
-  const printCols = columns === 'One' ? 'print:grid-cols-1' : 'print:grid-cols-2'
-  return `grid grid-cols-[repeat(auto-fill,minmax(min(100%,380px),1fr))] gap-3.5 ${printCols} print:gap-x-8 print:gap-y-0`
+  if (resolved === 'One') {
+    return 'grid grid-cols-1 gap-3.5 print:grid-cols-1 print:gap-y-0'
+  }
+  if (resolved === 'Three') {
+    return 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:gap-x-6 print:gap-y-0'
+  }
+  return 'grid grid-cols-1 gap-3.5 sm:grid-cols-2 print:grid-cols-2 print:gap-x-8 print:gap-y-0'
 }
 
 type TextBox = Extract<Entry.Box, { _tag: 'Text' }>
@@ -1236,7 +1310,7 @@ const tickView = (
             Message.SelectedChoice({ question, part, value: option.value }),
           ),
           h.Class(
-            `inline-flex items-center gap-2.5 font-sans text-ink ${isPaper ? 'pointer-events-none text-base' : 'cursor-pointer text-lg print:text-base'}`,
+            `inline-flex items-center gap-2.5 font-sans text-ink ${isPaper ? 'pointer-events-none text-base' : 'min-h-11 cursor-pointer pr-2 text-lg print:min-h-0 print:text-base'}`,
           ),
         ],
         [tickBoxView(selected === option.value, isPaper, h), option.label],
@@ -1491,7 +1565,7 @@ const problemBodyView = (
                   h.p(
                     [
                       h.Class(
-                        `leading-relaxed text-ink text-pretty ${isPaper ? 'text-[15px]' : isFocus ? 'text-xl' : 'text-[17px] print:text-[15px]'}`,
+                        `max-w-[72ch] leading-relaxed text-ink text-pretty ${isPaper ? 'text-[15px]' : isFocus ? 'text-xl' : 'text-[17px] print:text-[15px]'}`,
                       ),
                     ],
                     proseView(problem.tokens, h),
@@ -1845,9 +1919,12 @@ const questionView = (
   const body = problemBodyView(problem, number, entry, isPaper, false, h)
 
   const spaceClass = spacingClasses(model.printSpacing, isPaper)
+  const spanClass = SheetLayout.shouldSpanFullRow(model.printColumns, problem)
+    ? 'col-span-full'
+    : ''
   const cardClass = isPaper
-    ? `flex break-inside-avoid flex-col gap-2 border-b border-line px-0 ${spaceClass}`
-    : `flex break-inside-avoid flex-col gap-2.5 rounded-xl border px-4 py-4 transition-colors duration-150 print:rounded-none print:border-0 print:border-b print:border-line print:bg-white print:px-0 ${spaceClass} ${questionTone(active.marking, verdict)}`
+    ? `flex break-inside-avoid flex-col gap-2 border-b border-line px-0 ${spaceClass} ${spanClass}`
+    : `flex break-inside-avoid flex-col gap-2.5 rounded-xl border px-4 py-4 transition-colors duration-150 print:rounded-none print:border-0 print:border-b print:border-line print:bg-white print:px-0 ${spaceClass} ${spanClass} ${questionTone(active.marking, verdict)}`
 
   return h.keyed('li')(
     itemKey(problem, topicSource),
@@ -1936,6 +2013,7 @@ const scoreBarSegmentView = (
 const scoreView = (ready: ReadyState, h: HtmlBuilder<Message>): Html => {
   const tally = tallyOf(ready)
   const total = ready.problems.length
+  const percent = total > 0 ? Math.round((tally.correct / total) * 100) : 0
 
   return h.div(
     [h.Class('flex flex-col gap-4'), h.AriaLive('polite')],
@@ -1944,17 +2022,30 @@ const scoreView = (ready: ReadyState, h: HtmlBuilder<Message>): Html => {
         [h.Class('flex flex-col gap-1')],
         [
           h.span([h.Class('text-xs font-semibold text-muted')], ['Score']),
-          h.span(
+          h.div(
+            [h.Class('flex flex-wrap items-baseline gap-x-3 gap-y-1')],
             [
-              h.Class(
-                'font-display text-[44px] leading-none font-semibold tracking-tight tabular-nums',
-              ),
-            ],
-            [
-              `${tally.correct} `,
               h.span(
-                [h.Class('text-2xl font-medium text-muted')],
-                [`/ ${total}`],
+                [
+                  h.Class(
+                    'font-display text-[44px] leading-none font-semibold tracking-tight tabular-nums',
+                  ),
+                ],
+                [
+                  `${tally.correct} `,
+                  h.span(
+                    [h.Class('text-2xl font-medium text-muted')],
+                    [`/ ${total}`],
+                  ),
+                ],
+              ),
+              h.span(
+                [
+                  h.Class(
+                    `font-mono text-sm font-semibold tabular-nums ${percent >= 80 ? 'text-good' : 'text-muted'}`,
+                  ),
+                ],
+                [`${tally.correct} of ${total} correct · ${percent}%`],
               ),
             ],
           ),
@@ -2007,9 +2098,18 @@ const segmentedButton = (
 
 const printLayoutPanelView = (
   model: Model,
+  active: ActiveSheet,
   h: HtmlBuilder<Message>,
 ): Html => {
   const isPreview = model.viewMode === 'PrintPreview'
+  const resolvedColumns = SheetLayout.resolveSheetColumns(
+    model.printColumns,
+    active.problems,
+  )
+  const columnHeading =
+    model.printColumns === 'Auto'
+      ? `Columns · Auto (${SheetLayout.resolvedColumnLabel(resolvedColumns)})`
+      : 'Columns'
 
   return h.div(
     [h.Class('flex flex-col gap-4 border-t border-line pt-4')],
@@ -2019,13 +2119,13 @@ const printLayoutPanelView = (
         [
           h.h2(
             [h.Class('font-display text-sm font-semibold text-ink')],
-            ['Print & page layout'],
+            ['Sheet & print layout'],
           ),
           h.span([h.Class('text-xs text-muted')], ['A4 / Letter']),
         ],
       ),
       h.div(
-        [h.Class('grid grid-cols-1 gap-4 sm:grid-cols-2')],
+        [h.Class('grid grid-cols-1 gap-4 lg:grid-cols-2')],
         [
           h.div(
             [h.Class('flex flex-col gap-1.5')],
@@ -2035,15 +2135,22 @@ const printLayoutPanelView = (
                   h.Id('print-columns-label'),
                   h.Class('text-xs font-medium text-muted'),
                 ],
-                ['Columns'],
+                [columnHeading],
               ),
               h.div(
                 [
                   h.Role('group'),
                   h.AriaLabelledBy('print-columns-label'),
-                  h.Class('flex gap-1 rounded-[10px] bg-ground p-1'),
+                  h.Class('flex flex-wrap gap-1 rounded-[10px] bg-ground p-1'),
                 ],
                 [
+                  segmentedButton(
+                    'cols-auto',
+                    'Auto',
+                    model.printColumns === 'Auto',
+                    Message.SelectedPrintColumns({ columns: 'Auto' }),
+                    h,
+                  ),
                   segmentedButton(
                     'cols-one',
                     '1 column',
@@ -2056,6 +2163,13 @@ const printLayoutPanelView = (
                     '2 columns',
                     model.printColumns === 'Two',
                     Message.SelectedPrintColumns({ columns: 'Two' }),
+                    h,
+                  ),
+                  segmentedButton(
+                    'cols-three',
+                    '3 columns',
+                    model.printColumns === 'Three',
+                    Message.SelectedPrintColumns({ columns: 'Three' }),
                     h,
                   ),
                 ],
@@ -2262,7 +2376,7 @@ const moreToolsPanelView = (
           ),
         ],
       ),
-      printLayoutPanelView(model, h),
+      printLayoutPanelView(model, active, h),
     ],
   )
 
@@ -2279,7 +2393,19 @@ const actionBarView = (
   const total = active.problems.length
   const progressPct = total > 0 ? Math.round((answered / total) * 100) : 0
   const tally = tallyOf(active)
+  const accuracyPct = total > 0 ? Math.round((tally.correct / total) * 100) : 0
   const hasMissed = active.marking === 'Marked' && tally.correct < total
+  const maybeNextLevel =
+    active.marking === 'Marked' && accuracyPct >= 80
+      ? Option.flatMap(active.singleTopic, ({ topic, spec }) =>
+          spec.level < topic.levels.length
+            ? Option.some({
+                level: spec.level + 1,
+                href: linkTo(spec, { level: spec.level + 1 }),
+              })
+            : Option.none(),
+        )
+      : Option.none()
 
   return h.section(
     [
@@ -2347,6 +2473,29 @@ const actionBarView = (
                     [iconView('refresh', h), 'Retry missed'],
                   )
                 : h.empty,
+              Option.match(maybeNextLevel, {
+                onNone: () => h.empty,
+                onSome: ({ level, href }) =>
+                  h.a(
+                    [
+                      h.Href(href),
+                      h.Class(
+                        'inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-good-edge bg-good-soft px-4 text-sm font-semibold text-good transition-colors duration-150 hover:border-good focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                      ),
+                    ],
+                    [`Try level ${level}`, iconView('chevronRight', h)],
+                  ),
+              }),
+              active.marking === 'Marked'
+                ? h.button(
+                    [
+                      h.Type('button'),
+                      h.OnClick(Message.ClickedNewQuestions()),
+                      h.Class(SECONDARY_BUTTON),
+                    ],
+                    ['New set'],
+                  )
+                : h.empty,
               h.button(
                 [
                   h.Type('button'),
@@ -2387,8 +2536,72 @@ const levelPickerView = (
   topic: Topic,
   spec: Catalog.WorksheetSpec,
   h: HtmlBuilder<Message>,
-): Html =>
-  h.div(
+): Html => {
+  if (topic.strand === 'Statistics and probability') {
+    const activeTier = Difficulty.difficultyOfLevel(topic, spec.level)
+    const tierLevels = Difficulty.levelsInDifficulty(topic, activeTier)
+
+    return h.div(
+      [h.Class('flex flex-wrap items-center gap-2.5')],
+      [
+        h.span(
+          [
+            h.Id('difficulty-label'),
+            h.Class('text-xs font-semibold text-muted'),
+          ],
+          ['Difficulty'],
+        ),
+        h.div(
+          [
+            h.Role('group'),
+            h.AriaLabelledBy('difficulty-label'),
+            h.Class('inline-flex gap-1 rounded-xl border border-line bg-paper p-0.5'),
+          ],
+          Difficulty.DIFFICULTY_ORDER.map(tier => {
+            const isActive = tier === activeTier
+            const targetLevel = Difficulty.levelForDifficulty(topic, tier)
+            return h.keyed('a')(
+              `difficulty-${tier}`,
+              [
+                h.Href(linkTo(spec, { level: targetLevel })),
+                h.AriaCurrent(isActive ? 'true' : 'false'),
+                h.AriaLabel(`${tier} difficulty`),
+                h.Class(
+                  `inline-flex h-8 items-center justify-center whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${isActive ? 'bg-accent font-semibold text-on-accent' : 'text-muted hover:text-ink'}`,
+                ),
+              ],
+              [tier],
+            )
+          }),
+        ),
+        tierLevels.length > 1
+          ? h.div(
+              [
+                h.Role('group'),
+                h.AriaLabel('Medium sub-levels'),
+                h.Class('flex items-center gap-1'),
+              ],
+              tierLevels.map(level =>
+                h.keyed('a')(
+                  `sublevel-${level}`,
+                  [
+                    h.Href(linkTo(spec, { level })),
+                    h.AriaCurrent(level === spec.level ? 'true' : 'false'),
+                    h.AriaLabel(`Level ${level}`),
+                    h.Class(
+                      `flex h-8 items-center justify-center rounded-lg border px-2 text-xs font-medium tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${level === spec.level ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-edge bg-surface text-muted hover:border-accent hover:text-ink'}`,
+                    ),
+                  ],
+                  [`L${level}`],
+                ),
+              ),
+            )
+          : h.empty,
+      ],
+    )
+  }
+
+  return h.div(
     [h.Class('flex flex-wrap items-center gap-2.5')],
     [
       h.span(
@@ -2418,6 +2631,7 @@ const levelPickerView = (
       ),
     ],
   )
+}
 
 const COUNT_STEP = 4
 
@@ -3031,8 +3245,11 @@ const answerKeyItemView = (
   const content = Option.match(
     Array.findFirst(problem.tokens, Problem.Token.guards.Table),
     {
-      onSome: ({ rows }) =>
-        h.div(
+      onSome: ({ rows }) => {
+        const hasBlank = Array.some(rows, row =>
+          Array.some(row, Problem.Cell.guards.Blank),
+        )
+        return h.div(
           [h.Class('flex min-w-0 flex-1 flex-col gap-2')],
           [
             sourceBadge,
@@ -3048,9 +3265,20 @@ const answerKeyItemView = (
               ),
               h,
             ),
+            hasBlank
+              ? h.empty
+              : h.p(
+                  [
+                    h.Class(
+                      'font-math text-lg font-medium text-ink tabular-nums',
+                    ),
+                  ],
+                  proseView([Problem.text('Answer:'), ...answerTokens], h),
+                ),
             stepsBlock,
           ],
-        ),
+        )
+      },
       onNone: () =>
         Problem.isProse(problem.tokens)
           ? h.div(
@@ -3306,7 +3534,10 @@ const latexStudioView = (
     answerKeyTitle: active.answerKeyTitle,
     code: active.code,
     problems: active.problems,
-    columns: model.printColumns,
+    columns: SheetLayout.resolveSheetColumns(
+      model.printColumns,
+      active.problems,
+    ),
     spacing: model.printSpacing,
     includeStudentHeader: model.studentHeader === 'Shown',
     includeAnswerKey: model.printedKey === 'Included',
@@ -3460,9 +3691,13 @@ const fromReady = (topic: Topic, ready: ReadySheet): ActiveSheet => {
     Catalog.findLevel(topic, ready.spec.level),
     Option.match({ onNone: () => '', onSome: level => level.description }),
   )
+  const subtitle =
+    topic.strand === 'Statistics and probability'
+      ? `${Difficulty.difficultyOfLevel(topic, ready.spec.level)} (Level ${ready.spec.level}) · ${description}`
+      : `Level ${ready.spec.level} · ${description}`
   return {
     title: topic.title,
-    subtitle: `Level ${ready.spec.level} · ${description}`,
+    subtitle,
     answerKeyTitle: `Answer key: ${topic.title}, level ${ready.spec.level}`,
     code: worksheetCode(ready.spec),
     filename: `${ready.spec.topicId}-level-${ready.spec.level}-${ready.spec.seed}.tex`,
@@ -3549,7 +3784,7 @@ const readyView = (
       [
         isPreview ? paperHeaderView(model, active, h) : h.empty,
         h.ol(
-          [h.Class(columnClasses(model.printColumns, isPaper))],
+          [h.Class(columnClasses(model.printColumns, active.problems, isPaper))],
           active.problems.map((problem, question) =>
             questionView(model, active, problem, question, isPaper, h),
           ),

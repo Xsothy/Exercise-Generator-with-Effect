@@ -12,11 +12,15 @@ export {
   MINUS,
   ROOT_SIGNS,
   Token,
+  analogClock,
   angleFigure,
+  barChart,
   blank,
   blankCell,
   cell,
+  circleDiagram,
   frac,
+  fractionShape,
   integral,
   isProse,
   isSpacedFromPrevious,
@@ -30,23 +34,32 @@ export {
   rectangle,
   rightTriangle,
   root,
+  shapeFigure,
   signed,
   subscript,
   table,
   text,
   tokenText,
   tokensText,
+  trigTriangle,
   variable,
 } from './token'
 export { Answer } from './answer'
 export { Diagram, diagramText } from './diagram'
 export type {
+  AnalogClockDiagram,
   AngleFigureDiagram,
+  BarChartDiagram,
+  CircleDiagram,
+  FractionShapeDiagram,
   NumberLine,
   RectangleDiagram,
   RightTriangleDiagram,
+  ShapeFigureDiagram,
+  ShapeFigureKind,
+  TrigTriangleDiagram,
 } from './diagram'
-export { CheckRule, Piece } from './answers/boxes'
+export { CheckRule, InequalitySymbol, Piece } from './answers/boxes'
 export { Comparison } from './answers/comparison'
 export { FractionForm, FractionSign } from './answers/fraction'
 export { RatioForm } from './answers/ratio'
@@ -84,6 +97,13 @@ export const simultaneousAnswer = (x: number, y: number): Answer =>
 export const quadraticRootsAnswer = (first: number, second: number): Answer =>
   Answer.Boxes(Boxes.quadraticRoots(first, second))
 
+/** The solution to a linear inequality, entered as `x [<|≤|>|≥] ☐`. */
+export const inequalityAnswer = (
+  variableName: string,
+  symbol: Boxes.InequalitySymbol,
+  value: number,
+): Answer => Answer.Boxes(Boxes.inequality(variableName, symbol, value))
+
 /** A ratio `left : right`, entered as `☐ : ☐`. Its form says whether it must
  *  be in simplest form or any equivalent ratio will do. */
 export const ratioAnswer = (
@@ -115,12 +135,24 @@ export const formatDecimal = (value: number, scale: number): string => {
 export const questionText = (problem: Problem): string =>
   tokensText(problem.tokens)
 
-/** Whether a question is a standalone equation (already contains `=`) whose
- *  answer is written beneath it rather than after another `=`. */
+const RELATION_OPERATORS: ReadonlySet<string> = new Set([
+  '=',
+  '<',
+  '>',
+  '≤',
+  '≥',
+])
+
+/** Whether a question is a standalone equation or inequality (already contains
+ *  `=`, `<`, `>`, `≤` or `≥`) whose answer is written beneath it rather than
+ *  after another `=`. */
 export const isEquation = (tokens: ReadonlyArray<Token>): boolean =>
   !isProse(tokens) &&
   !Array.some(tokens, Token.guards.Blank) &&
-  Array.some(tokens, token => Token.guards.Op(token) && token.symbol === '=')
+  Array.some(
+    tokens,
+    token => Token.guards.Op(token) && RELATION_OPERATORS.has(token.symbol),
+  )
 
 /** The model answer, drawn the way we would like a student to write it. */
 export const answerTokens = (answer: Answer): ReadonlyArray<Token> =>

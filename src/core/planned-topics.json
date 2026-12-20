@@ -65,20 +65,6 @@
   {
     "strand": "Number",
     "subStrand": "Counting, number names, place value",
-    "title": "Two-digit place value (tens and ones)",
-    "description": "Tell how many tens and ones are in a two-digit number, or build the number from tens and ones.",
-    "grades": "G1"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
-    "title": "Comparing whole numbers with <, = and >",
-    "description": "Compare two whole numbers using the symbols.",
-    "grades": "G1–G4"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
     "title": "Ordering whole numbers",
     "description": "Put a list of numbers in ascending or descending order.",
     "grades": "G1–G4"
@@ -100,37 +86,9 @@
   {
     "strand": "Number",
     "subStrand": "Counting, number names, place value",
-    "title": "Three-digit place value and expanded form",
-    "description": "Value of a digit in a three-digit number; write a number from its expanded form.",
-    "grades": "G2"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
-    "title": "Rounding whole numbers",
-    "description": "Round to the nearest 10, 100, 1000, 100,000 or any place.",
-    "grades": "G2–G5"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
     "title": "Roman numerals",
     "description": "Read and write Roman numerals I–XII, then to C and M.",
     "grades": "G2–G4"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Counting, number names, place value",
-    "title": "Multi-digit place value to millions",
-    "description": "Read and write numbers to 1,000,000 and 10,000,000 and beyond; value of a digit; each place is ten times the place to its right.",
-    "grades": "G3–G6"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Addition and subtraction",
-    "title": "Number bonds and missing-number equations (+ and −)",
-    "description": "Find the missing part in an addition or subtraction equation, with the unknown in any position.",
-    "grades": "K–G2"
   },
   {
     "strand": "Number",
@@ -331,20 +289,6 @@
   {
     "strand": "Number",
     "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "Highest common factor (HCF/GCF)",
-    "description": "Find the HCF of two or three numbers, by listing or from prime factors.",
-    "grades": "G5–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "Lowest common multiple (LCM)",
-    "description": "Find the LCM of two or three numbers.",
-    "grades": "G5–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Factors, multiples, primes, powers, roots",
     "title": "Divisibility tests",
     "description": "Use divisibility rules for 2, 3, 4, 5, 6, 9, 10.",
     "grades": "G6"
@@ -355,13 +299,6 @@
     "title": "Prime factorisation",
     "description": "Write a number as a product of primes in index form.",
     "grades": "G6–G8"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Factors, multiples, primes, powers, roots",
-    "title": "HCF and LCM word problems",
-    "description": "Use HCF or LCM in context (timetables, packing equal groups).",
-    "grades": "G6–G10"
   },
   {
     "strand": "Number",
@@ -478,13 +415,6 @@
   {
     "strand": "Number",
     "subStrand": "Fractions",
-    "title": "Fractions of shapes (halves, thirds, quarters, tenths)",
-    "description": "Name the fraction of a shape that is shaded, or shade a fraction.",
-    "grades": "G1–G3"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Fractions",
     "title": "Unit fractions of a quantity or set",
     "description": "Find 1/2, 1/3, 1/4, 1/b of a number or set.",
     "grades": "G1–G4"
@@ -576,13 +506,6 @@
   {
     "strand": "Number",
     "subStrand": "Decimals",
-    "title": "Comparing decimals",
-    "description": "Compare decimals to hundredths, then thousandths, with < = >.",
-    "grades": "G3–G5"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
     "title": "Ordering decimals",
     "description": "Put a list of decimals in order.",
     "grades": "G3–G6"
@@ -590,44 +513,9 @@
   {
     "strand": "Number",
     "subStrand": "Decimals",
-    "title": "Multiplying and dividing decimals by 10, 100 and 1000",
-    "description": "Shift digits for × and ÷ by powers of ten, including decimal results.",
-    "grades": "G3–G5"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
-    "title": "Rounding decimals",
-    "description": "Round decimals to the nearest whole number, tenth, hundredth or any place.",
-    "grades": "G3–G6"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
-    "title": "Decimal place value",
-    "description": "Value of a digit in a decimal to thousandths; read and write decimals.",
-    "grades": "G4–G6"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
-    "title": "Converting decimals to fractions",
-    "description": "Write a terminating decimal as a fraction in lowest terms.",
-    "grades": "G4–G8"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
     "title": "Decimal word problems",
     "description": "Context problems (measures, money) with the four operations on decimals.",
     "grades": "G4–G7"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Decimals",
-    "title": "Dividing decimals",
-    "description": "Divide a decimal by a whole number, then by a decimal; divide to give a decimal answer.",
-    "grades": "G5–G8"
   },
   {
     "strand": "Number",
@@ -656,13 +544,6 @@
     "title": "Recurring decimals to fractions",
     "description": "Convert a repeating decimal into a fraction by algebra.",
     "grades": "G8–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Percentages",
-    "title": "Fraction, decimal and percentage conversions",
-    "description": "Convert between fractions, decimals and percentages; recall key equivalences.",
-    "grades": "G4–G10"
   },
   {
     "strand": "Number",
@@ -943,27 +824,6 @@
     "title": "Exact answers in terms of π and surds",
     "description": "Give exact answers to calculations, leaving π or surds in.",
     "grades": "G9–G10"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Sets, money",
-    "title": "Recognising coins and notes; totalling money",
-    "description": "Recognise coins and notes and find the total value of a set of them.",
-    "grades": "K–G2"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Sets, money",
-    "title": "Giving change and money calculations",
-    "description": "Add and subtract amounts of money; find change; combinations that make an amount.",
-    "grades": "G1–G5"
-  },
-  {
-    "strand": "Number",
-    "subStrand": "Sets, money",
-    "title": "Money word problems with four operations",
-    "description": "Multi-step money problems including multiplication and division.",
-    "grades": "G2–G5"
   },
   {
     "strand": "Number",
@@ -1997,13 +1857,6 @@
   {
     "strand": "Geometry and measures",
     "subStrand": "2-D and 3-D shapes and their properties",
-    "title": "Naming 2-D and 3-D shapes",
-    "description": "Recognise and name common flat shapes and solids (cube, cuboid, cylinder, cone, sphere, pyramid, prism).",
-    "grades": "G1–G6"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "2-D and 3-D shapes and their properties",
     "title": "Kinds of lines (straight, curved, zigzag)",
     "description": "Tell straight, curved and zigzag lines apart.",
     "grades": "G1"
@@ -2013,13 +1866,6 @@
     "subStrand": "2-D and 3-D shapes and their properties",
     "title": "Defining vs non-defining attributes of shapes",
     "description": "Decide which attributes make a shape what it is (number of sides, closed) and which do not (colour, size, orientation).",
-    "grades": "G1–G2"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "2-D and 3-D shapes and their properties",
-    "title": "Counting sides, vertices, faces and edges",
-    "description": "State the number of sides and vertices of polygons and the faces, edges and vertices of solids.",
     "grades": "G1–G2"
   },
   {
@@ -2382,20 +2228,6 @@
   {
     "strand": "Geometry and measures",
     "subStrand": "Measurement",
-    "title": "Telling time: o'clock and half past",
-    "description": "Read and show times to the hour and half hour on an analogue clock.",
-    "grades": "G1–G2"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "Measurement",
-    "title": "Telling time to five minutes; quarter past and to; a.m. and p.m.",
-    "description": "Read analogue clocks to five minutes and use a.m./p.m.",
-    "grades": "G1–G2"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "Measurement",
     "title": "Calendar: days, weeks, months, years",
     "description": "Days of the week, months, days in each month, leap years, and reading a calendar.",
     "grades": "G1–G3"
@@ -2417,23 +2249,9 @@
   {
     "strand": "Geometry and measures",
     "subStrand": "Measurement",
-    "title": "Telling time to the nearest minute",
-    "description": "Read analogue clocks to the minute.",
-    "grades": "G2–G3"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "Measurement",
     "title": "12-hour and 24-hour clock",
     "description": "Convert between 12-hour (a.m./p.m.) and 24-hour times, and between analogue and digital.",
     "grades": "G2–G4"
-  },
-  {
-    "strand": "Geometry and measures",
-    "subStrand": "Measurement",
-    "title": "Converting metric units (length, mass, capacity)",
-    "description": "Convert between km, m, cm, mm; kg, g; L, ml, including decimals.",
-    "grades": "G3–G7"
   },
   {
     "strand": "Geometry and measures",
@@ -2893,23 +2711,9 @@
   {
     "strand": "Statistics and probability",
     "subStrand": "Collecting and representing data",
-    "title": "Reading pictograms",
-    "description": "Read pictograms with a key of 1, 2, 10 or 100 per symbol, including half symbols, and answer 'how many more' questions.",
-    "grades": "G1–G3"
-  },
-  {
-    "strand": "Statistics and probability",
-    "subStrand": "Collecting and representing data",
     "title": "Drawing charts and graphs from data",
     "description": "Draw pictograms, bar charts, line graphs, pie charts, frequency polygons and histograms from data.",
     "grades": "G1–G10"
-  },
-  {
-    "strand": "Statistics and probability",
-    "subStrand": "Collecting and representing data",
-    "title": "Reading bar charts",
-    "description": "Read single-unit and scaled bar charts, including comparison and two-step questions.",
-    "grades": "G2–G7"
   },
   {
     "strand": "Statistics and probability",

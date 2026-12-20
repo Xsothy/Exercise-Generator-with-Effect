@@ -1,7 +1,14 @@
 import { Array, Option } from 'effect'
 import type { Html, HtmlBuilder } from 'foldkit/html'
 
-import { Catalog, Problem, type Strand, type Topic } from '../core'
+import {
+  Catalog,
+  Difficulty,
+  type History,
+  Problem,
+  type Strand,
+  type Topic,
+} from '../core'
 import { worksheetRouter } from '../route'
 import {
   blankView,
@@ -22,13 +29,20 @@ export type MainMatProps<Message> = Readonly<{
   maybeSubStrand: Option.Option<string>
   searchText: string
   comingSoonShown: boolean
+  statsDifficulty: Difficulty.StatsDifficulty
   mixTopicIds: ReadonlyArray<string>
+  historySummary: History.HistorySummary
+  clearHistoryConfirming: boolean
   mode: 'page' | 'drawer'
   onSelectStrand: (maybeStrand: Option.Option<Strand>) => Message
   onSelectSubStrand: (maybeSubStrand: Option.Option<string>) => Message
+  onSelectStatsDifficulty: (difficulty: Difficulty.StatsDifficulty) => Message
   onClearSearch: Message
   onToggleComingSoon: Message
   onToggleMixTopic: (topicId: string) => Message
+  onClickClearHistory: Message
+  onConfirmClearHistory: Message
+  onCancelClearHistory: Message
   onCloseDrawer?: Message
 }>
 
@@ -78,10 +92,15 @@ const tableSamplePreviewView = <Message>(
     [
       h.AriaHidden(true),
       h.Class(
-        'graph-paper flex h-[96px] items-center justify-center border-b border-line px-3',
+        'graph-paper flex h-[96px] items-center justify-center overflow-hidden border-b border-line px-3',
       ),
     ],
-    [tableView(rows, blankView(h), h)],
+    [
+      h.div(
+        [h.Class(rows.length > 2 ? 'origin-center scale-[0.72]' : '')],
+        [tableView(rows, blankView(h), h)],
+      ),
+    ],
   )
 
 const textSamplePreviewView = <Message>(
@@ -174,6 +193,16 @@ const exerciseTileView = <Message>(
   h: HtmlBuilder<Message>,
 ): Html => {
   const inMix = Array.contains(props.mixTopicIds, topic.id)
+  const isStatsStrand = topic.strand === 'Statistics and probability'
+  const launchLevel = isStatsStrand
+    ? Difficulty.levelForDifficulty(topic, props.statsDifficulty)
+    : 1
+  const baseSummary = isStatsStrand
+    ? `${props.statsDifficulty} · ${topic.levels.length} ${topic.levels.length === 1 ? 'level' : 'levels'}`
+    : `${topic.levels.length} ${topic.levels.length === 1 ? 'level' : 'levels'}`
+  const bestScore = props.historySummary.bestScoreByTopic[topic.id]
+  const levelSummary =
+    bestScore !== undefined ? `${baseSummary} · Best ${bestScore}%` : baseSummary
 
   return h.keyed('li')(
     topic.id,
@@ -188,7 +217,7 @@ const exerciseTileView = <Message>(
         [
           h.a(
             [
-              h.Href(levelUrl(topic, 1)),
+              h.Href(levelUrl(topic, launchLevel)),
               h.Class(
                 'flex flex-1 flex-col text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent',
               ),
@@ -217,12 +246,7 @@ const exerciseTileView = <Message>(
               ),
             ],
             [
-              h.span(
-                [h.Class('tabular-nums')],
-                [
-                  `${topic.levels.length} ${topic.levels.length === 1 ? 'level' : 'levels'}`,
-                ],
-              ),
+              h.span([h.Class('tabular-nums')], [levelSummary]),
               props.mode === 'page'
                 ? h.button(
                     [
@@ -603,6 +627,52 @@ const matDrillDownView = <Message>(
                     ],
                   )
                 : h.empty,
+              strand.title === 'Statistics and probability'
+                ? h.div(
+                    [
+                      h.Class(
+                        'mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/80 pt-2.5',
+                      ),
+                    ],
+                    [
+                      h.span(
+                        [
+                          h.Id('mat-stats-difficulty-label'),
+                          h.Class('text-xs font-semibold text-muted'),
+                        ],
+                        ['Difficulty'],
+                      ),
+                      h.div(
+                        [
+                          h.Role('group'),
+                          h.AriaLabelledBy('mat-stats-difficulty-label'),
+                          h.Class(
+                            'inline-flex gap-1 rounded-[10px] border border-line bg-paper p-0.5',
+                          ),
+                        ],
+                        Difficulty.DIFFICULTY_ORDER.map(tier => {
+                          const isSelected = props.statsDifficulty === tier
+                          return h.keyed('button')(
+                            `stats-diff-${tier}`,
+                            [
+                              h.Type('button'),
+                              h.AriaPressed(isSelected ? 'true' : 'false'),
+                              h.OnClick(props.onSelectStatsDifficulty(tier)),
+                              h.Class(
+                                `inline-flex h-7 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${isSelected ? 'bg-accent font-semibold text-on-accent' : 'text-muted hover:text-ink'}`,
+                              ),
+                            ],
+                            [tier],
+                          )
+                        }),
+                      ),
+                      h.span(
+                        [h.Class('text-xs text-muted')],
+                        [Difficulty.DIFFICULTY_DESCRIPTIONS[props.statsDifficulty]],
+                      ),
+                    ],
+                  )
+                : h.empty,
             ],
           ),
         ],
@@ -684,6 +754,174 @@ const matSearchResultsView = <Message>(
               ),
             ],
           ),
+    ],
+  )
+}
+
+const sessionReplayUrl = (session: History.SessionRecord): string =>
+  worksheetRouter({
+    topicId: session.topicId,
+    level: session.level,
+    count: Option.some(session.total),
+    seed: Option.some(session.seed),
+  })
+
+const sessionFreshUrl = (session: History.SessionRecord): string =>
+  worksheetRouter({
+    topicId: session.topicId,
+    level: session.level,
+    count: Option.none(),
+    seed: Option.none(),
+  })
+
+const progressStripView = <Message>(
+  props: MainMatProps<Message>,
+  h: HtmlBuilder<Message>,
+): Html => {
+  const { historySummary } = props
+  if (props.mode !== 'page' || historySummary.totalSessions === 0) {
+    return h.empty
+  }
+
+  const sessionsText = `${historySummary.totalSessions} ${historySummary.totalSessions === 1 ? 'session' : 'sessions'}`
+  const streakText =
+    historySummary.currentStreakDays > 0
+      ? `${historySummary.currentStreakDays}-day streak`
+      : ''
+  const visibleRecent = historySummary.recentSessions.slice(0, 3)
+
+  return h.section(
+    [
+      h.AriaLabel('Your progress'),
+      h.Class(
+        'flex flex-col gap-2.5 rounded-2xl border border-line bg-surface px-4 py-3.5 sm:px-5',
+      ),
+    ],
+    [
+      h.div(
+        [h.Class('flex flex-wrap items-center justify-between gap-x-4 gap-y-2')],
+        [
+          h.div(
+            [h.Class('flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm')],
+            [
+              h.span(
+                [h.Class('font-display font-semibold text-ink')],
+                ['Your progress'],
+              ),
+              h.span([h.AriaHidden(true), h.Class('text-muted')], ['·']),
+              h.span(
+                [h.Class('font-mono text-xs font-medium text-muted tabular-nums')],
+                [sessionsText],
+              ),
+              streakText !== ''
+                ? h.span(
+                    [h.Class('inline-flex items-baseline gap-2.5')],
+                    [
+                      h.span([h.AriaHidden(true), h.Class('text-muted')], ['·']),
+                      h.span(
+                        [
+                          h.Class(
+                            'font-mono text-xs font-semibold text-good tabular-nums',
+                          ),
+                        ],
+                        [streakText],
+                      ),
+                    ],
+                  )
+                : h.empty,
+            ],
+          ),
+          h.div(
+            [h.Class('flex flex-wrap items-center gap-3 text-xs')],
+            [
+              Option.match(historySummary.lastSession, {
+                onNone: () => h.empty,
+                onSome: last =>
+                  h.a(
+                    [
+                      h.Href(sessionFreshUrl(last)),
+                      h.Class(
+                        'font-semibold text-accent hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                      ),
+                    ],
+                    ['Practice again'],
+                  ),
+              }),
+              props.clearHistoryConfirming
+                ? h.span(
+                    [h.Class('inline-flex items-center gap-2 text-muted')],
+                    [
+                      h.span([], ['Clear all?']),
+                      h.button(
+                        [
+                          h.Type('button'),
+                          h.OnClick(props.onConfirmClearHistory),
+                          h.Class(
+                            'font-semibold text-bad hover:underline cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                          ),
+                        ],
+                        ['Confirm'],
+                      ),
+                      h.button(
+                        [
+                          h.Type('button'),
+                          h.OnClick(props.onCancelClearHistory),
+                          h.Class(
+                            'font-medium text-muted hover:text-ink cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                          ),
+                        ],
+                        ['Cancel'],
+                      ),
+                    ],
+                  )
+                : h.button(
+                    [
+                      h.Type('button'),
+                      h.OnClick(props.onClickClearHistory),
+                      h.Class(
+                        'font-medium text-muted hover:text-bad cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                      ),
+                    ],
+                    ['Clear history'],
+                  ),
+            ],
+          ),
+        ],
+      ),
+      visibleRecent.length > 0
+        ? h.div(
+            [
+              h.Class(
+                'flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-xs text-muted',
+              ),
+            ],
+            [
+              h.span([h.Class('font-medium text-ink/70')], ['Recent:']),
+              ...Array.map(visibleRecent, (session, idx) =>
+                h.keyed('span')(
+                  `recent-${session.id}`,
+                  [h.Class('inline-flex items-center gap-3')],
+                  [
+                    idx > 0
+                      ? h.span([h.AriaHidden(true), h.Class('text-line')], ['|'])
+                      : h.empty,
+                    h.a(
+                      [
+                        h.Href(sessionReplayUrl(session)),
+                        h.Class(
+                          'font-medium text-ink hover:text-accent hover:underline tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                        ),
+                      ],
+                      [
+                        `${session.topicTitle} · L${session.level} · ${session.correct}/${session.total}`,
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          )
+        : h.empty,
     ],
   )
 }
@@ -791,6 +1029,9 @@ export const mainMatView = <Message>(
     ],
     [
       matHeader,
+      Option.isNone(selectedStrand) && !isSearching
+        ? progressStripView(props, h)
+        : h.empty,
       Option.isSome(selectedStrand) || isSearching
         ? matSectionTabsView(props, h)
         : h.empty,

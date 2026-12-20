@@ -214,6 +214,12 @@ const fallbackForAnswer = (problem: Problem.Problem): WorkedSolution => {
           ],
         }
       }
+      if (Array.contains(fields, 'ineq')) {
+        return {
+          hint: 'Isolate x just like an equation, and flip the inequality sign if you multiply or divide by a negative number.',
+          steps: [`Solution: ${answer}`],
+        }
+      }
       if (Array.contains(fields, 'x') && Array.contains(fields, 'y')) {
         if (Problem.isEquation(problem.tokens)) {
           return {

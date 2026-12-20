@@ -58,7 +58,10 @@ const matNavigationTransition = (
     return { types: ['tab-switch'] }
   }
 
-  if (previousModel.comingSoon !== model.comingSoon) {
+  if (
+    previousModel.comingSoon !== model.comingSoon ||
+    previousModel.statsDifficulty !== model.statsDifficulty
+  ) {
     return { types: ['tab-switch'] }
   }
 
@@ -156,13 +159,14 @@ export const viewTransition: Runtime.ViewTransitionConfig<Model, Message> = ({
       }
     }
 
-    // Toggling Guide & tricks, More options, Answer key, Worked steps, or LaTeX format
+    // Toggling Guide & tricks, More options, Answer key, Worked steps, LaTeX format, or Column layout
     if (
       prevWs.exerciseGuide !== nextWs.exerciseGuide ||
       prevWs.moreTools !== nextWs.moreTools ||
       prevWs.answerKey !== nextWs.answerKey ||
       prevWs.workedSteps !== nextWs.workedSteps ||
-      prevWs.latexFormat !== nextWs.latexFormat
+      prevWs.latexFormat !== nextWs.latexFormat ||
+      prevWs.printColumns !== nextWs.printColumns
     ) {
       return { types: ['panel-toggle'] }
     }

@@ -3,8 +3,11 @@ import { type Array, Effect } from 'effect'
 import { type Generator, int, pick, skipWhen } from '../generator'
 import {
   Answer,
+  type InequalitySymbol,
   MINUS,
   equationAnswer,
+  frac,
+  inequalityAnswer,
   num,
   op,
   power,
@@ -12,12 +15,15 @@ import {
   quadraticRootsAnswer,
   signed,
   simultaneousAnswer,
+  subscript,
   variable,
 } from '../problem'
 import type { Topic } from '../topic'
 
 const EXPRESSIONS = 'Expressions'
 const EQUATIONS = 'Equations and inequalities'
+const LOGS = 'Indices, surds and logarithms'
+const SEQUENCES = 'Sequences'
 
 type SignOp = '+' | '−'
 const SIGN_OPS: Array.NonEmptyReadonlyArray<SignOp> = ['+', '−']
@@ -723,10 +729,441 @@ export const quadraticEquations: Topic = {
   ],
 }
 
+// LINEAR INEQUALITIES
+
+const INEQ_SYMBOLS: Array.NonEmptyReadonlyArray<InequalitySymbol> = [
+  '<',
+  '≤',
+  '>',
+  '≥',
+]
+
+const flipInequality = (symbol: InequalitySymbol): InequalitySymbol => {
+  switch (symbol) {
+    case '<':
+      return '>'
+    case '≤':
+      return '≥'
+    case '>':
+      return '<'
+    case '≥':
+      return '≤'
+  }
+}
+
+const ineqOneStep: Generator = Effect.gen(function* () {
+  const mode = yield* int(0, 2)
+  const sym = yield* pick(INEQ_SYMBOLS)
+  const x = yield* int(-8, 16)
+  if (mode === 0) {
+    const p = yield* int(2, 18)
+    const rhs = x + p
+    return {
+      tokens: [variable('x'), op('+'), num(p), op(sym), num(rhs)],
+      answer: inequalityAnswer('x', sym, x),
+      hint: `Subtract ${p} from both sides; the inequality sign stays the same.`,
+      steps: [`x ${sym} ${signed(rhs)} ${MINUS} ${p}`, `x ${sym} ${signed(x)}`],
+    }
+  }
+  if (mode === 1) {
+    const p = yield* int(2, 16)
+    const rhs = x - p
+    return {
+      tokens: [variable('x'), op(MINUS), num(p), op(sym), num(rhs)],
+      answer: inequalityAnswer('x', sym, x),
+      hint: `Add ${p} to both sides; the inequality sign stays the same.`,
+      steps: [`x ${sym} ${signed(rhs)} + ${p}`, `x ${sym} ${signed(x)}`],
+    }
+  }
+  const a = yield* int(2, 10)
+  const rhs = a * x
+  return {
+    tokens: [variable(`${a}x`), op(sym), num(rhs)],
+    answer: inequalityAnswer('x', sym, x),
+    hint: `Divide both sides by positive ${a}; the inequality sign stays the same.`,
+    steps: [`x ${sym} ${signed(rhs)} ÷ ${a}`, `x ${sym} ${signed(x)}`],
+  }
+})
+
+const ineqTwoStep: Generator = Effect.gen(function* () {
+  const a = yield* int(2, 9)
+  const b = yield* int(1, 18)
+  const x = yield* int(-6, 12)
+  const sign = yield* pick(SIGN_OPS)
+  const sym = yield* pick(INEQ_SYMBOLS)
+  const rhs = sign === '+' ? a * x + b : a * x - b
+  const invOp = sign === '+' ? MINUS : '+'
+  return {
+    tokens: [variable(`${a}x`), op(sign), num(b), op(sym), num(rhs)],
+    answer: inequalityAnswer('x', sym, x),
+    hint: `${sign === '+' ? 'Subtract' : 'Add'} ${b} first, then divide by positive ${a}.`,
+    steps: [
+      `${a}x ${sym} ${signed(rhs)} ${invOp} ${b} = ${signed(a * x)}`,
+      `Divide by ${a}: x ${sym} ${signed(x)}`,
+    ],
+  }
+})
+
+const ineqNegativeFlip: Generator = Effect.gen(function* () {
+  const a = yield* int(2, 8)
+  const b = yield* int(1, 18)
+  const x = yield* int(-8, 10)
+  const sign = yield* pick(SIGN_OPS)
+  const sym = yield* pick(INEQ_SYMBOLS)
+  const flipped = flipInequality(sym)
+  const rhs = sign === '+' ? -a * x + b : -a * x - b
+  const invOp = sign === '+' ? MINUS : '+'
+  return {
+    tokens: [variable(`${MINUS}${a}x`), op(sign), num(b), op(sym), num(rhs)],
+    answer: inequalityAnswer('x', flipped, x),
+    hint: `Isolate ${MINUS}${a}x, then divide by ${MINUS}${a} and FLIP the inequality sign (${sym} becomes ${flipped}).`,
+    steps: [
+      `${MINUS}${a}x ${sym} ${signed(rhs)} ${invOp} ${b} = ${signed(-a * x)}`,
+      `Divide by ${MINUS}${a} and reverse the sign: x ${flipped} ${signed(x)}`,
+    ],
+  }
+})
+
+const ineqBothSides: Generator = Effect.gen(function* () {
+  const a = yield* int(2, 8)
+  const c = yield* int(1, 8)
+  yield* skipWhen(a === c)
+  const x = yield* int(-7, 9)
+  const b = yield* int(1, 15)
+  const signB = yield* pick(SIGN_OPS)
+  const bSigned = signB === '+' ? b : -b
+  const d = (a - c) * x + bSigned
+  yield* skipWhen(d === 0 || Math.abs(d) > 35)
+  const sym = yield* pick(INEQ_SYMBOLS)
+  const diff = a - c
+  const finalSym = diff < 0 ? flipInequality(sym) : sym
+  const cTerm = c === 1 ? 'x' : `${c}x`
+
+  return {
+    tokens: [
+      variable(`${a}x`),
+      op(signB),
+      num(b),
+      op(sym),
+      variable(cTerm),
+      op(d > 0 ? '+' : MINUS),
+      num(Math.abs(d)),
+    ],
+    answer: inequalityAnswer('x', finalSym, x),
+    hint:
+      diff < 0
+        ? 'Collect x terms on the left; remember to flip the inequality sign when dividing by a negative coefficient.'
+        : 'Collect x terms on the left and constants on the right, then divide.',
+    steps: [
+      `Subtract ${cTerm} from both sides: ${signed(diff)}x ${signB} ${b} ${sym} ${signed(d)}`,
+      `Move constant term: ${signed(diff)}x ${sym} ${signed(diff * x)}`,
+      diff < 0
+        ? `Divide by ${signed(diff)} and flip sign: x ${finalSym} ${signed(x)}`
+        : `Divide by ${diff}: x ${finalSym} ${signed(x)}`,
+    ],
+  }
+})
+
+export const linearInequalitiesTopic: Topic = {
+  id: 'linear-inequalities',
+  strand: 'Algebra and functions',
+  subStrand: EQUATIONS,
+  title: 'Linear inequalities',
+  sample: [variable('3x'), op('+'), num(4), op('≥'), num(19)],
+  levels: [
+    {
+      description: 'One-step inequalities (e.g., x + 5 < 12 or 4x ≥ 20)',
+      generate: ineqOneStep,
+    },
+    {
+      description: 'Two-step inequalities (e.g., 3x − 4 > 11)',
+      generate: ineqTwoStep,
+    },
+    {
+      description: 'Negative coefficients requiring sign reversal (e.g., −2x + 5 ≤ 13)',
+      generate: ineqNegativeFlip,
+    },
+    {
+      description: 'Variables on both sides (e.g., 5x + 2 < 2x + 14)',
+      generate: ineqBothSides,
+    },
+  ],
+}
+
+// LOGARITHMS & EXPONENTS
+
+const LOG_BASES: Array.NonEmptyReadonlyArray<number> = [
+  2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+]
+
+const logBasicLevel: Generator = Effect.gen(function* () {
+  const base = yield* pick(LOG_BASES)
+  const maxExp = base === 2 ? 8 : base <= 4 ? 6 : base <= 7 ? 4 : 3
+  const exp = yield* int(1, maxExp)
+  const arg = base ** exp
+  yield* skipWhen(arg > 10000)
+  return {
+    tokens: [subscript('log', `${base}`), op('('), num(arg), op(')')],
+    answer: Answer.Decimal({ value: `${exp}` }),
+    hint: `Ask: what power of ${base} equals ${arg}?`,
+    steps: [`${base}^${exp} = ${arg}`, `Therefore log_${base}(${arg}) = ${exp}`],
+  }
+})
+
+const logZeroAndNegativeLevel: Generator = Effect.gen(function* () {
+  const base = yield* pick(LOG_BASES)
+  const isZero = (yield* int(0, 5)) === 0
+  if (isZero) {
+    return {
+      tokens: [subscript('log', `${base}`), op('('), num(1), op(')')],
+      answer: Answer.Decimal({ value: '0' }),
+      hint: `Any positive base raised to the power 0 equals 1.`,
+      steps: [`${base}^0 = 1`, `Therefore log_${base}(1) = 0`],
+    }
+  }
+  const maxExp = base === 2 ? 6 : base <= 5 ? 4 : 3
+  const exp = yield* int(1, maxExp)
+  const denom = base ** exp
+  yield* skipWhen(denom > 2500)
+  return {
+    tokens: [subscript('log', `${base}`), op('('), frac(1, denom), op(')')],
+    answer: Answer.Decimal({ value: `${-exp}` }),
+    hint: `Write 1/${denom} as a negative power of ${base}: 1/${base}^${exp} = ${base}^(−${exp}).`,
+    steps: [
+      `1/${denom} = ${base}^(${MINUS}${exp})`,
+      `Therefore log_${base}(1/${denom}) = ${MINUS}${exp}`,
+    ],
+  }
+})
+
+const logLawsLevel: Generator = Effect.gen(function* () {
+  const base = yield* pick([2, 3, 4, 5, 6, 10] as const)
+  const isAdd = (yield* int(0, 1)) === 0
+  if (isAdd) {
+    const exp = yield* int(2, base === 2 ? 6 : base === 3 ? 4 : 3)
+    const target = base ** exp
+    const m = yield* int(2, Math.min(target - 1, 64))
+    yield* skipWhen(target % m !== 0)
+    const n = target / m
+    yield* skipWhen(n < 2 || m === n)
+    return {
+      tokens: [
+        subscript('log', `${base}`),
+        op('('),
+        num(m),
+        op(')'),
+        op('+'),
+        subscript('log', `${base}`),
+        op('('),
+        num(n),
+        op(')'),
+      ],
+      answer: Answer.Decimal({ value: `${exp}` }),
+      hint: 'Use the product law: log_b(m) + log_b(n) = log_b(m × n).',
+      steps: [
+        `Combine into one log: log_${base}(${m} × ${n}) = log_${base}(${target})`,
+        `Since ${base}^${exp} = ${target}, the value is ${exp}`,
+      ],
+    }
+  }
+  const exp = yield* int(1, base === 2 ? 5 : base === 3 ? 4 : 3)
+  const quotient = base ** exp
+  const n = yield* int(2, 9)
+  const m = quotient * n
+  yield* skipWhen(m > 1200)
+  return {
+    tokens: [
+      subscript('log', `${base}`),
+      op('('),
+      num(m),
+      op(')'),
+      op(MINUS),
+      subscript('log', `${base}`),
+      op('('),
+      num(n),
+      op(')'),
+    ],
+    answer: Answer.Decimal({ value: `${exp}` }),
+    hint: 'Use the quotient law: log_b(m) − log_b(n) = log_b(m ÷ n).',
+    steps: [
+      `Combine into one log: log_${base}(${m} ÷ ${n}) = log_${base}(${quotient})`,
+      `Since ${base}^${exp} = ${quotient}, the value is ${exp}`,
+    ],
+  }
+})
+
+const logEquationsLevel: Generator = Effect.gen(function* () {
+  const mode = yield* int(0, 1)
+  if (mode === 0) {
+    const base = yield* pick([2, 3, 4, 5, 6, 7, 8, 9, 10] as const)
+    const k = yield* int(1, base === 2 ? 7 : base <= 4 ? 5 : 3)
+    const x = base ** k
+    yield* skipWhen(x > 2500)
+    return {
+      tokens: [
+        subscript('log', `${base}`),
+        op('('),
+        variable('x'),
+        op(')'),
+        op('='),
+        num(k),
+      ],
+      answer: equationAnswer('x', x),
+      hint: `Rewrite log_${base}(x) = ${k} in exponential form: x = ${base}^${k}.`,
+      steps: [`x = ${base}^${k} = ${x}`],
+    }
+  }
+  const base = yield* pick([2, 3, 4, 5, 6, 7, 8, 9, 10] as const)
+  const x = yield* int(1, base === 2 ? 8 : base <= 4 ? 5 : 3)
+  const rhs = base ** x
+  yield* skipWhen(rhs > 4000)
+  return {
+    tokens: [power(`${base}`, 'x'), op('='), num(rhs)],
+    answer: equationAnswer('x', x),
+    hint: `Express ${rhs} as a power of ${base}.`,
+    steps: [`${rhs} = ${base}^${x}`, `Therefore x = ${x}`],
+  }
+})
+
+export const logarithmsTopic: Topic = {
+  id: 'logarithms',
+  strand: 'Algebra and functions',
+  subStrand: LOGS,
+  title: 'Logarithms & exponents',
+  sample: [subscript('log', '2'), op('('), num(32), op(')')],
+  levels: [
+    {
+      description: 'Evaluate exact integer logarithms (e.g., log₂(32))',
+      generate: logBasicLevel,
+    },
+    {
+      description: 'Evaluate zero and negative logarithms (e.g., log₃(1/9))',
+      generate: logZeroAndNegativeLevel,
+    },
+    {
+      description: 'Apply log addition and subtraction laws',
+      generate: logLawsLevel,
+    },
+    {
+      description: 'Solve simple logarithmic and exponential equations',
+      generate: logEquationsLevel,
+    },
+  ],
+}
+
+// ARITHMETIC & GEOMETRIC SEQUENCES
+
+const seqArithmeticNext: Generator = Effect.gen(function* () {
+  const first = yield* int(-12, 30)
+  const diff = yield* int(-9, 12)
+  yield* skipWhen(diff === 0)
+  const terms = [first, first + diff, first + 2 * diff, first + 3 * diff]
+  const next = first + 4 * diff
+  const list = terms.map(t => signed(t)).join(', ')
+  return {
+    tokens: prose`Find the next term of the arithmetic sequence ${num(`${list}, …`)}.`,
+    answer: Answer.Decimal({ value: `${next}` }),
+    hint: `Find the common difference d between consecutive terms, then add it to the fourth term.`,
+    steps: [
+      `Common difference d = ${signed(terms[1] ?? 0)} ${MINUS} (${signed(first)}) = ${signed(diff)}`,
+      `Next term = ${signed(terms[3] ?? 0)} + (${signed(diff)}) = ${signed(next)}`,
+    ],
+  }
+})
+
+const seqArithmeticNth: Generator = Effect.gen(function* () {
+  const first = yield* int(-8, 22)
+  const diff = yield* int(-7, 11)
+  yield* skipWhen(diff === 0)
+  const n = yield* int(8, 25)
+  const terms = [first, first + diff, first + 2 * diff, first + 3 * diff]
+  const nth = first + (n - 1) * diff
+  const list = terms.map(t => signed(t)).join(', ')
+  return {
+    tokens: prose`Find term ${subscript('a', `${n}`)} of the arithmetic sequence ${num(`${list}, …`)}.`,
+    answer: Answer.Decimal({ value: `${nth}` }),
+    hint: 'Use the nth-term formula a_n = a_1 + (n − 1)d.',
+    steps: [
+      `a_1 = ${signed(first)}, common difference d = ${signed(diff)}, n = ${n}`,
+      `a_${n} = ${signed(first)} + (${n} − 1) × (${signed(diff)}) = ${signed(first)} + ${signed((n - 1) * diff)} = ${signed(nth)}`,
+    ],
+  }
+})
+
+const seqArithmeticSum: Generator = Effect.gen(function* () {
+  const first = yield* int(1, 15)
+  const diff = yield* int(2, 9)
+  const n = yield* int(6, 16)
+  const last = first + (n - 1) * diff
+  const sum = (n * (first + last)) / 2
+  const terms = [first, first + diff, first + 2 * diff]
+  const list = terms.map(t => signed(t)).join(', ')
+  return {
+    tokens: prose`Find the sum of the first ${n} terms of the arithmetic sequence ${num(`${list}, …`)}.`,
+    answer: Answer.Decimal({ value: `${sum}` }),
+    hint: 'Use S_n = (n ÷ 2) × (2a_1 + (n − 1)d), or find the last term first and use S_n = (n ÷ 2)(a_1 + a_n).',
+    steps: [
+      `a_1 = ${first}, d = ${diff}, so a_${n} = ${first} + ${n - 1} × ${diff} = ${last}`,
+      `S_${n} = (${n} ÷ 2) × (${first} + ${last}) = ${sum}`,
+    ],
+  }
+})
+
+const GEOM_RATIOS: Array.NonEmptyReadonlyArray<number> = [2, 3, -2, -3]
+
+const seqGeometricNth: Generator = Effect.gen(function* () {
+  const first = yield* int(1, 6)
+  const ratio = yield* pick(GEOM_RATIOS)
+  const maxN = Math.abs(ratio) === 2 ? 7 : 6
+  const n = yield* int(4, maxN)
+  const nth = first * ratio ** (n - 1)
+  yield* skipWhen(Math.abs(nth) > 4000)
+  const terms = [first, first * ratio, first * ratio * ratio]
+  const list = terms.map(t => signed(t)).join(', ')
+  return {
+    tokens: prose`Find term ${subscript('a', `${n}`)} of the geometric sequence ${num(`${list}, …`)}.`,
+    answer: Answer.Decimal({ value: `${nth}` }),
+    hint: 'Find the common ratio r = a_2 ÷ a_1, then use a_n = a_1 × r^(n − 1).',
+    steps: [
+      `a_1 = ${first}, common ratio r = ${signed(ratio)}`,
+      `a_${n} = ${first} × (${signed(ratio)})^${n - 1} = ${signed(nth)}`,
+    ],
+  }
+})
+
+export const sequencesTopic: Topic = {
+  id: 'sequences',
+  strand: 'Algebra and functions',
+  subStrand: SEQUENCES,
+  title: 'Arithmetic & geometric sequences',
+  sample: prose`Find term ${subscript('a', '10')} of the arithmetic sequence ${num('3, 7, 11, 15, …')}.`,
+  levels: [
+    {
+      description: 'Find the next term of an arithmetic sequence',
+      generate: seqArithmeticNext,
+    },
+    {
+      description: 'Find the nth term a_n of an arithmetic sequence',
+      generate: seqArithmeticNth,
+    },
+    {
+      description: 'Find the sum S_n of the first n terms of an arithmetic series',
+      generate: seqArithmeticSum,
+    },
+    {
+      description: 'Find the nth term of a geometric sequence',
+      generate: seqGeometricNth,
+    },
+  ],
+}
+
 export const topics: ReadonlyArray<Topic> = [
   evaluateExpressions,
   oneStepEquations,
   twoStepEquations,
+  linearInequalitiesTopic,
   simultaneousEquations,
   quadraticEquations,
+  logarithmsTopic,
+  sequencesTopic,
 ]

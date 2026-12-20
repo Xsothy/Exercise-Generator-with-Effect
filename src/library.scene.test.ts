@@ -1,9 +1,9 @@
 import { Effect, Option } from 'effect'
-import { click, expect, given, role, scene, text } from 'foldkit/scene'
+import { Command, click, expect, given, role, scene, text } from 'foldkit/scene'
 import { describe, test } from 'vitest'
 
 import { Catalog } from './core'
-import { AppRoute, Model, update, view } from './main'
+import { AppRoute, ClearHistory, Message, Model, update, view } from './main'
 import { Worksheet } from './page'
 
 const library = Model.make({
@@ -119,9 +119,79 @@ describe('library', () => {
       expect(text('Median, mode and range')).toExist(),
       expect(text('Standard deviation & variance')).toExist(),
       expect(text('Basic probability')).toExist(),
+      expect(text('Combinatorics (nPr & nCr)')).toExist(),
+      expect(text('Two-way tables & conditional probability')).toExist(),
+      expect(role('button', { name: 'Easy' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      expect(role('link', { name: 'Mean' })).toHaveAttr('href', '/topic/mean/1'),
+      click(role('button', { name: 'Medium' })),
+      expect(role('button', { name: 'Medium' })).toHaveAttr(
+        'aria-pressed',
+        'true',
+      ),
+      expect(role('link', { name: 'Mean' })).toHaveAttr('href', '/topic/mean/2'),
+      expect(role('link', { name: 'Combinatorics (nPr & nCr)' })).toHaveAttr(
+        'href',
+        '/topic/combinatorics/2',
+      ),
+      click(role('button', { name: 'Hard' })),
+      expect(role('link', { name: 'Mean' })).toHaveAttr('href', '/topic/mean/4'),
+      expect(role('link', { name: 'Combinatorics (nPr & nCr)' })).toHaveAttr(
+        'href',
+        '/topic/combinatorics/3',
+      ),
       click(role('button', { name: /^Probability/ })),
       expect(text('Basic probability')).toExist(),
       expect(text('Standard deviation & variance')).toBeAbsent(),
+    )
+  })
+
+  test('shows Your progress strip, Best X% on exercise tiles, and inline Clear history confirmation', () => {
+    const withHistory = Model.make({
+      route: AppRoute.Library(),
+      searchText: '',
+      maybeStrand: Option.none(),
+      comingSoon: 'Hidden',
+      history: {
+        version: 1,
+        sessions: [
+          {
+            id: 'h1',
+            topicId: 'analog-clock',
+            topicTitle: 'Reading an analog clock',
+            level: 1,
+            seed: 'clk001',
+            correct: 9,
+            total: 10,
+            completedAt: 1_700_000_000_000,
+            dateKey: '2026-12-19',
+          },
+        ],
+      },
+      todayKey: '2026-12-19',
+      worksheetPage: Worksheet.initialModel,
+    })
+
+    scene(
+      { update, view },
+      given(withHistory),
+      expect(role('region', { name: 'Your progress' })).toExist(),
+      expect(text('1 session')).toExist(),
+      expect(text('1-day streak')).toExist(),
+      expect(text('Reading an analog clock · L1 · 9/10')).toExist(),
+      click(role('button', { name: /^Geometry and measures/ })),
+      expect(text('Best 90%', { exact: false })).toExist(),
+      click(role('button', { name: 'Main mat' })),
+      click(role('button', { name: 'Clear history' })),
+      expect(text('Clear all?')).toExist(),
+      click(role('button', { name: 'Cancel' })),
+      expect(role('region', { name: 'Your progress' })).toExist(),
+      click(role('button', { name: 'Clear history' })),
+      click(role('button', { name: 'Confirm' })),
+      Command.resolve(ClearHistory, Message.CompletedClearHistory()),
+      expect(role('region', { name: 'Your progress' })).toBeAbsent(),
     )
   })
 })

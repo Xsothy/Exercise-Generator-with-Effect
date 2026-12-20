@@ -16,6 +16,7 @@ import { Verdict } from '../verdict'
  *  same kind can appear more than once in a layout. */
 export const BoxField = Schema.Literals([
   'hours',
+  'ineq',
   'minutes',
   'number',
   'root',
@@ -128,8 +129,43 @@ const signedWhole = (
     }),
 })
 
+export const InequalitySymbol = Schema.Literals(['<', '≤', '>', '≥'])
+export type InequalitySymbol = typeof InequalitySymbol.Type
+
+const INEQ_OPTIONS: ReadonlyArray<
+  Readonly<{ value: InequalitySymbol; label: string }>
+> = [
+  { value: '<', label: 'is less than' },
+  { value: '≤', label: 'is less than or equal to' },
+  { value: '>', label: 'is greater than' },
+  { value: '≥', label: 'is greater than or equal to' },
+]
+
+const normalizeInequality = (entered: string): string => {
+  if (entered === '<=') return '≤'
+  if (entered === '>=') return '≥'
+  return entered
+}
+
+/** An inequality relation button choice (`<`, `≤`, `>`, `≥`). */
+const ineq: BoxType = {
+  box: {
+    _tag: 'Choice',
+    label: 'inequality sign',
+    options: INEQ_OPTIONS,
+  },
+  check: (expected, entered) => {
+    const normalized = normalizeInequality(entered)
+    if (!['<', '≤', '>', '≥'].includes(normalized)) {
+      return Verdict.Invalid({ hint: 'Choose <, ≤, > or ≥' })
+    }
+    return normalized === expected ? Verdict.Correct() : Verdict.Incorrect()
+  },
+}
+
 const BOX_TYPES: Readonly<Record<BoxField, BoxType>> = {
   hours,
+  ineq,
   minutes,
   number,
   root: signedWhole('root', 'Narrow', 5),
@@ -207,7 +243,8 @@ const readBoxes = (
   const pattern = pieces
     .map(piece =>
       Piece.match<string>(piece, {
-        Box: () => '(.*?)',
+        Box: ({ field }) =>
+          field === 'ineq' ? '(<=|>=|[<>≤≥])' : '(.*?)',
         Symbol: ({ text }) => `\\s*${escapeRegExp(text.trim())}\\s*`,
       }),
     )
@@ -426,3 +463,18 @@ export const quadraticRoots = (first: number, second: number): Boxes => {
     rule: CheckRule.AnyOrder({ groupSize: 1 }),
   }
 }
+
+/** The solution to a linear inequality, entered as `x [<|≤|>|≥] ☐`. */
+export const inequality = (
+  variableName: string,
+  symbol: InequalitySymbol,
+  value: number,
+): Boxes => ({
+  pieces: [
+    Piece.Symbol({ text: `${variableName} ` }),
+    Piece.Box({ field: 'ineq', value: symbol }),
+    Piece.Symbol({ text: ' ' }),
+    Piece.Box({ field: 'solution', value: `${value}` }),
+  ],
+  rule: CheckRule.InPlace(),
+})

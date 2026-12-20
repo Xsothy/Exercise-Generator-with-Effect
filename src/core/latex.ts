@@ -2,11 +2,17 @@ import { Array, Option, pipe } from 'effect'
 
 import type { WorksheetSpec } from './catalog'
 import {
+  type AnalogClockDiagram,
   type AngleFigureDiagram,
+  type BarChartDiagram,
+  type CircleDiagram,
   Diagram,
+  type FractionShapeDiagram,
   type NumberLine,
   type RectangleDiagram,
   type RightTriangleDiagram,
+  type ShapeFigureDiagram,
+  type TrigTriangleDiagram,
   diagramText,
 } from './diagram'
 import * as Problem from './problem'
@@ -41,6 +47,7 @@ export const escapeLatexText = (text: string): string =>
     .replace(/([&%$#_{}])/g, '\\$1')
     .replace(/~/g, '\\textasciitilde{}')
     .replace(/\^/g, '\\textasciicircum{}')
+    .replace(/\|/g, '$\\mid$')
     .replace(/°/g, '$^\\circ$')
     .replace(/²/g, '$^2$')
     .replace(/³/g, '$^3$')
@@ -50,6 +57,10 @@ export const escapeLatexText = (text: string): string =>
     .replace(/÷/g, '$\\div$')
     .replace(/⇒/g, '$\\implies$')
     .replace(/≈/g, '$\\approx$')
+    .replace(/≤/g, '$\\le$')
+    .replace(/≥/g, '$\\ge$')
+    .replace(/θ/g, '$\\theta$')
+    .replace(/π/g, '$\\pi$')
     .replace(/√/g, '$\\sqrt{}$')
 
 const normalizeMathPart = (text: string): string =>
@@ -57,6 +68,10 @@ const normalizeMathPart = (text: string): string =>
     .replace(new RegExp(Problem.MINUS, 'g'), '-')
     .replace(/′/g, "'")
     .replace(/%/g, '\\%')
+    .replace(/≤/g, '\\le ')
+    .replace(/≥/g, '\\ge ')
+    .replace(/θ/g, '\\theta')
+    .replace(/…/g, '\\dots')
     .replace(/π(?=[A-Za-z])/g, '\\pi ')
     .replace(/π/g, '\\pi')
 
@@ -207,12 +222,209 @@ const angleFigureLatex = (fig: AngleFigureDiagram): string => {
   ].join('\n')
 }
 
+const trigTriangleLatex = (tri: TrigTriangleDiagram): string => {
+  const unitSuffix = tri.unit === '' ? '' : `\\text{ ${tri.unit}}`
+  const oppLabel =
+    tri.unknown === 'Opposite'
+      ? '$x$'
+      : tri.opposite > 0
+        ? `$${tri.opposite}${unitSuffix}$`
+        : ''
+  const adjLabel =
+    tri.unknown === 'Adjacent'
+      ? '$x$'
+      : tri.adjacent > 0
+        ? `$${tri.adjacent}${unitSuffix}$`
+        : ''
+  const hypLabel =
+    tri.unknown === 'Hypotenuse'
+      ? '$x$'
+      : tri.hypotenuse > 0
+        ? `$${tri.hypotenuse}${unitSuffix}$`
+        : ''
+  const angleTex = tri.angleLabel.includes('θ')
+    ? '$\\theta$'
+    : `$${tri.angleLabel.replace(/°/g, '^\\circ')}$`
+
+  return [
+    `% ${diagramText(Diagram.TrigTriangle(tri))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    '  \\draw[thick] (0,0) -- (3.4,0) -- (0,2.1) -- cycle;',
+    '  \\draw (0,0.28) -- (0.28,0.28) -- (0.28,0);',
+    '  \\draw (2.8,0) arc (180:148:0.6);',
+    `  \\node at (2.45,0.28) {${angleTex}};`,
+    ...(adjLabel !== '' ? [`  \\node[below] at (1.7,-0.06) {${adjLabel}};`] : []),
+    ...(oppLabel !== '' ? [`  \\node[left] at (-0.06,1.05) {${oppLabel}};`] : []),
+    ...(hypLabel !== '' ? [`  \\node[above right] at (1.7,1.08) {${hypLabel}};`] : []),
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
+const circleDiagramLatex = (circle: CircleDiagram): string => {
+  const label =
+    circle.given === 'Radius'
+      ? `$r = ${circle.radius}\\text{ ${circle.unit}}$`
+      : `$d = ${circle.radius * 2}\\text{ ${circle.unit}}$`
+  if (circle.shape === 'Semicircle') {
+    return [
+      `% ${diagramText(Diagram.Circle(circle))}`,
+      '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+      '  \\draw[thick] (-1.5,0) -- (1.5,0) arc (0:180:1.5) -- cycle;',
+      '  \\fill (0,0) circle (1.5pt);',
+      `  \\node[below] at (0.75,-0.08) {${label}};`,
+      '\\end{tikzpicture}',
+    ].join('\n')
+  }
+  const startX = circle.given === 'Radius' ? '0' : '-1.3'
+  const labelX = circle.given === 'Radius' ? '0.65' : '0'
+  return [
+    `% ${diagramText(Diagram.Circle(circle))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    '  \\draw[thick] (0,0) circle (1.3);',
+    '  \\fill (0,0) circle (1.5pt);',
+    `  \\draw[dashed] (${startX},0) -- (1.3,0);`,
+    `  \\node[above] at (${labelX},0.06) {${label}};`,
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
+const fractionShapeLatex = (shape: FractionShapeDiagram): string => {
+  const parts = Math.max(2, shape.parts)
+  const shaded = Math.max(0, Math.min(parts, shape.shaded))
+  if (shape.kind === 'Bar') {
+    const totalW = 4.2
+    const segW = totalW / parts
+    const shadedW = (shaded * segW).toFixed(2)
+    const dividers = Array.makeBy(parts - 1, idx => {
+      const x = ((idx + 1) * segW).toFixed(2)
+      return `  \\draw (${x},0) -- (${x},0.75);`
+    })
+    return [
+      `% ${diagramText(Diagram.FractionShape(shape))}`,
+      '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+      `  \\fill[black!22] (0,0) rectangle (${shadedW},0.75);`,
+      ...dividers,
+      `  \\draw[thick] (0,0) rectangle (${totalW.toFixed(2)},0.75);`,
+      '\\end{tikzpicture}',
+    ].join('\n')
+  }
+  const stepDeg = 360 / parts
+  const shadedArc = (90 - shaded * stepDeg).toFixed(1)
+  const spokes = Array.makeBy(parts, idx => {
+    const deg = (90 - idx * stepDeg).toFixed(1)
+    return `  \\draw (0,0) -- (${deg}:1.1);`
+  })
+  return [
+    `% ${diagramText(Diagram.FractionShape(shape))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    `  \\fill[black!22] (0,0) -- (90:1.1) arc (90:${shadedArc}:1.1) -- cycle;`,
+    ...spokes,
+    '  \\draw[thick] (0,0) circle (1.1);',
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
+const analogClockLatex = (clock: AnalogClockDiagram): string => {
+  const hour12 = ((clock.hour % 12) + 12) % 12 || 12
+  const minDeg = (90 - clock.minute * 6).toFixed(1)
+  const hourDeg = (90 - ((hour12 % 12) + clock.minute / 60) * 30).toFixed(1)
+  const numerals = Array.makeBy(12, i => {
+    const n = i === 0 ? 12 : i
+    const deg = (90 - i * 30).toFixed(1)
+    return `  \\node[font=\\scriptsize] at (${deg}:1.12) {${n}};`
+  })
+  return [
+    `% ${diagramText(Diagram.AnalogClock(clock))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    '  \\draw[thick] (0,0) circle (1.45);',
+    ...numerals,
+    `  \\draw[line width=1.6pt, line cap=round] (0,0) -- (${hourDeg}:0.7);`,
+    `  \\draw[thick, line cap=round] (0,0) -- (${minDeg}:1.02);`,
+    '  \\fill (0,0) circle (1.5pt);',
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
+const barChartLatex = (chart: BarChartDiagram): string => {
+  const maxVal = Math.max(chart.scale, ...Array.map(chart.bars, b => b.value))
+  const lines = Array.map(chart.bars, (bar, idx) => {
+    const x = (idx * 1.15 + 0.5).toFixed(2)
+    const h = ((bar.value / maxVal) * 2.2).toFixed(2)
+    return [
+      `  \\fill[black!22] (${x},0) rectangle (${(idx * 1.15 + 1.2).toFixed(2)},${h});`,
+      `  \\draw (${x},0) rectangle (${(idx * 1.15 + 1.2).toFixed(2)},${h});`,
+      `  \\node[below, font=\\scriptsize] at (${(idx * 1.15 + 0.85).toFixed(2)},0) {${escapeLatexText(bar.label)}};`,
+    ].join('\n')
+  })
+  const width = (chart.bars.length * 1.15 + 0.4).toFixed(2)
+  return [
+    `% ${diagramText(Diagram.BarChart(chart))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    `  \\draw[thick] (0,0) -- (${width},0);`,
+    '  \\draw[thick] (0,0) -- (0,2.5);',
+    ...lines,
+    `  \\node[above, font=\\footnotesize\\bfseries] at (${(chart.bars.length * 0.575 + 0.2).toFixed(2)},2.55) {${escapeLatexText(chart.title)}};`,
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
+const shapeFigureLatex = (fig: ShapeFigureDiagram): string => {
+  const sides = (() => {
+    switch (fig.shape) {
+      case 'Pentagon':
+        return 5
+      case 'Hexagon':
+        return 6
+      case 'Octagon':
+        return 8
+      case 'Square':
+      case 'Rectangle':
+      case 'Parallelogram':
+      case 'Rhombus':
+      case 'Trapezium':
+        return 4
+      default:
+        return 3
+    }
+  })()
+  const path =
+    fig.shape === 'Rectangle'
+      ? '(0,0) rectangle (2.6,1.4)'
+      : fig.shape === 'Square'
+        ? '(0,0) rectangle (1.6,1.6)'
+        : fig.shape === 'Parallelogram'
+          ? '(0,0) -- (2.2,0) -- (2.8,1.3) -- (0.6,1.3) -- cycle'
+          : fig.shape === 'Rhombus'
+            ? '(1.1,0) -- (2.2,0.9) -- (1.1,1.8) -- (0,0.9) -- cycle'
+            : fig.shape === 'Trapezium'
+              ? '(0,0) -- (2.6,0) -- (2.0,1.3) -- (0.6,1.3) -- cycle'
+              : fig.shape === 'RightTriangle'
+                ? '(0,0) -- (2.2,0) -- (0,1.6) -- cycle'
+                : Array.makeBy(sides, i => {
+                    const deg = (90 + (i * 360) / sides).toFixed(1)
+                    return `(${deg}:1.1)`
+                  }).join(' -- ') + ' -- cycle'
+
+  return [
+    `% ${diagramText(Diagram.ShapeFigure(fig))}`,
+    '\\begin{tikzpicture}[baseline=(current bounding box.center)]',
+    `  \\draw[thick, fill=black!8] ${path};`,
+    '\\end{tikzpicture}',
+  ].join('\n')
+}
+
 const diagramLatex = (diagram: Diagram): string =>
   Diagram.match<string>(diagram, {
     NumberLine: numberLineLatex,
     Rectangle: rectangleLatex,
     RightTriangle: rightTriangleLatex,
     AngleFigure: angleFigureLatex,
+    TrigTriangle: trigTriangleLatex,
+    Circle: circleDiagramLatex,
+    FractionShape: fractionShapeLatex,
+    AnalogClock: analogClockLatex,
+    BarChart: barChartLatex,
+    ShapeFigure: shapeFigureLatex,
   })
 
 /** Converts a single math token into its LaTeX math-mode syntax (without `$`). */
@@ -288,6 +500,9 @@ const equationBlankLatex = (answer: Problem.Answer): string => {
         piece._tag === 'Box' ? Option.some(piece.field) : Option.none(),
       ),
     )
+    if (Array.contains(fields, 'ineq')) {
+      return 'x \\; \\square \\; \\underline{\\hspace{2.0em}}'
+    }
     if (Array.contains(fields, 'x') && Array.contains(fields, 'y')) {
       return 'x = \\underline{\\hspace{1.8em}},\\; y = \\underline{\\hspace{1.8em}}'
     }
@@ -355,8 +570,13 @@ export const solvedLatex = (
           problem.tokens,
           token => !Problem.Token.guards.Table(token),
         )
+        const hasBlank = Array.some(rows, row =>
+          Array.some(row, Problem.Cell.guards.Blank),
+        )
         const tableStr = tableLatex(rows, `\\mathbf{${rawAnswer}}`)
-        return `${proseLatex(words)}\n\\[\n${tableStr}\n\\]`
+        return hasBlank
+          ? `${proseLatex(words)}\n\\[\n${tableStr}\n\\]`
+          : `${proseLatex(words)}\n\\[\n${tableStr}\n\\]\n\\textbf{Answer:} ${answerLatex(problem.answer)}`
       },
       onNone: () => {
         if (
@@ -409,7 +629,7 @@ export type WorksheetLatexOptions = Readonly<{
   spec: WorksheetSpec
   description: string
   problems: ReadonlyArray<Problem.Problem>
-  columns: 'One' | 'Two'
+  columns: 'One' | 'Two' | 'Three'
   spacing: 'Compact' | 'Standard' | 'Roomy'
   includeStudentHeader: boolean
   includeAnswerKey: boolean
@@ -422,7 +642,7 @@ export type CustomWorksheetLatexOptions = Readonly<{
   answerKeyTitle?: string
   code: string
   problems: ReadonlyArray<Problem.Problem>
-  columns: 'One' | 'Two'
+  columns: 'One' | 'Two' | 'Three'
   spacing: 'Compact' | 'Standard' | 'Roomy'
   includeStudentHeader: boolean
   includeAnswerKey: boolean
@@ -461,11 +681,13 @@ export const customWorksheetDocument = (
   )
   const itemSep = itemSepFor(spacing)
 
+  const multiColCount = columns === 'Three' ? 3 : columns === 'Two' ? 2 : 1
+
   const packages = [
     '\\usepackage[margin=18mm]{geometry}',
     '\\usepackage{amsmath,amssymb}',
     '\\usepackage{enumitem}',
-    ...(columns === 'Two' ? ['\\usepackage{multicol}'] : []),
+    ...(multiColCount > 1 ? ['\\usepackage{multicol}'] : []),
     ...(hasDiagram ? ['\\usepackage{tikz}'] : []),
   ]
 
@@ -488,11 +710,11 @@ export const customWorksheetDocument = (
     .join('\n')
 
   const questionList = [
-    ...(columns === 'Two' ? ['\\begin{multicols}{2}'] : []),
+    ...(multiColCount > 1 ? [`\\begin{multicols}{${multiColCount}}`] : []),
     `\\begin{enumerate}[itemsep=${itemSep}]`,
     items,
     '\\end{enumerate}',
-    ...(columns === 'Two' ? ['\\end{multicols}'] : []),
+    ...(multiColCount > 1 ? ['\\end{multicols}'] : []),
   ]
 
   const answerKeyLines = includeAnswerKey

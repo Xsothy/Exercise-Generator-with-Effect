@@ -5,13 +5,19 @@ import {
   Answer,
   MINUS,
   angleFigure,
+  circleDiagram,
   equationAnswer,
+  formatDecimal,
+  frac,
+  fractionAnswer,
   prose,
   rectangle,
   rightTriangle,
   text,
+  trigTriangle,
   variable,
 } from '../problem'
+import * as Rational from '../rational'
 import type { Topic } from '../topic'
 
 const AREA_SUB_STRAND = 'Perimeter, area, volume, surface area'
@@ -331,8 +337,376 @@ export const pythagoras: Topic = {
   ],
 }
 
+// RIGHT-TRIANGLE TRIGONOMETRY (SOHCAHTOA)
+
+const TRIG_FUNCTIONS: Array.NonEmptyReadonlyArray<'sin' | 'cos' | 'tan'> = [
+  'sin',
+  'cos',
+  'tan',
+]
+
+const SPECIAL_TRIG_MODES: Array.NonEmptyReadonlyArray<
+  'Sin30Opp' | 'Sin30Hyp' | 'Cos60Adj' | 'Cos60Hyp' | 'Tan45Opp' | 'Tan45Adj'
+> = ['Sin30Opp', 'Sin30Hyp', 'Cos60Adj', 'Cos60Hyp', 'Tan45Opp', 'Tan45Adj']
+
+const trigExactRatioLevel: Generator = Effect.gen(function* () {
+  const [rawA, rawB, rawC] = yield* pick(PYTHAGOREAN_TRIPLES)
+  const scale = yield* int(1, 5)
+  const orientation = yield* pick(ORIENTATION)
+  const opposite = (orientation === 'Normal' ? rawA : rawB) * scale
+  const adjacent = (orientation === 'Normal' ? rawB : rawA) * scale
+  const hypotenuse = rawC * scale
+  const fn = yield* pick(TRIG_FUNCTIONS)
+  const unit = yield* pick(UNITS)
+
+  const ratio =
+    fn === 'sin'
+      ? Rational.make(opposite, hypotenuse)
+      : fn === 'cos'
+        ? Rational.make(adjacent, hypotenuse)
+        : Rational.make(opposite, adjacent)
+
+  const ruleText =
+    fn === 'sin'
+      ? 'sin θ = opposite ÷ hypotenuse'
+      : fn === 'cos'
+        ? 'cos θ = adjacent ÷ hypotenuse'
+        : 'tan θ = opposite ÷ adjacent'
+
+  const rawNum = fn === 'cos' ? adjacent : opposite
+  const rawDen = fn === 'tan' ? adjacent : hypotenuse
+
+  return {
+    tokens: prose`Find the exact value of ${text(`${fn} θ`)} as a simplified fraction. ${trigTriangle({ opposite, adjacent, hypotenuse, unknown: 'Ratio', angleLabel: 'θ', unit })}`,
+    answer: fractionAnswer(ratio, 'simplest'),
+    hint: `Use SOHCAHTOA: ${ruleText}.`,
+    steps: [
+      `Identify sides relative to θ: opposite = ${opposite}, adjacent = ${adjacent}, hypotenuse = ${hypotenuse}`,
+      `${fn} θ = ${rawNum}/${rawDen} = ${ratio.n}/${ratio.d}`,
+    ],
+  }
+})
+
+const trigFindSideFromRatioLevel: Generator = Effect.gen(function* () {
+  const [rawA, rawB, rawC] = yield* pick(PYTHAGOREAN_TRIPLES)
+  const scale = yield* int(2, 9)
+  const orientation = yield* pick(ORIENTATION)
+  const opposite = (orientation === 'Normal' ? rawA : rawB) * scale
+  const adjacent = (orientation === 'Normal' ? rawB : rawA) * scale
+  const hypotenuse = rawC * scale
+  const fn = yield* pick(TRIG_FUNCTIONS)
+  const unit = yield* pick(UNITS)
+
+  if (fn === 'sin') {
+    const ratio = Rational.make(opposite, hypotenuse)
+    return {
+      tokens: prose`Given ${text('sin θ')} = ${frac(ratio.n, ratio.d)}, find the opposite side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite, adjacent: 0, hypotenuse, unknown: 'Opposite', angleLabel: 'θ', unit })}`,
+      answer: equationAnswer('x', opposite),
+      hint: 'Set up sin θ = opposite ÷ hypotenuse, then multiply both sides by the hypotenuse.',
+      steps: [
+        `x ÷ ${hypotenuse} = ${ratio.n}/${ratio.d}`,
+        `x = ${hypotenuse} × (${ratio.n}/${ratio.d}) = ${opposite} ${unit}`,
+      ],
+    }
+  }
+
+  if (fn === 'cos') {
+    const ratio = Rational.make(adjacent, hypotenuse)
+    return {
+      tokens: prose`Given ${text('cos θ')} = ${frac(ratio.n, ratio.d)}, find the adjacent side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: 0, adjacent, hypotenuse, unknown: 'Adjacent', angleLabel: 'θ', unit })}`,
+      answer: equationAnswer('x', adjacent),
+      hint: 'Set up cos θ = adjacent ÷ hypotenuse, then multiply both sides by the hypotenuse.',
+      steps: [
+        `x ÷ ${hypotenuse} = ${ratio.n}/${ratio.d}`,
+        `x = ${hypotenuse} × (${ratio.n}/${ratio.d}) = ${adjacent} ${unit}`,
+      ],
+    }
+  }
+
+  const ratio = Rational.make(opposite, adjacent)
+  return {
+    tokens: prose`Given ${text('tan θ')} = ${frac(ratio.n, ratio.d)}, find the opposite side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite, adjacent, hypotenuse: 0, unknown: 'Opposite', angleLabel: 'θ', unit })}`,
+    answer: equationAnswer('x', opposite),
+    hint: 'Set up tan θ = opposite ÷ adjacent, then multiply both sides by the adjacent side.',
+    steps: [
+      `x ÷ ${adjacent} = ${ratio.n}/${ratio.d}`,
+      `x = ${adjacent} × (${ratio.n}/${ratio.d}) = ${opposite} ${unit}`,
+    ],
+  }
+})
+
+const trigSpecialAnglesLevel: Generator = Effect.gen(function* () {
+  const mode = yield* pick(SPECIAL_TRIG_MODES)
+  const unit = yield* pick(UNITS)
+
+  if (mode === 'Sin30Opp') {
+    const half = yield* int(3, 28)
+    const hyp = half * 2
+    return {
+      tokens: prose`Use exact values (sin 30° = ${frac(1, 2)}) to find side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: half, adjacent: 0, hypotenuse: hyp, unknown: 'Opposite', angleLabel: '30°', unit })}`,
+      answer: equationAnswer('x', half),
+      hint: 'Use sin 30° = opposite ÷ hypotenuse = 1/2.',
+      steps: [`x ÷ ${hyp} = 1/2`, `x = ${hyp} ÷ 2 = ${half} ${unit}`],
+    }
+  }
+
+  if (mode === 'Sin30Hyp') {
+    const opp = yield* int(3, 26)
+    const hyp = opp * 2
+    return {
+      tokens: prose`Use exact values (sin 30° = ${frac(1, 2)}) to find the hypotenuse ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: opp, adjacent: 0, hypotenuse: hyp, unknown: 'Hypotenuse', angleLabel: '30°', unit })}`,
+      answer: equationAnswer('x', hyp),
+      hint: 'Use sin 30° = opposite ÷ hypotenuse = 1/2, so hypotenuse = 2 × opposite.',
+      steps: [`${opp} ÷ x = 1/2`, `x = 2 × ${opp} = ${hyp} ${unit}`],
+    }
+  }
+
+  if (mode === 'Cos60Adj') {
+    const half = yield* int(3, 28)
+    const hyp = half * 2
+    return {
+      tokens: prose`Use exact values (cos 60° = ${frac(1, 2)}) to find side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: 0, adjacent: half, hypotenuse: hyp, unknown: 'Adjacent', angleLabel: '60°', unit })}`,
+      answer: equationAnswer('x', half),
+      hint: 'Use cos 60° = adjacent ÷ hypotenuse = 1/2.',
+      steps: [`x ÷ ${hyp} = 1/2`, `x = ${hyp} ÷ 2 = ${half} ${unit}`],
+    }
+  }
+
+  if (mode === 'Cos60Hyp') {
+    const adj = yield* int(3, 26)
+    const hyp = adj * 2
+    return {
+      tokens: prose`Use exact values (cos 60° = ${frac(1, 2)}) to find the hypotenuse ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: 0, adjacent: adj, hypotenuse: hyp, unknown: 'Hypotenuse', angleLabel: '60°', unit })}`,
+      answer: equationAnswer('x', hyp),
+      hint: 'Use cos 60° = adjacent ÷ hypotenuse = 1/2, so hypotenuse = 2 × adjacent.',
+      steps: [`${adj} ÷ x = 1/2`, `x = 2 × ${adj} = ${hyp} ${unit}`],
+    }
+  }
+
+  const side = yield* int(4, 34)
+  if (mode === 'Tan45Opp') {
+    return {
+      tokens: prose`Use exact values (tan 45° = ${1}) to find side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: side, adjacent: side, hypotenuse: 0, unknown: 'Opposite', angleLabel: '45°', unit })}`,
+      answer: equationAnswer('x', side),
+      hint: 'In a 45°-45°-90° triangle, tan 45° = 1 so opposite = adjacent.',
+      steps: [`x ÷ ${side} = 1`, `x = ${side} ${unit}`],
+    }
+  }
+
+  return {
+    tokens: prose`Use exact values (tan 45° = ${1}) to find side ${variable('x')} (in ${text(unit)}). ${trigTriangle({ opposite: side, adjacent: side, hypotenuse: 0, unknown: 'Adjacent', angleLabel: '45°', unit })}`,
+    answer: equationAnswer('x', side),
+    hint: 'Use tan 45° = opposite ÷ adjacent = 1.',
+    steps: [`${side} ÷ x = 1`, `x = ${side} ${unit}`],
+  }
+})
+
+const trigPythagorasTwoStepLevel: Generator = Effect.gen(function* () {
+  const [rawA, rawB, rawC] = yield* pick(PYTHAGOREAN_TRIPLES)
+  const scale = yield* int(1, 4)
+  const orientation = yield* pick(ORIENTATION)
+  const opposite = (orientation === 'Normal' ? rawA : rawB) * scale
+  const adjacent = (orientation === 'Normal' ? rawB : rawA) * scale
+  const hypotenuse = rawC * scale
+  const unit = yield* pick(UNITS)
+  const ask = yield* pick(TRIG_FUNCTIONS)
+
+  if (ask === 'sin') {
+    const ratio = Rational.make(opposite, hypotenuse)
+    return {
+      tokens: prose`Find the missing hypotenuse first, then state the exact value of ${text('sin θ')} in simplest form. ${trigTriangle({ opposite, adjacent, hypotenuse: 0, unknown: 'Ratio', angleLabel: 'θ', unit })}`,
+      answer: fractionAnswer(ratio, 'simplest'),
+      hint: 'Use Pythagoras to find the hypotenuse h = √(opp² + adj²), then compute sin θ = opp ÷ h.',
+      steps: [
+        `Hypotenuse = √(${opposite}² + ${adjacent}²) = √${hypotenuse * hypotenuse} = ${hypotenuse}`,
+        `sin θ = ${opposite}/${hypotenuse} = ${ratio.n}/${ratio.d}`,
+      ],
+    }
+  }
+
+  if (ask === 'cos') {
+    const ratio = Rational.make(adjacent, hypotenuse)
+    return {
+      tokens: prose`Find the missing adjacent side first, then state the exact value of ${text('cos θ')} in simplest form. ${trigTriangle({ opposite, adjacent: 0, hypotenuse, unknown: 'Ratio', angleLabel: 'θ', unit })}`,
+      answer: fractionAnswer(ratio, 'simplest'),
+      hint: 'Use Pythagoras to find adj = √(hyp² − opp²), then compute cos θ = adj ÷ hyp.',
+      steps: [
+        `Adjacent = √(${hypotenuse}² ${MINUS} ${opposite}²) = √${adjacent * adjacent} = ${adjacent}`,
+        `cos θ = ${adjacent}/${hypotenuse} = ${ratio.n}/${ratio.d}`,
+      ],
+    }
+  }
+
+  const ratio = Rational.make(opposite, adjacent)
+  return {
+    tokens: prose`Find the missing opposite side first, then state the exact value of ${text('tan θ')} in simplest form. ${trigTriangle({ opposite: 0, adjacent, hypotenuse, unknown: 'Ratio', angleLabel: 'θ', unit })}`,
+    answer: fractionAnswer(ratio, 'simplest'),
+    hint: 'Use Pythagoras to find opp = √(hyp² − adj²), then compute tan θ = opp ÷ adj.',
+    steps: [
+      `Opposite = √(${hypotenuse}² ${MINUS} ${adjacent}²) = √${opposite * opposite} = ${opposite}`,
+      `tan θ = ${opposite}/${adjacent} = ${ratio.n}/${ratio.d}`,
+    ],
+  }
+})
+
+export const trigonometryTopic: Topic = {
+  id: 'trigonometry-right-triangle',
+  strand: 'Geometry and measures',
+  subStrand: PYTHAGORAS_SUB_STRAND,
+  title: 'Right-triangle trigonometry (SOHCAHTOA)',
+  sample: prose`Find ${text('sin θ')} in simplest form. ${trigTriangle({ opposite: 3, adjacent: 4, hypotenuse: 5, unknown: 'Ratio', angleLabel: 'θ', unit: 'cm' })}`,
+  levels: [
+    {
+      description: 'Read exact sin θ, cos θ, or tan θ ratios from a right triangle',
+      generate: trigExactRatioLevel,
+    },
+    {
+      description: 'Find a missing side length given an exact trig ratio',
+      generate: trigFindSideFromRatioLevel,
+    },
+    {
+      description: 'Find a missing side using exact special angles (30°, 45°, 60°)',
+      generate: trigSpecialAnglesLevel,
+    },
+    {
+      description: 'Two-step Pythagoras + SOHCAHTOA exact trig ratios',
+      generate: trigPythagorasTwoStepLevel,
+    },
+  ],
+}
+
+// CIRCLES (CIRCUMFERENCE & AREA, USING π = 3.14)
+
+const CIRCLE_MEASURE: Array.NonEmptyReadonlyArray<'Circumference' | 'Area'> = [
+  'Circumference',
+  'Area',
+]
+
+const SEMICIRCLE_MEASURE: Array.NonEmptyReadonlyArray<'Area' | 'Perimeter'> = [
+  'Area',
+  'Perimeter',
+]
+
+const circleCircumferenceRadius: Generator = Effect.gen(function* () {
+  const radius = yield* int(2, 34)
+  const unit = yield* pick(UNITS)
+  const hundredths = 2 * 314 * radius
+  const value = formatDecimal(hundredths, 2)
+  return {
+    tokens: prose`Find the circumference of this circle (in ${text(unit)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Radius', shape: 'Full', unit })}`,
+    answer: Answer.Decimal({ value }),
+    hint: 'Use C = 2πr with π = 3.14.',
+    steps: [
+      `C = 2 × 3.14 × ${radius}`,
+      `= 6.28 × ${radius} = ${value} ${unit}`,
+    ],
+  }
+})
+
+const circleAreaRadius: Generator = Effect.gen(function* () {
+  const radius = yield* int(2, 24)
+  const unit = yield* pick(UNITS)
+  const hundredths = 314 * radius * radius
+  const value = formatDecimal(hundredths, 2)
+  return {
+    tokens: prose`Find the area of this circle (in ${text(`${unit}²`)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Radius', shape: 'Full', unit })}`,
+    answer: Answer.Decimal({ value }),
+    hint: 'Square the radius first, then multiply by π = 3.14: A = πr².',
+    steps: [
+      `r² = ${radius}² = ${radius * radius}`,
+      `A = 3.14 × ${radius * radius} = ${value} ${unit}²`,
+    ],
+  }
+})
+
+const circleFromDiameter: Generator = Effect.gen(function* () {
+  const radius = yield* int(2, 24)
+  const diameter = radius * 2
+  const unit = yield* pick(UNITS)
+  const measure = yield* pick(CIRCLE_MEASURE)
+
+  if (measure === 'Circumference') {
+    const value = formatDecimal(314 * diameter, 2)
+    return {
+      tokens: prose`Find the circumference of this circle (in ${text(unit)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Diameter', shape: 'Full', unit })}`,
+      answer: Answer.Decimal({ value }),
+      hint: 'When given the diameter d, use C = πd directly.',
+      steps: [`C = 3.14 × ${diameter} = ${value} ${unit}`],
+    }
+  }
+
+  const value = formatDecimal(314 * radius * radius, 2)
+  return {
+    tokens: prose`Find the area of this circle (in ${text(`${unit}²`)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Diameter', shape: 'Full', unit })}`,
+    answer: Answer.Decimal({ value }),
+    hint: 'Halve the diameter to find the radius r = d ÷ 2, then compute A = πr².',
+    steps: [
+      `Radius r = ${diameter} ÷ 2 = ${radius} ${unit}`,
+      `A = 3.14 × ${radius}² = 3.14 × ${radius * radius} = ${value} ${unit}²`,
+    ],
+  }
+})
+
+const semicircleLevel: Generator = Effect.gen(function* () {
+  const radius = yield* int(2, 22)
+  const unit = yield* pick(UNITS)
+  const measure = yield* pick(SEMICIRCLE_MEASURE)
+
+  if (measure === 'Area') {
+    const value = formatDecimal(157 * radius * radius, 2)
+    return {
+      tokens: prose`Find the area of this semicircle (in ${text(`${unit}²`)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Radius', shape: 'Semicircle', unit })}`,
+      answer: Answer.Decimal({ value }),
+      hint: 'A semicircle has half the area of a full circle: A = ½πr².',
+      steps: [
+        `Full circle area = 3.14 × ${radius}² = ${formatDecimal(314 * radius * radius, 2)}`,
+        `Semicircle area = ½ × ${formatDecimal(314 * radius * radius, 2)} = ${value} ${unit}²`,
+      ],
+    }
+  }
+
+  const value = formatDecimal(514 * radius, 2)
+  return {
+    tokens: prose`Find the total perimeter of this semicircle (in ${text(unit)}), using ${text('π = 3.14')}. ${circleDiagram({ radius, given: 'Radius', shape: 'Semicircle', unit })}`,
+    answer: Answer.Decimal({ value }),
+    hint: 'Include both the curved arc (πr) and the straight diameter (2r): P = πr + 2r.',
+    steps: [
+      `Curved arc = 3.14 × ${radius} = ${formatDecimal(314 * radius, 2)} ${unit}`,
+      `Add straight diameter (${2 * radius} ${unit}): ${formatDecimal(314 * radius, 2)} + ${2 * radius} = ${value} ${unit}`,
+    ],
+  }
+})
+
+export const circlesTopic: Topic = {
+  id: 'circles',
+  strand: 'Geometry and measures',
+  subStrand: AREA_SUB_STRAND,
+  title: 'Circles (circumference & area)',
+  sample: prose`Find the area of this circle (π = 3.14). ${circleDiagram({ radius: 5, given: 'Radius', shape: 'Full', unit: 'cm' })}`,
+  levels: [
+    {
+      description: 'Circumference of a circle given the radius (π = 3.14)',
+      generate: circleCircumferenceRadius,
+    },
+    {
+      description: 'Area of a circle given the radius (π = 3.14)',
+      generate: circleAreaRadius,
+    },
+    {
+      description: 'Circumference and area of a circle given the diameter',
+      generate: circleFromDiameter,
+    },
+    {
+      description: 'Area and total perimeter of a semicircle',
+      generate: semicircleLevel,
+    },
+  ],
+}
+
 export const topics: ReadonlyArray<Topic> = [
   areaAndPerimeter,
+  circlesTopic,
   anglesBasic,
   pythagoras,
+  trigonometryTopic,
 ]

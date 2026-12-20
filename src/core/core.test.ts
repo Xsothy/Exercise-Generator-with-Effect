@@ -162,7 +162,7 @@ describe('Catalog', () => {
   test('puts ready topics first in a sub-strand, then the ones coming soon', () => {
     const fractions = subStrandOf('Number', 'Fractions')
 
-    expect(readyIds(fractions.slice(0, 8))).toStrictEqual([
+    expect(readyIds(fractions.slice(0, 9))).toStrictEqual([
       'fraction-add',
       'fraction-subtract',
       'fraction-multiply',
@@ -171,28 +171,42 @@ describe('Catalog', () => {
       'fraction-to-mixed',
       'fraction-to-improper',
       'fraction-compare',
+      'fractions-of-shapes',
     ])
-    expect(comingSoonTitles(fractions)[0]).toBe(
+    expect(comingSoonTitles(fractions)).not.toContain(
       'Fractions of shapes (halves, thirds, quarters, tenths)',
+    )
+    expect(comingSoonTitles(fractions)[0]).toBe(
+      'Unit fractions of a quantity or set',
     )
     expect(
       readyIds(subStrandOf('Number', 'Addition and subtraction')),
-    ).toStrictEqual(['add', 'subtract', 'add-subtract-word-problems'])
+    ).toStrictEqual([
+      'add',
+      'subtract',
+      'missing-number-equations',
+      'add-subtract-word-problems',
+    ])
     expect(
       readyIds(subStrandOf('Number', 'Counting, number names, place value')),
-    ).toStrictEqual(['read-number-line'])
+    ).toStrictEqual([
+      'read-number-line',
+      'place-value-and-rounding',
+      'comparing-whole-numbers',
+    ])
     expect(
       readyIds(subStrandOf('Number', 'Integers and negative numbers')),
     ).toStrictEqual(['integer-add-subtract', 'signed-fraction-add-subtract'])
     expect(
       readyIds(subStrandOf('Geometry and measures', 'Measurement')),
-    ).toStrictEqual(['time-add-duration'])
+    ).toStrictEqual(['time-add-duration', 'analog-clock', 'metric-unit-conversions'])
     expect(
       readyIds(
         subStrandOf('Number', 'Factors, multiples, primes, powers, roots'),
       ),
     ).toStrictEqual([
       'factors',
+      'hcf-and-lcm',
       'is-it-prime',
       'squares-cubes-roots',
       'square-roots-rounded',
@@ -229,6 +243,7 @@ describe('Catalog', () => {
     expect(readyIds(Catalog.searchLibrary('multiplication'))).toStrictEqual([
       'multiply',
       'divide',
+      'multiply-divide-word-problems',
       'order-of-operations',
     ])
     expect(
@@ -239,9 +254,14 @@ describe('Catalog', () => {
     )
     expect(readyIds(Catalog.searchLibrary('measures'))).toStrictEqual([
       'time-add-duration',
+      'analog-clock',
+      'metric-unit-conversions',
+      'shapes-2d-properties',
       'area-and-perimeter',
+      'circles',
       'angles-basic',
       'pythagoras',
+      'trigonometry-right-triangle',
     ])
     expect(Catalog.searchLibrary('zzz')).toHaveLength(0)
   })

@@ -1,24 +1,36 @@
 import { Array, Effect, Option, Order, Random, Schema, pipe } from 'effect'
 
 import * as Algebra from './exercises/algebra'
+import * as AnalogClock from './exercises/analog-clock'
 import * as Arithmetic from './exercises/arithmetic'
 import * as Calculus from './exercises/calculus'
+import * as Charts from './exercises/charts'
 import * as Coordinates from './exercises/coordinates'
+import * as Decimals from './exercises/decimals'
 import * as Factors from './exercises/factors'
+import * as Fdp from './exercises/fdp'
 import * as Fraction from './exercises/fraction'
+import * as FractionShapes from './exercises/fraction-shapes'
 import * as FunctionTables from './exercises/function-tables'
 import * as Geometry from './exercises/geometry'
+import * as HcfLcm from './exercises/hcf-lcm'
+import * as Measurement from './exercises/measurement'
+import * as MissingNumbers from './exercises/missing-numbers'
+import * as Money from './exercises/money'
 import * as NumberLine from './exercises/number-line'
 import * as OrderOfOperations from './exercises/order-of-operations'
 import * as Percentages from './exercises/percentages'
+import * as PlaceValue from './exercises/place-value'
 import * as Powers from './exercises/powers'
 import * as Prime from './exercises/prime'
 import * as Ratio from './exercises/ratio'
 import * as RoundedRoots from './exercises/rounded-roots'
+import * as Shapes from './exercises/shapes'
 import * as Signed from './exercises/signed'
 import * as Statistics from './exercises/statistics'
 import * as Time from './exercises/time'
 import * as WordProblems from './exercises/word-problems'
+import * as WordProblemsMulDiv from './exercises/word-problems-mul-div'
 import { generateSet } from './generator'
 import { type PlannedTopic, planned } from './planned'
 
@@ -28,22 +40,34 @@ import { type Level, type Topic, Strand as TopicStrand } from './topic'
 
 export const topics: ReadonlyArray<Topic> = [
   ...NumberLine.topics,
+  ...PlaceValue.topics,
   ...Arithmetic.topics,
+  ...MissingNumbers.topics,
   ...WordProblems.topics,
+  ...WordProblemsMulDiv.topics,
   ...OrderOfOperations.topics,
   ...Fraction.topics,
+  ...FractionShapes.topics,
+  ...Decimals.topics,
   ...Percentages.topics,
+  ...Fdp.topics,
+  ...Money.topics,
   ...Signed.topics,
   ...Factors.topics,
+  ...HcfLcm.topics,
   ...Prime.topics,
   ...Powers.topics,
   ...RoundedRoots.topics,
   ...Time.topics,
+  ...AnalogClock.topics,
+  ...Measurement.topics,
+  ...Shapes.topics,
   ...Geometry.topics,
   ...Algebra.topics,
   ...FunctionTables.topics,
   ...Coordinates.topics,
   ...Ratio.topics,
+  ...Charts.topics,
   ...Statistics.topics,
   ...Calculus.topics,
 ]

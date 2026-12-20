@@ -4,12 +4,14 @@ import { type Rounding, roundingPhrase } from '../answers/rounded'
 import { type Generator, int, skipWhen } from '../generator'
 import {
   Answer,
+  cell,
   formatDecimal,
   frac,
   fractionAnswer,
   num,
   prose,
   signed,
+  table,
   text,
 } from '../problem'
 import * as Rational from '../rational'
@@ -604,10 +606,426 @@ export const basicProbabilityTopic: Topic = {
   ],
 }
 
+// COMBINATORICS (nPr & nCr)
+
+const factorial = (n: number): number => {
+  let result = 1
+  for (let i = 2; i <= n; i += 1) {
+    result *= i
+  }
+  return result
+}
+
+const nPr = (n: number, r: number): number => {
+  let result = 1
+  for (let i = 0; i < r; i += 1) {
+    result *= n - i
+  }
+  return result
+}
+
+const nCr = (n: number, r: number): number => nPr(n, r) / factorial(r)
+
+const COUNTING_SCENARIOS: ReadonlyArray<
+  Readonly<{ first: string; second: string; third: string; result: string }>
+> = [
+  {
+    first: 'starters',
+    second: 'mains',
+    third: 'desserts',
+    result: 'three-course meals',
+  },
+  {
+    first: 'shirts',
+    second: 'trousers',
+    third: 'jackets',
+    result: 'outfits',
+  },
+  {
+    first: 'frames',
+    second: 'colours',
+    third: 'sizes',
+    result: 'bike builds',
+  },
+  {
+    first: 'breads',
+    second: 'fillings',
+    third: 'sauces',
+    result: 'sandwiches',
+  },
+  {
+    first: 'covers',
+    second: 'paper styles',
+    third: 'bindings',
+    result: 'notebooks',
+  },
+]
+
+const countingPrincipleLevel: Generator = Effect.gen(function* () {
+  const mode = yield* int(0, 2)
+  if (mode === 0) {
+    const scenarioIndex = yield* int(0, COUNTING_SCENARIOS.length - 1)
+    const scenario = COUNTING_SCENARIOS[scenarioIndex] ?? COUNTING_SCENARIOS[0]
+    if (scenario === undefined) {
+      return yield* skipWhen(true).pipe(
+        Effect.as({
+          tokens: prose`Evaluate ${num('5!')}.`,
+          answer: Answer.Decimal({ value: '120' }),
+        }),
+      )
+    }
+    const a = yield* int(2, 7)
+    const b = yield* int(2, 8)
+    const c = yield* int(2, 6)
+    const answer = a * b * c
+    return {
+      tokens: prose`A shop offers ${a} ${text(scenario.first)}, ${b} ${text(scenario.second)} and ${c} ${text(scenario.third)}. How many different ${text(scenario.result)} can be chosen?`,
+      answer: Answer.Decimal({ value: `${answer}` }),
+      hint: 'Use the fundamental counting principle: multiply the number of choices at each stage.',
+      steps: [
+        `Multiply the independent choices: ${a} × ${b} × ${c}`,
+        `= ${a * b} × ${c} = ${answer}`,
+      ],
+    }
+  }
+
+  if (mode === 1) {
+    const n = yield* int(4, 9)
+    const k = yield* int(2, n - 1)
+    const answer = factorial(n) / factorial(k)
+    return {
+      tokens: prose`Evaluate ${num(`${n}!`)} ÷ ${num(`${k}!`)}.`,
+      answer: Answer.Decimal({ value: `${answer}` }),
+      hint: `Cancel ${k}! from the numerator and denominator before multiplying.`,
+      steps: [
+        `Expand ${n}! ÷ ${k}! by cancelling ${k}!`,
+        `Multiply the remaining factors from ${n} down to ${k + 1} to get ${answer}`,
+      ],
+    }
+  }
+
+  const n = yield* int(3, 7)
+  const answer = factorial(n)
+  const items = ['books', 'posters', 'trophies', 'medals', 'paintings'] as const
+  const item = items[(yield* int(0, items.length - 1))] ?? 'books'
+  return {
+    tokens: prose`In how many different orders can ${n} distinct ${text(item)} be arranged in a row?`,
+    answer: Answer.Decimal({ value: `${answer}` }),
+    hint: `Arranging n distinct items in a line gives n! = n × (n − 1) × … × 1.`,
+    steps: [`${n}! = ${Array.makeBy(n, i => n - i).join(' × ')} = ${answer}`],
+  }
+})
+
+const PERMUTATION_SCENARIOS: ReadonlyArray<
+  Readonly<{ pool: string; task: string }>
+> = [
+  { pool: 'runners', task: 'awarding gold, silver and bronze medals (order matters)' },
+  { pool: 'books', task: 'arranging them from left to right on a shelf' },
+  { pool: 'letters', task: 'forming a code with no repeated letters' },
+  { pool: 'members', task: 'filling distinct committee roles' },
+  { pool: 'songs', task: 'building an ordered playlist' },
+]
+
+const permutationsLevel: Generator = Effect.gen(function* () {
+  const n = yield* int(5, 11)
+  const r = yield* int(2, Math.min(4, n - 1))
+  const answer = nPr(n, r)
+  yield* skipWhen(answer > 12000)
+  const scenarioIndex = yield* int(0, PERMUTATION_SCENARIOS.length - 1)
+  const scenario =
+    PERMUTATION_SCENARIOS[scenarioIndex] ?? PERMUTATION_SCENARIOS[0]
+  if (scenario === undefined) {
+    return yield* skipWhen(true).pipe(
+      Effect.as({
+        tokens: prose`Find the number of permutations of ${3} items from ${6}.`,
+        answer: Answer.Decimal({ value: '120' }),
+      }),
+    )
+  }
+  const factors = Array.makeBy(r, i => n - i).join(' × ')
+  return {
+    tokens: prose`From ${n} distinct ${text(scenario.pool)}, ${r} are chosen for ${text(scenario.task)}. How many ordered arrangements (P(${n}, ${r})) are possible?`,
+    answer: Answer.Decimal({ value: `${answer}` }),
+    hint: `Order matters, so use permutations: nPr = n! ÷ (n − r)!.`,
+    steps: [
+      `P(${n}, ${r}) = ${n}! ÷ (${n} − ${r})! = ${n}! ÷ ${n - r}!`,
+      `= ${factors} = ${answer}`,
+    ],
+  }
+})
+
+const COMBINATION_SCENARIOS: ReadonlyArray<
+  Readonly<{ pool: string; group: string }>
+> = [
+  { pool: 'students', group: 'a project team' },
+  { pool: 'players', group: 'a starting squad' },
+  { pool: 'books', group: 'a holiday reading pack' },
+  { pool: 'toppings', group: 'a pizza' },
+  { pool: 'candidates', group: 'a short-list' },
+]
+
+const combinationsLevel: Generator = Effect.gen(function* () {
+  const n = yield* int(5, 13)
+  const r = yield* int(2, Math.min(4, n - 2))
+  const answer = nCr(n, r)
+  yield* skipWhen(answer > 1500)
+  const scenarioIndex = yield* int(0, COMBINATION_SCENARIOS.length - 1)
+  const scenario =
+    COMBINATION_SCENARIOS[scenarioIndex] ?? COMBINATION_SCENARIOS[0]
+  if (scenario === undefined) {
+    return yield* skipWhen(true).pipe(
+      Effect.as({
+        tokens: prose`Find C(${6}, ${2}).`,
+        answer: Answer.Decimal({ value: '15' }),
+      }),
+    )
+  }
+  const numerator = nPr(n, r)
+  const denom = factorial(r)
+  return {
+    tokens: prose`From ${n} ${text(scenario.pool)}, ${r} are chosen for ${text(scenario.group)} where order does not matter. How many combinations (C(${n}, ${r})) are possible?`,
+    answer: Answer.Decimal({ value: `${answer}` }),
+    hint: `Order does not matter, so use combinations: nCr = n! ÷ (r! × (n − r)!).`,
+    steps: [
+      `C(${n}, ${r}) = P(${n}, ${r}) ÷ ${r}! = ${numerator} ÷ ${denom}`,
+      `= ${answer}`,
+    ],
+  }
+})
+
+export const combinatoricsTopic: Topic = {
+  id: 'combinatorics',
+  strand: 'Statistics and probability',
+  subStrand: PROBABILITY,
+  title: 'Combinatorics (nPr & nCr)',
+  sample: prose`From ${7} students, ${3} are chosen for a team where order does not matter. Find C(${7}, ${3}).`,
+  levels: [
+    {
+      description: 'Easy: counting principle and factorials (n!)',
+      generate: countingPrincipleLevel,
+    },
+    {
+      description: 'Medium: ordered arrangements and permutations (nPr)',
+      generate: permutationsLevel,
+    },
+    {
+      description: 'Hard: unordered selections and combinations (nCr)',
+      generate: combinationsLevel,
+    },
+  ],
+}
+
+// TWO-WAY TABLES & CONDITIONAL PROBABILITY
+
+const TWO_WAY_THEMES: ReadonlyArray<
+  Readonly<{
+    subject: string
+    rows: readonly [string, string]
+    cols: readonly [string, string]
+  }>
+> = [
+  { subject: 'students', rows: ['Year 9', 'Year 10'], cols: ['Bus', 'Walk'] },
+  { subject: 'customers', rows: ['Morning', 'Afternoon'], cols: ['Coffee', 'Tea'] },
+  { subject: 'members', rows: ['Junior', 'Senior'], cols: ['Music', 'Sport'] },
+  { subject: 'readers', rows: ['Fiction', 'Non-fiction'], cols: ['Print', 'Digital'] },
+  { subject: 'commuters', rows: ['Weekday', 'Weekend'], cols: ['Train', 'Cycle'] },
+]
+
+const DEFAULT_TWO_WAY_THEME: Readonly<{
+  subject: string
+  rows: readonly [string, string]
+  cols: readonly [string, string]
+}> = { subject: 'students', rows: ['Year 9', 'Year 10'], cols: ['Bus', 'Walk'] }
+
+const drawTwoWayTable = Effect.gen(function* () {
+  const themeIndex = yield* int(0, TWO_WAY_THEMES.length - 1)
+  const theme = TWO_WAY_THEMES[themeIndex] ?? DEFAULT_TWO_WAY_THEME
+  const a = yield* int(3, 16)
+  const b = yield* int(3, 16)
+  const c = yield* int(3, 16)
+  const d = yield* int(3, 16)
+  yield* skipWhen(a === b && c === d)
+  const row1 = a + b
+  const row2 = c + d
+  const col1 = a + c
+  const col2 = b + d
+  const total = row1 + row2
+  const tableToken = table([
+    [cell(''), cell(theme.cols[0]), cell(theme.cols[1]), cell('Total')],
+    [cell(theme.rows[0]), cell(a), cell(b), cell(row1)],
+    [cell(theme.rows[1]), cell(c), cell(d), cell(row2)],
+    [cell('Total'), cell(col1), cell(col2), cell(total)],
+  ])
+  return { theme, a, b, c, d, row1, row2, col1, col2, total, tableToken }
+})
+
+const twoWayEasyLevel: Generator = Effect.gen(function* () {
+  const { theme, a, b, d, row1, col2, total, tableToken } =
+    yield* drawTwoWayTable
+  const mode = yield* int(0, 3)
+  if (mode === 0) {
+    const simplified = Rational.make(a, total)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(${text(theme.rows[0])} and ${text(theme.cols[0])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: 'Read the single cell where the row and column intersect, then divide by the grand total.',
+      steps: [
+        `Cell (${theme.rows[0]}, ${theme.cols[0]}) = ${a}; grand total = ${total}`,
+        `P = ${a}/${total} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  if (mode === 1) {
+    const simplified = Rational.make(d, total)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(${text(theme.rows[1])} and ${text(theme.cols[1])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: 'Find the intersection cell for both categories and divide by the grand total.',
+      steps: [
+        `Cell (${theme.rows[1]}, ${theme.cols[1]}) = ${d}; grand total = ${total}`,
+        `P = ${d}/${total} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  if (mode === 2) {
+    const simplified = Rational.make(row1, total)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(${text(theme.rows[0])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: `Divide the ${theme.rows[0]} row total by the grand total.`,
+      steps: [
+        `${theme.rows[0]} total = ${a} + ${b} = ${row1}; grand total = ${total}`,
+        `P(${theme.rows[0]}) = ${row1}/${total} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  const simplified = Rational.make(col2, total)
+  return {
+    tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(${text(theme.cols[1])}) in simplest form. ${tableToken}`,
+    answer: fractionAnswer(simplified, 'simplest'),
+    hint: `Divide the ${theme.cols[1]} column total by the grand total.`,
+    steps: [
+      `${theme.cols[1]} total = ${b} + ${d} = ${col2}; grand total = ${total}`,
+      `P(${theme.cols[1]}) = ${col2}/${total} = ${simplified.n}/${simplified.d}`,
+    ],
+  }
+})
+
+const twoWayMediumLevel: Generator = Effect.gen(function* () {
+  const { theme, a, b, c, d, row1, col1, total, tableToken } =
+    yield* drawTwoWayTable
+  const mode = yield* int(0, 1)
+  if (mode === 0) {
+    const fav = a + b + c
+    const simplified = Rational.make(fav, total)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(${text(theme.rows[0])} or ${text(theme.cols[0])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: 'Use P(A or B) = P(A) + P(B) − P(A and B) so the overlap cell is not counted twice.',
+      steps: [
+        `Count in ${theme.rows[0]} or ${theme.cols[0]} = ${row1} + ${col1} − ${a} = ${fav}`,
+        `P = ${fav}/${total} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  const fav = total - a
+  const simplified = Rational.make(fav, total)
+  return {
+    tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. One person is chosen at random. Find P(not both ${text(theme.rows[0])} and ${text(theme.cols[0])}) in simplest form. ${tableToken}`,
+    answer: fractionAnswer(simplified, 'simplest'),
+    hint: 'Subtract the overlap cell from the grand total, then simplify the fraction.',
+    steps: [
+      `Favourable outcomes = ${total} − ${a} = ${fav} (or ${b} + ${c} + ${d})`,
+      `P = ${fav}/${total} = ${simplified.n}/${simplified.d}`,
+    ],
+  }
+})
+
+const twoWayHardLevel: Generator = Effect.gen(function* () {
+  const { theme, a, c, d, row1, row2, col1, col2, total, tableToken } =
+    yield* drawTwoWayTable
+  const mode = yield* int(0, 3)
+  if (mode === 0) {
+    const simplified = Rational.make(a, row1)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. Given that a person is in ${text(theme.rows[0])}, find the conditional probability P(${text(theme.cols[0])} | ${text(theme.rows[0])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: `Restrict the sample space to the ${theme.rows[0]} row only: divide the cell by the ${theme.rows[0]} row total.`,
+      steps: [
+        `Conditioned on ${theme.rows[0]}: new denominator is row total ${row1}`,
+        `P(${theme.cols[0]} | ${theme.rows[0]}) = ${a}/${row1} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  if (mode === 1) {
+    const simplified = Rational.make(c, row2)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. Given that a person is in ${text(theme.rows[1])}, find P(${text(theme.cols[0])} | ${text(theme.rows[1])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: `Use the ${theme.rows[1]} row total as the denominator.`,
+      steps: [
+        `Conditioned on ${theme.rows[1]}: new denominator is row total ${row2}`,
+        `P(${theme.cols[0]} | ${theme.rows[1]}) = ${c}/${row2} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  if (mode === 2) {
+    const simplified = Rational.make(a, col1)
+    return {
+      tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. Given that a person chose ${text(theme.cols[0])}, find P(${text(theme.rows[0])} | ${text(theme.cols[0])}) in simplest form. ${tableToken}`,
+      answer: fractionAnswer(simplified, 'simplest'),
+      hint: `Restrict the sample space to the ${theme.cols[0]} column total.`,
+      steps: [
+        `Conditioned on ${theme.cols[0]}: new denominator is column total ${col1}`,
+        `P(${theme.rows[0]} | ${theme.cols[0]}) = ${a}/${col1} = ${simplified.n}/${simplified.d}`,
+      ],
+    }
+  }
+  const simplified = Rational.make(d, col2)
+  return {
+    tokens: prose`The two-way table surveys ${total} ${text(theme.subject)}. Given that a person chose ${text(theme.cols[1])}, find P(${text(theme.rows[1])} | ${text(theme.cols[1])}) in simplest form. ${tableToken}`,
+    answer: fractionAnswer(simplified, 'simplest'),
+    hint: `Restrict the sample space to the ${theme.cols[1]} column total.`,
+    steps: [
+      `Conditioned on ${theme.cols[1]}: new denominator is column total ${col2}`,
+      `P(${theme.rows[1]} | ${theme.cols[1]}) = ${d}/${col2} = ${simplified.n}/${simplified.d}`,
+    ],
+  }
+})
+
+export const conditionalProbabilityTopic: Topic = {
+  id: 'conditional-probability',
+  strand: 'Statistics and probability',
+  subStrand: PROBABILITY,
+  title: 'Two-way tables & conditional probability',
+  sample: prose`Using the two-way table, find P(Bus | Year 9) in simplest form. ${table([
+    [cell(''), cell('Bus'), cell('Walk'), cell('Total')],
+    [cell('Year 9'), cell(12), cell(8), cell(20)],
+    [cell('Year 10'), cell(9), cell(11), cell(20)],
+    [cell('Total'), cell(21), cell(19), cell(40)],
+  ])}`,
+  levels: [
+    {
+      description: 'Easy: read marginal and joint probabilities from a two-way table',
+      generate: twoWayEasyLevel,
+    },
+    {
+      description: 'Medium: union P(A or B) and complement probabilities from a table',
+      generate: twoWayMediumLevel,
+    },
+    {
+      description: 'Hard: conditional probability P(A | B) from a two-way table',
+      generate: twoWayHardLevel,
+    },
+  ],
+}
+
 export const topics: ReadonlyArray<Topic> = [
   meanTopic,
   medianModeRangeTopic,
   standardDeviationTopic,
   basicProbabilityTopic,
+  combinatoricsTopic,
+  conditionalProbabilityTopic,
 ]
 

@@ -2,11 +2,17 @@ import { Array, Option, Schema, pipe } from 'effect'
 import { defineTaggedUnion } from 'foldkit/schema'
 
 import {
+  type AnalogClockDiagram,
   type AngleFigureDiagram,
+  type BarChartDiagram,
+  type CircleDiagram,
   Diagram,
+  type FractionShapeDiagram,
   type NumberLine,
   type RectangleDiagram,
   type RightTriangleDiagram,
+  type ShapeFigureDiagram,
+  type TrigTriangleDiagram,
   diagramText,
 } from './diagram'
 import { signed } from './sign'
@@ -104,6 +110,32 @@ export const rightTriangle = (
 export const angleFigure = (
   figure: Omit<AngleFigureDiagram, '_tag'>,
 ): Token => Token.Diagram({ diagram: Diagram.AngleFigure(figure) })
+
+/** A labelled right-angled triangle diagram with a marked acute angle. */
+export const trigTriangle = (
+  tri: Omit<TrigTriangleDiagram, '_tag'>,
+): Token => Token.Diagram({ diagram: Diagram.TrigTriangle(tri) })
+
+/** A labelled circle or semicircle diagram showing radius or diameter. */
+export const circleDiagram = (circle: Omit<CircleDiagram, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.Circle(circle) })
+
+/** A shaded fraction bar or pie circle divided into equal parts. */
+export const fractionShape = (
+  shape: Omit<FractionShapeDiagram, '_tag'>,
+): Token => Token.Diagram({ diagram: Diagram.FractionShape(shape) })
+
+/** An analog clock face displaying `hour` and `minute`. */
+export const analogClock = (clock: Omit<AnalogClockDiagram, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.AnalogClock(clock) })
+
+/** A bar chart or scaled pictogram diagram. */
+export const barChart = (chart: Omit<BarChartDiagram, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.BarChart(chart) })
+
+/** A 2-D polygon figure with optional right-angle or equal-side marks. */
+export const shapeFigure = (fig: Omit<ShapeFigureDiagram, '_tag'>): Token =>
+  Token.Diagram({ diagram: Diagram.ShapeFigure(fig) })
 
 /** π is a number, written upright like one. */
 export const pi: Token = Token.Num({ text: 'π' })
